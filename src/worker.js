@@ -6,6 +6,11 @@ const UID_RE = /^[A-Za-z0-9]{2,20}$/;
 const MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LINE_RE = /^@?[A-Za-z0-9._-]{2,30}$/;
 
+// 專題會 15 大健康主題（順序＝編號，資料庫只存編號；改字不影響舊資料，但不要調換順序）
+const FORUM_TOPICS = ["如何健康老化？", "健忘、腦霧、注意力下降？", "如何挑選高品質的保健營養品？", "關節卡卡、行動不靈活？",
+  "排便不順、代謝不佳？", "植物抗氧化的力量", "瘦得健康不復胖", "血管年輕，人就年輕", "明明吃得飽，為什麼還缺營養？",
+  "3C 時代的眼睛保養術", "認識慢性發炎", "男女都要懂的更年期", "睡得好，老得慢", "不同年齡怎麼保養？", "營養保健全攻略"];
+
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS owners (
      slug TEXT PRIMARY KEY COLLATE NOCASE,
@@ -18,6 +23,12 @@ const SCHEMA = [
      focus TEXT, recommendations TEXT, answers TEXT,
      emailed INTEGER DEFAULT 0, created_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS results_store ON results (store, created_at)`,
+  // 專題會主題調查：朋友勾選想聽的主題（可複選）
+  `CREATE TABLE IF NOT EXISTS forum (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     store TEXT COLLATE NOCASE, name TEXT NOT NULL, contact TEXT,
+     topics TEXT, note TEXT, created_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS forum_store ON forum (store, created_at)`,
   // 店舖名稱一律用小寫（官網網址是小寫，例如 dkstore），舊資料也順手轉成小寫
   `UPDATE owners SET slug = lower(slug) WHERE slug <> lower(slug) COLLATE BINARY`,
   `UPDATE results SET store = lower(store) WHERE store <> lower(store) COLLATE BINARY`
@@ -192,6 +203,43 @@ async function api(request, env, url, ctx) {
       "SELECT id, customer, focus, recommendations, answers, emailed, created_at FROM results WHERE store = ? ORDER BY created_at DESC LIMIT 500"
     ).bind(o.slug).all();
     return json({ ok: true, results });
+  }
+
+  // 店主：專題會主題調查的回覆
+  if (m === "GET" && (mm = p.match(/^\/api\/owners\/([^/]+)\/forum$/))) {
+    const o = await authOwner(request, env, decodeURIComponent(mm[1]));
+    if (!o) return err(401, "請重新登入");
+    const { results } = await env.DB.prepare(
+      "SELECT id, name, contact, topics, note, created_at FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
+    ).bind(o.slug).all();
+    return json({ ok: true, results });
+  }
+  if (m === "DELETE" && (mm = p.match(/^\/api\/owners\/([^/]+)\/forum\/(\d+)$/))) {
+    const o = await authOwner(request, env, decodeURIComponent(mm[1]));
+    if (!o) return err(401, "請重新登入");
+    const r = await env.DB.prepare("DELETE FROM forum WHERE id = ? AND store = ?").bind(+mm[2], o.slug).run();
+    return json({ ok: true, deleted: r.meta?.changes || 0 });
+  }
+
+  // 朋友：送出專題會主題調查（主題用編號 1–15 存）
+  if (m === "POST" && p === "/api/forum") {
+    const b = await readJson(request, 4000);
+    const name = clip(b.name, 30);
+    if (!name) return err(400, "缺少姓名");
+    const store = SLUG_RE.test(String(b.store || "")) ? String(b.store).toLowerCase() : "";
+    const owner = store ? await env.DB.prepare("SELECT * FROM owners WHERE slug = ?").bind(store).first() : null;
+    if (!owner) return err(404, "找不到這個店舖");
+    const topics = [...new Set((Array.isArray(b.topics) ? b.topics : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= FORUM_TOPICS.length))].sort((a, c) => a - c);
+    if (!topics.length) return err(400, "請至少勾選 1 個主題");
+    const contact = clip(b.contact, 60), note = clip(b.note, 300);
+    const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(owner.slug, name, contact || null, JSON.stringify(topics), note || null, Date.now()).run();
+    const data = { _subject: `【專題會調查｜${owner.display_name || owner.slug}】${name} 想聽的主題`, _template: "table", _captcha: "false",
+      "姓名": name, "聯絡方式": contact || "（未填）",
+      "填寫時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
+      "有興趣的主題": topics.map(n => `${n}. ${FORUM_TOPICS[n - 1]}`).join("\n"), "想多聽的內容": note || "（未填）" };
+    const emailed = await sendMail(owner.email, data, url.origin).catch(() => false);
+    return json({ ok: true, id: ins.meta?.last_row_id, emailed, mail: emailed ? undefined : mailJob(owner.email, data) });
   }
 
   // 店主：寄測試信
