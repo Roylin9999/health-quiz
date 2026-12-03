@@ -8,7 +8,7 @@
 <meta name="description" content="回答 9 題，立即得到適合您的保健與保養產品建議。">
 <meta property="og:title" content="60 秒健康選品">
 <meta property="og:description" content="回答 9 題，立即得到適合您的保健與保養產品建議。">
-<meta property="og:image" content="https://health-quiz.wellstoryhall.com/img/og.jpg">
+<meta property="og:image" content="https://health-quiz.wellstoryhall.com/img/og.jpg?v=2">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -659,7 +659,7 @@ const hostName = ()=> STORE ? (STORE.n || STORE.s) : "";   /* 顧客看到的店
 /* 保養重點小圓章：沒有專屬圖的需求借用相近的 */
 const MEDAL = {digest:1,sleep:1,heart:1,exercise:1,weight:1,energy:1,detox:1,immune:1,joint:1,stress:1,focus:1,eye:1,skin:1};
 const MEDAL_ALIAS = {muscle:"exercise",diet:"digest",aging:"skin",s_dull:"skin",s_lines:"skin",s_dry:"skin",s_sun:"skin"};
-const medalSrc = t => { const k = MEDAL[t] ? t : MEDAL_ALIAS[t]; return k ? `img/need-${k}.webp` : ""; };
+const medalSrc = t => { const k = MEDAL[t] ? t : MEDAL_ALIAS[t]; return k ? `img/need-${k}.webp?v=2` : ""; };
 const purl = h => STORE ? `https://www.markettaiwan.com.tw/${STORE.s}/products/${h}${STORE.u?`?credit_user=${STORE.u}`:""}` : SHOP+h;
 function loadOwner(){ try{return JSON.parse(localStorage.getItem("hq:owner")||"{}")}catch(e){return {}} }
 function saveOwner(o){ try{localStorage.setItem("hq:owner",JSON.stringify(o))}catch(e){} }
