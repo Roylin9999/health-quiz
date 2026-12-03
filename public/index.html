@@ -239,14 +239,24 @@ details.edit summary{cursor:pointer;font:600 17px var(--f-serif)}
 .fz-topics{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:600px){.fz-topics{grid-template-columns:1fr 1fr}}
 .fz .opt{align-items:center}
-.fz .opt .mk{width:34px;height:34px;color:var(--gold);font:600 18px/1 var(--f-num);font-style:italic}
-.fz .opt[aria-pressed="true"] .mk{color:var(--moss-ink)}
+.fz .opt{padding:10px 14px 10px 10px;gap:12px}
+.fz .opt .ic{flex:none;width:64px;height:64px;border-radius:50%;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18));transition:transform .35s var(--spring)}
+.fz .opt[aria-pressed="true"] .ic{transform:scale(1.06) rotate(-4deg)}
+.fz .opt .no{display:block;font:600 13px/1.2 var(--f-num);font-style:italic;color:var(--gold);letter-spacing:.08em;margin-bottom:1px}
+.fz .opt .mk{width:26px;height:26px}
+.fz-head.has-art{padding-top:0}
+.fz-head.has-art::before,.fz-head.has-art::after{display:none}
+.fz-art{display:block;width:calc(100% + 2*clamp(22px,6vw,48px));max-width:none;margin:0 calc(-1*clamp(22px,6vw,48px)) 6px;height:auto;aspect-ratio:1400/788;object-fit:cover;object-position:left center;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+@media (max-width:599px){.fz-art{aspect-ratio:5/4}}
 .fz .opt .tx{font-family:var(--f-serif);font-weight:600;font-size:16.5px}
 .fz .opt small{font-family:var(--f-sans);font-weight:400;font-size:13.5px;margin-top:2px}
 .fz .opt .mk svg{stroke-dashoffset:0}
 .field textarea{font:500 16px/1.6 var(--f-sans);color:var(--ink);background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:12px 16px;width:100%;min-height:92px;resize:vertical}
 .field textarea:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 4px rgba(52,80,63,.12)}
 .fz-done{text-align:center;align-items:center}
+.fz-picked{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left;font:600 16px/1.5 var(--f-serif)}
+.fz-picked li{display:flex;align-items:center;gap:12px}
+.fz-picked img{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 4px rgba(74,54,20,.2))}
 .fz-done ol{text-align:left;margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font:600 16px/1.6 var(--f-serif)}
 /* 店主專區：調查統計 */
 .fstat{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -903,7 +913,8 @@ function forum(){
   i=-1; setTimer("主題調查"); document.title="醫學專題論壇｜主題調查";
   const ft=document.querySelector("footer.note"); if(ft) ft.textContent="您填寫的姓名與聯絡方式只會交給邀請您的顧問，用來安排與通知專題會。專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議。";
   app.innerHTML=`<section class="fz fade">
-    <div class="fz-head rise">
+    <div class="fz-head has-art rise">
+      <img class="fz-art" src="img/forum-hero.webp" alt="慕夏風格插畫：女子在桌前翻閱植物圖鑑，桌上有花草茶與藍莓" width="1400" height="788" fetchpriority="high">
       <span class="label">PRODUCT FORUM · 主題調查</span>
       <h1>醫學專題論壇</h1>
       <span class="tag">健康新知 × 營養科學 × 生活應用</span>
@@ -916,14 +927,14 @@ function forum(){
     </div>
     <div class="fz-sec"><h2 id="ft">15 大健康主題</h2><span>可複選</span></div>
     <div class="fz-topics" role="group" aria-labelledby="ft">
-      ${FORUM_TOPICS.map(([t,sub],k)=>`<button class="opt" data-k="${k+1}" aria-pressed="false"><span class="mk" data-n="${k+1}">${k+1}</span><span class="tx">${esc(t)}<small>${esc(sub)}</small></span></button>`).join("")}
+      ${FORUM_TOPICS.map(([t,sub],k)=>`<button class="opt" data-k="${k+1}" aria-pressed="false"><img class="ic" src="img/topic-${String(k+1).padStart(2,"0")}.webp" alt="" width="240" height="240" loading="lazy"><span class="tx"><span class="no">${String(k+1).padStart(2,"0")}</span>${esc(t)}<small>${esc(sub)}</small></span><span class="mk" data-n=""></span></button>`).join("")}
     </div>
     <div class="field"><label for="fnote">還想多聽什麼？（選填）</label><textarea id="fnote" maxlength="300" placeholder="例如：想知道全家人可以怎麼一起保養">${esc(fzNote)}</textarea></div>
     <div class="dock"><span class="cnt" id="fcnt"></span><button class="btn" id="fsend">送出 ${ARROW}</button></div>
   </section>`;
   const paintF=()=>{
     app.querySelectorAll(".fz-topics .opt").forEach(b=>{ const k=+b.dataset.k, on=fzPick.includes(k), mk=b.querySelector(".mk");
-      b.setAttribute("aria-pressed",on); mk.innerHTML = on?CHECK:mk.dataset.n; });
+      b.setAttribute("aria-pressed",on); mk.innerHTML = on?CHECK:""; });
     document.getElementById("fcnt").textContent = fzPick.length?`已選 ${fzPick.length} 個主題`:"請至少勾選 1 個主題";
   };
   app.querySelectorAll(".fz-topics .opt").forEach(b=>b.onclick=()=>{ buzz(8); const k=+b.dataset.k;
@@ -948,7 +959,7 @@ function forumDone(){
       <h1 tabindex="-1">謝謝您，${esc(fzName)}</h1>
       <i class="rule" aria-hidden="true"></i>
       <p class="lead">已經把您想聽的主題交給 <b class="hostname">${esc(hostName())}</b>，專題會見！</p>
-      <ol>${fzPick.map(n=>`<li value="${n}">${esc(FORUM_TOPICS[n-1][0])}</li>`).join("")}</ol>
+      <ul class="fz-picked">${fzPick.map(n=>`<li><img src="img/topic-${String(n).padStart(2,"0")}.webp" alt="" width="240" height="240">${esc(FORUM_TOPICS[n-1][0])}</li>`).join("")}</ul>
       <button class="back" id="fagain">← 修改我的勾選，再送一次</button>
     </div></section>`;
   document.getElementById("fagain").onclick=forum;
