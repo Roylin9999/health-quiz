@@ -222,6 +222,43 @@ details.edit summary{cursor:pointer;font:600 17px var(--f-serif)}
 .toast.on{opacity:1}
 .fade{animation:fade .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes fade{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 專題會主題調查（?s=店舖&v=forum） */
+.fz{max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:22px}
+.fz-head{position:relative;background:var(--poster);border-radius:28px;box-shadow:var(--shadow);padding:clamp(34px,8vw,52px) clamp(22px,6vw,48px) clamp(26px,6vw,36px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+.fz-head::before,.fz-head::after{content:"";position:absolute;top:10px;width:clamp(54px,14vw,84px);aspect-ratio:1;background:url(img/corner.webp) 0 0/contain no-repeat;pointer-events:none;opacity:.9}
+.fz-head::before{left:10px}.fz-head::after{right:10px;transform:scaleX(-1)}
+.fz-head h1{font-size:clamp(32px,9vw,46px);letter-spacing:.14em;line-height:1.25;margin-right:-.14em}
+.fz-head .tag{font:600 14px/1.6 var(--f-serif);letter-spacing:.32em;color:var(--gold);margin-right:-.32em}
+.fz-head .rule{width:min(320px,80%);height:26px;background:url(img/divider.webp) center/contain no-repeat;margin:2px 0}
+.fz-head .lead{color:var(--muted);font-size:16px;font-weight:500;max-width:26em;line-height:1.8}
+.fz-who{display:grid;grid-template-columns:1fr;gap:14px;background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:20px}
+@media (min-width:560px){.fz-who{grid-template-columns:1fr 1fr}}
+.fz-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.fz-sec h2{font-size:20px}
+.fz-sec span{font-size:13.5px;color:var(--muted);font-weight:500;letter-spacing:.06em}
+.fz-topics{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:600px){.fz-topics{grid-template-columns:1fr 1fr}}
+.fz .opt{align-items:center}
+.fz .opt .mk{width:34px;height:34px;color:var(--gold);font:600 18px/1 var(--f-num);font-style:italic}
+.fz .opt[aria-pressed="true"] .mk{color:var(--moss-ink)}
+.fz .opt .tx{font-family:var(--f-serif);font-weight:600;font-size:16.5px}
+.fz .opt small{font-family:var(--f-sans);font-weight:400;font-size:13.5px;margin-top:2px}
+.fz .opt .mk svg{stroke-dashoffset:0}
+.field textarea{font:500 16px/1.6 var(--f-sans);color:var(--ink);background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:12px 16px;width:100%;min-height:92px;resize:vertical}
+.field textarea:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 4px rgba(52,80,63,.12)}
+.fz-done{text-align:center;align-items:center}
+.fz-done ol{text-align:left;margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font:600 16px/1.6 var(--f-serif)}
+/* 店主專區：調查統計 */
+.fstat{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.fbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;font-size:15px;line-height:1.5}
+.fbar b{font-weight:500}
+.fbar .c{font:600 17px/1 var(--f-num);color:var(--moss);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.fbar .c small{font:500 12.5px var(--f-sans);color:var(--muted);margin-left:4px}
+.fbar .t{grid-column:1/-1;height:8px;border-radius:999px;background:#E4D8BC;overflow:hidden}
+.fbar .t i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--moss),#5E7C5F)}
+.fbar.zero{opacity:.55}
+.fmore{margin-top:14px}
+.fmore>summary{cursor:pointer;font-weight:500;color:var(--moss);padding:6px 0}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.bar i,.opt{transition:none}}
 
 /* ===== 精修層：圓潤的形狀、柔和的層次、按壓回饋與小動畫 ===== */
@@ -803,6 +840,7 @@ async function dashboard(sess, owner){
       <p class="note">第一次使用請先寄一封測試信，再到 ${esc(owner.email)} 點確認信裡的「Activate」，之後顧客的結果才會寄到信箱。沒有收到信也沒關係，所有紀錄都會存在下面。</p>
       <div class="actions"><button class="btn ghost" id="tm">寄送測試信</button><span class="status" id="ts"></span></div>
     </div>
+    <div class="olist" id="fpanel"></div>
     <div class="olist"><h3>顧客測驗紀錄</h3><div id="rlist"><p class="hint" style="padding-top:12px">載入中…</p></div></div>
     <details class="edit"><summary>修改店主資料</summary>
       <form id="ef" class="sform" novalidate style="padding-top:14px">${ownerFields(owner,false)}<span class="err" id="e-edit"></span>
@@ -825,6 +863,7 @@ async function dashboard(sess, owner){
     try{ owner=(await api("/api/owners/"+encodeURIComponent(owner.slug),{method:"PUT",headers:authH(sess.token),body:JSON.stringify(f)})).owner; es.className="status ok"; es.textContent="已儲存"; document.getElementById("pw").value=""; nameSession(owner.slug, owner.name);
       app.querySelector("h2").textContent=`${ownerLabel(owner)} 的店主專區`; app.querySelector(".setup .label").textContent=`STORE · ${ownerLabel(owner)}`; }
     catch(x){ es.textContent=x.msg||"儲存失敗"; } };
+  forumPanel(owner, sess);
   try{
     const {results}=await api(`/api/owners/${encodeURIComponent(owner.slug)}/results`,{headers:authH(sess.token)});
     const box=document.getElementById("rlist");
@@ -836,6 +875,126 @@ async function dashboard(sess, owner){
       catch(x){ toast(x.msg||"刪除失敗"); } };
   }catch(x){ document.getElementById("rlist").innerHTML=`<p class="hint" style="padding-top:12px">紀錄讀取失敗，請重新整理。</p>`; }
   window.scrollTo({top:0}); app.querySelector("h2").focus({preventScroll:true});
+}
+
+/* ---------- 專題會主題調查：朋友用 ?s=店舖&v=forum 填寫 ---------- */
+/* 順序＝編號，後端只存編號；可以改字，但不要調換順序（src/worker.js 的 FORUM_TOPICS 也要一起改） */
+const FORUM_TOPICS = [
+  ["如何健康老化？","揭開抗老與長壽的科學秘密"],
+  ["健忘、腦霧、注意力下降？","大腦保健新觀念"],
+  ["如何挑選高品質的保健營養品？","看懂成分與安全性"],
+  ["關節卡卡、行動不靈活？","骨骼與關節保養指南"],
+  ["排便不順、代謝不佳？","腸道與肝臟的健康密碼"],
+  ["植物抗氧化的力量","從日常飲食提升身體防護力"],
+  ["瘦得健康不復胖","體重管理與肌肉維持"],
+  ["血管年輕，人就年輕","心血管健康保養"],
+  ["明明吃得飽，為什麼還缺營養？","現代人的隱形營養危機"],
+  ["3C 時代的眼睛保養術","舒緩疲勞、守住清晰視力"],
+  ["認識慢性發炎","身體不可忽視的健康警訊"],
+  ["男女都要懂的更年期","荷爾蒙變化與健康管理"],
+  ["睡得好，老得慢","睡眠、壓力與身體修復"],
+  ["不同年齡怎麼保養？","找到適合自己的肌膚照護方式"],
+  ["營養保健全攻略","建立專屬的營養補充計畫"]
+];
+const FORUM = !!STORE && new URLSearchParams(location.search).get("v")==="forum";
+const forumLink = slug => location.origin+location.pathname+"?"+new URLSearchParams({s:slug,v:"forum"}).toString();
+let fzPick=[], fzName="", fzContact="", fzNote="";
+function forum(){
+  i=-1; setTimer("主題調查"); document.title="醫學專題論壇｜主題調查";
+  const ft=document.querySelector("footer.note"); if(ft) ft.textContent="您填寫的姓名與聯絡方式只會交給邀請您的顧問，用來安排與通知專題會。專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議。";
+  app.innerHTML=`<section class="fz fade">
+    <div class="fz-head rise">
+      <span class="label">PRODUCT FORUM · 主題調查</span>
+      <h1>醫學專題論壇</h1>
+      <span class="tag">健康新知 × 營養科學 × 生活應用</span>
+      <i class="rule" aria-hidden="true"></i>
+      <p class="lead">下週的產品專題會，您最想聽哪些主題？請勾選有興趣的主題（可複選），<b class="hostname">${esc(hostName())}</b> 會依照大家的回覆安排內容。</p>
+    </div>
+    <div class="fz-who">
+      <div class="field"><label for="fname">您的姓名</label><input id="fname" autocomplete="name" maxlength="30" value="${esc(fzName)}" placeholder="例如：王小明"><span class="err" id="e-fname"></span></div>
+      <div class="field"><label for="fcontact">LINE 或電話（選填）</label><input id="fcontact" autocomplete="tel" maxlength="60" value="${esc(fzContact)}" placeholder="方便通知您活動時間"></div>
+    </div>
+    <div class="fz-sec"><h2 id="ft">15 大健康主題</h2><span>可複選</span></div>
+    <div class="fz-topics" role="group" aria-labelledby="ft">
+      ${FORUM_TOPICS.map(([t,sub],k)=>`<button class="opt" data-k="${k+1}" aria-pressed="false"><span class="mk" data-n="${k+1}">${k+1}</span><span class="tx">${esc(t)}<small>${esc(sub)}</small></span></button>`).join("")}
+    </div>
+    <div class="field"><label for="fnote">還想多聽什麼？（選填）</label><textarea id="fnote" maxlength="300" placeholder="例如：想知道全家人可以怎麼一起保養">${esc(fzNote)}</textarea></div>
+    <div class="dock"><span class="cnt" id="fcnt"></span><button class="btn" id="fsend">送出 ${ARROW}</button></div>
+  </section>`;
+  const paintF=()=>{
+    app.querySelectorAll(".fz-topics .opt").forEach(b=>{ const k=+b.dataset.k, on=fzPick.includes(k), mk=b.querySelector(".mk");
+      b.setAttribute("aria-pressed",on); mk.innerHTML = on?CHECK:mk.dataset.n; });
+    document.getElementById("fcnt").textContent = fzPick.length?`已選 ${fzPick.length} 個主題`:"請至少勾選 1 個主題";
+  };
+  app.querySelectorAll(".fz-topics .opt").forEach(b=>b.onclick=()=>{ buzz(8); const k=+b.dataset.k;
+    fzPick = fzPick.includes(k) ? fzPick.filter(x=>x!==k) : [...fzPick,k].sort((a,c)=>a-c); paintF(); });
+  const nm=document.getElementById("fname"); nm.oninput=()=>{document.getElementById("e-fname").textContent=""};
+  document.getElementById("fsend").onclick=async()=>{
+    fzName=nm.value.trim(); fzContact=document.getElementById("fcontact").value.trim(); fzNote=document.getElementById("fnote").value.trim();
+    if(!fzName){ document.getElementById("e-fname").textContent="請先填寫姓名"; nm.focus(); nm.scrollIntoView({block:"center"}); return; }
+    if(!fzPick.length){ toast("請至少勾選 1 個主題"); return; }
+    const btn=document.getElementById("fsend"); btn.disabled=true; btn.textContent="送出中…";
+    try{
+      const j=await api("/api/forum",{method:"POST",body:JSON.stringify({store:STORE.s,name:fzName,contact:fzContact,topics:fzPick,note:fzNote})});
+      if(!j.emailed&&j.mail) sendMail(j.mail.to,j.mail.data).catch(()=>{});   /* 伺服器寄不出去時，改從這台瀏覽器寄 */
+      forumDone();
+    }catch(x){ btn.disabled=false; btn.innerHTML=`送出 ${ARROW}`; toast(x.code==="noapi"?"網路不穩，請稍後再送出一次":(x.msg||"送出失敗，請再試一次")); }
+  };
+  paintF(); setTimer("主題調查");
+}
+function forumDone(){
+  app.innerHTML=`<section class="fz fade"><div class="fz-head fz-done rise">
+      <span class="label">THANK YOU</span>
+      <h1 tabindex="-1">謝謝您，${esc(fzName)}</h1>
+      <i class="rule" aria-hidden="true"></i>
+      <p class="lead">已經把您想聽的主題交給 <b class="hostname">${esc(hostName())}</b>，專題會見！</p>
+      <ol>${fzPick.map(n=>`<li value="${n}">${esc(FORUM_TOPICS[n-1][0])}</li>`).join("")}</ol>
+      <button class="back" id="fagain">← 修改我的勾選，再送一次</button>
+    </div></section>`;
+  document.getElementById("fagain").onclick=forum;
+  window.scrollTo({top:0}); app.querySelector("h1").focus({preventScroll:true});
+}
+/* 店主專區裡的調查區塊：連結、統計、每個人的回覆 */
+async function forumPanel(owner, sess){
+  const box=document.getElementById("fpanel"); if(!box) return;
+  const link=forumLink(owner.slug);
+  let svg=""; try{ if(window.qrcode){ const q=qrcode(0,"M"); q.addData(link); q.make(); svg=q.createSvgTag({cellSize:8,margin:2,scalable:true}); } }catch(e){}
+  box.innerHTML=`<h3>專題會主題調查</h3>
+    <p class="note" style="padding-top:10px">把這個連結傳給朋友，請他們勾選下週專題會想聽的主題（15 大健康主題，可複選）。回覆會存在這裡，也會寄一份到您的信箱。</p>
+    <div class="out" style="margin-top:12px"><code id="fk"></code>
+      <div class="actions"><button class="btn" id="fc">複製調查連結</button><a class="link" id="fo" target="_blank" rel="noopener">開啟調查 ${ARROW}</a></div>
+      ${svg?`<details class="fmore" style="margin-top:0"><summary>顯示調查的 QR Code</summary><div class="qrv" style="padding:10px 0 0"><div class="qrbox">${svg}</div></div></details>`:""}
+    </div>
+    <div id="fres"><p class="hint" style="padding-top:12px">載入中…</p></div>`;
+  document.getElementById("fk").textContent=link; document.getElementById("fo").href=link;
+  document.getElementById("fc").onclick=()=>copyText(link,"已複製調查連結");
+  const res=document.getElementById("fres");
+  let rows;
+  try{ rows=(await api(`/api/owners/${encodeURIComponent(owner.slug)}/forum`,{headers:authH(sess.token)})).results; }
+  catch(x){ res.innerHTML=`<p class="hint" style="padding-top:12px">調查回覆讀取失敗，請重新整理。</p>`; return; }
+  if(!rows.length){ res.innerHTML=`<p class="hint" style="padding-top:12px">還沒有人填寫。把連結傳給朋友後，統計會出現在這裡。</p>`; return; }
+  const J=v=>{ try{ const a=JSON.parse(v||"[]"); return Array.isArray(a)?a:[] }catch(e){ return [] } };
+  const cnt=FORUM_TOPICS.map(()=>0); rows.forEach(r=>J(r.topics).forEach(n=>{ if(cnt[n-1]!=null) cnt[n-1]++; }));
+  const order=cnt.map((c,k)=>[c,k]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  const total=rows.length, pct=c=>Math.round(c/total*100);
+  const summary=()=>`專題會主題調查（共 ${total} 人填寫）\n`+order.filter(([c])=>c).map(([c,k],x)=>`${x+1}. ${FORUM_TOPICS[k][0]}：${c} 人（${pct(c)}%）`).join("\n");
+  res.innerHTML=`<p class="note" style="padding-top:12px">共 ${total} 人填寫，依勾選人數排序：</p>
+    <div class="fstat">${order.map(([c,k])=>`<div class="fbar${c?"":" zero"}"><b>${k+1}. ${esc(FORUM_TOPICS[k][0])}</b><span class="c">${c}<small>人${c?`・${pct(c)}%`:""}</small></span><span class="t"><i style="width:${pct(c)}%"></i></span></div>`).join("")}</div>
+    <div class="actions" style="margin-top:14px"><button class="btn ghost" id="fcs">複製統計結果</button></div>
+    <details class="fmore"><summary>看每個人的回覆（${total}）</summary><div class="rcards">${rows.map(r=>{ const t=J(r.topics);
+      return `<details class="rcard"><summary><span class="rc-main"><b>${esc(r.name)}</b><span class="rc-sub">${fmtTime(r.created_at)}</span></span>
+        <span class="rc-top">勾選 ${t.length} 個主題</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="rc-body">
+          ${r.contact?`<div><span class="hl">聯絡方式</span>${esc(r.contact)}</div>`:""}
+          <div><span class="hl">有興趣的主題</span><ol class="rc-recs">${t.map(n=>`<li value="${n}">${esc(FORUM_TOPICS[n-1]?.[0]||"")}</li>`).join("")}</ol></div>
+          ${r.note?`<div><span class="hl">還想多聽</span>${esc(r.note)}</div>`:""}
+          <div class="actions"><button class="textlink" data-fdel="${r.id}" data-name="${esc(r.name)}">刪除這筆回覆</button></div>
+        </div></details>`; }).join("")}</div></details>`;
+  document.getElementById("fcs").onclick=()=>copyText(summary(),"已複製統計結果");
+  res.onclick=async e=>{ const b=e.target.closest("[data-fdel]"); if(!b) return;
+    if(!confirm(`確定要刪除「${b.dataset.name}」的調查回覆嗎？刪除後無法復原。`)) return;
+    try{ await api(`/api/owners/${encodeURIComponent(owner.slug)}/forum/${b.dataset.fdel}`,{method:"DELETE",headers:authH(sess.token)}); toast("已刪除"); forumPanel(owner, sess); }
+    catch(x){ toast(x.msg||"刪除失敗"); } };
 }
 
 /* ---------- 總後台（#admin）：只有知道 ADMIN_KEY 的人能用 ---------- */
@@ -1204,6 +1363,6 @@ document.addEventListener("keydown",e=>{
   b.style.userSelect="none"; b.style.webkitUserSelect="none";
   b.addEventListener("click",()=>{ const now=Date.now(); n = now-t<700 ? n+1 : 1; t=now;
     if(n>=3){ n=0; history.replaceState(null,"",location.pathname+"#admin"); admin(); } }); })();
-if(!STORE && location.hash==="#admin") admin(); else if(!STORE && location.hash==="#owner") setup(); else intro();
+if(FORUM) forum(); else if(!STORE && location.hash==="#admin") admin(); else if(!STORE && location.hash==="#owner") setup(); else intro();
 })();
 </script>
