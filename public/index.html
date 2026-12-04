@@ -238,6 +238,7 @@ details.edit summary{cursor:pointer;font:600 17px var(--f-serif)}
 .fz-sec span{font-size:13.5px;color:var(--muted);font-weight:500;letter-spacing:.06em}
 .fz-topics{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:600px){.fz-topics{grid-template-columns:1fr 1fr}}
+.fz-topics .tx,.fz-topics .tx small{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .fz .opt{align-items:center}
 .fz .opt{padding:10px 14px 10px 10px;gap:12px}
 .fz .opt .ic{flex:none;width:64px;height:64px;border-radius:50%;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18));transition:transform .35s var(--spring)}
@@ -1126,21 +1127,21 @@ async function dashboard(sess, owner){
 /* ---------- 專題會主題調查：朋友用 ?s=店舖&v=forum 填寫 ---------- */
 /* 順序＝編號，後端只存編號；可以改字，但不要調換順序（src/worker.js 的 FORUM_TOPICS 也要一起改） */
 const FORUM_TOPICS = [
-  ["如何健康老化？","揭開抗老與長壽的科學秘密"],
-  ["健忘、腦霧、注意力下降？","大腦保健新觀念"],
-  ["如何挑選高品質的保健營養品？","看懂成分與安全性"],
-  ["關節卡卡、行動不靈活？","骨骼與關節保養指南"],
-  ["排便不順、代謝不佳？","腸道與肝臟的健康密碼"],
-  ["植物抗氧化的力量","從日常飲食提升身體防護力"],
-  ["瘦得健康不復胖","體重管理與肌肉維持"],
-  ["血管年輕，人就年輕","心血管健康保養"],
-  ["明明吃得飽，為什麼還缺營養？","現代人的隱形營養危機"],
-  ["3C 時代的眼睛保養術","舒緩疲勞、守住清晰視力"],
-  ["認識慢性發炎","身體不可忽視的健康警訊"],
-  ["男女都要懂的更年期","荷爾蒙變化與健康管理"],
-  ["睡得好，老得慢","睡眠、壓力與身體修復"],
-  ["不同年齡怎麼保養？","找到適合自己的肌膚照護方式"],
-  ["營養保健全攻略","建立專屬的營養補充計畫"]
+  ["年紀漸長，怎麼保有體力？","聊聊吃飯、走路和作息的小習慣"],
+  ["常忘東忘西、容易分心？","認識記憶力，聊聊怎麼照顧大腦"],
+  ["保健食品怎麼挑？","學看成分、用量和包裝上的提醒"],
+  ["上下樓梯，膝蓋卡卡？","聊聊怎麼照顧骨頭和關節"],
+  ["排便總是不順？","從每天怎麼吃，談腸道和肝臟保養"],
+  ["常聽到的「抗氧化」是什麼？","從一盤彩色蔬果認識抗氧化"],
+  ["瘦下來，怎麼維持？","聊聊怎麼吃、怎麼動，留住肌肉"],
+  ["平常怎麼照顧心臟？","從飲食和活動習慣談血管保養"],
+  ["吃飽了，營養就夠嗎？","看看便當裡少了哪一類食物"],
+  ["看手機看到眼睛累？","聊聊看螢幕時怎麼讓眼睛休息"],
+  ["什麼是慢性發炎？","一起弄懂身體的發炎反應"],
+  ["更年期會有什麼變化？","聊聊男女到了中年常有的感受"],
+  ["壓力大，晚上睡不好？","從睡前習慣談怎麼放鬆、好好休息"],
+  ["年紀變了，皮膚怎麼顧？","依自己的膚況調整清潔和保濕"],
+  ["我需要補充營養品嗎？","先看看平常吃什麼，再談要補什麼"]
 ];
 const FORUM = !!STORE && new URLSearchParams(location.search).get("v")==="forum";
 const forumLink = slug => location.origin+location.pathname+"?"+new URLSearchParams({s:slug,v:"forum"}).toString();
