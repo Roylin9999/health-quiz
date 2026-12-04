@@ -39,6 +39,7 @@ async function ensureSchema(db) {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
   // 新欄位：顧客看到的稱呼（例如 Roy）；已經有這個欄位時會報錯，忽略即可
   await db.prepare("ALTER TABLE owners ADD COLUMN display_name TEXT").run().catch(() => {});
+  await db.prepare("ALTER TABLE results ADD COLUMN ai_follow TEXT").run().catch(() => {});   // AI 跟進建議（存起來，不用每次重算）
   schemaReady = true;
 }
 
@@ -71,6 +72,62 @@ const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 
 function ownerPublic(o) { return { slug: o.slug, credit_user: o.credit_user || "", line: o.line_id || "", name: o.display_name || "" }; }
 function ownerPrivate(o) { return { ...ownerPublic(o), email: o.email }; }
+
+
+/* ---------- AI 跟進建議：MiniMax（中國站 api.minimaxi.com），金鑰放在 Cloudflare 秘密變數 MINIMAX_KEY ---------- */
+const AI_MODELS = ["MiniMax-M2.5", "MiniMax-M2.1", "MiniMax-M2"];
+const AI_BANNED = /治療|治癒|根治|療效|療程|預防|防止|疾病|病症|藥效|保證|一定會|改善.{0,4}(症|病)/;
+const AI_SYSTEM = `你是台灣美安夥伴的健康保養跟進教練，幫店主規劃如何關心做過「60 秒健康選品」問卷的顧客。
+規則：
+1. 一律使用繁體中文、台灣用語，語氣溫暖、真誠、不推銷感。
+2. 只能用「保養、維持、舒緩、日常照顧、補充營養、作息」這類說法。絕對不可以出現治療、治癒、療效、預防疾病、改善疾病、保證效果等字眼，也不可以暗示產品能處理任何疾病。
+3. 顧客提到心跳不規則或明顯不適時，只建議先請醫師看看，不要用產品回應。
+4. 不要捏造產品功效，只能提到產品名稱。
+5. 不要假設顧客的性別，提到顧客時用姓名或「對方」。
+6. 開場訊息用「您」稱呼顧客，60 到 110 個字，像 LINE 私訊。
+只輸出一個 JSON 物件，不要任何其他文字，格式：
+{"summary":"一句話描述這位顧客的狀態與在意的事（30 字內）","steps":[{"d":"今天","t":"..."},{"d":"第 3 天","t":"..."},{"d":"第 7 天","t":"..."},{"d":"第 14 天","t":"..."},{"d":"第 21 天","t":"..."}],"notes":["聊天時可以留意的地方，2 到 4 點，每點 40 字內"],"opener":"開場訊息"}
+每個 steps 的 t 寫成店主要做的事或可以問的一句話，50 字內。`;
+async function aiCall(env, model, user) {
+  const ctl = AbortSignal.timeout(55000);
+  const r = await fetch("https://api.minimaxi.com/v1/chat/completions", {
+    method: "POST", signal: ctl,
+    headers: { "content-type": "application/json", authorization: "Bearer " + env.MINIMAX_KEY },
+    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 2000,
+      messages: [{ role: "system", content: AI_SYSTEM }, { role: "user", content: user }] })
+  });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+  const out = j?.choices?.[0]?.message?.content;
+  if (!r.ok || !out) throw new Error(`${model}: HTTP ${r.status} ${(j?.base_resp?.status_msg || j?.error?.message || t).slice(0, 160)}`);
+  return out;
+}
+function aiParse(txt) {
+  const clean = String(txt).replace(/<think>[\s\S]*?<\/think>/g, "").replace(/```(?:json)?/g, "");
+  const a = clean.indexOf("{"), b = clean.lastIndexOf("}");
+  const j = JSON.parse(clean.slice(a, b + 1));
+  const ok = x => typeof x === "string" && x.trim() && !AI_BANNED.test(x);
+  const steps = (Array.isArray(j.steps) ? j.steps : []).filter(x => x && ok(x.t)).slice(0, 6).map(x => ({ d: String(x.d || "").slice(0, 12), t: String(x.t).slice(0, 120) }));
+  const notes = (Array.isArray(j.notes) ? j.notes : []).filter(ok).slice(0, 5).map(x => String(x).slice(0, 90));
+  if (steps.length < 3 || !ok(j.opener)) throw new Error("AI 回覆格式不符或用詞不合規");
+  return { summary: ok(j.summary) ? String(j.summary).slice(0, 60) : "", steps, notes, opener: String(j.opener).slice(0, 260) };
+}
+async function aiFollow(env, owner, row) {
+  const J = v => { try { return JSON.parse(v || "null"); } catch (e) { return null; } };
+  const an = J(row.answers) || {}, rc = J(row.recommendations) || [], f = J(row.focus) || [];
+  const user = `店主稱呼：${owner.display_name || owner.slug}
+顧客姓名：${row.customer}
+保養重點（依序）：${f.join("、") || "無"}
+系統推薦產品：${rc.map((x, i) => `${i + 1}. ${x.name}`).join("；") || "無"}
+問卷作答：
+${Object.entries(an).map(([k, v]) => `- ${k}：${[].concat(v).join("、")}`).join("\n") || "（沒有作答紀錄）"}
+請依照這位顧客的作答，規劃今天、第 3、7、14、21 天的跟進。`;
+  const errs = [];
+  for (const model of [env.MINIMAX_MODEL, ...AI_MODELS].filter(Boolean)) {
+    try { const plan = aiParse(await aiCall(env, model, user)); plan.model = model; return plan; }
+    catch (e) { errs.push(e.message); if (/HTTP (401|403|429)/.test(e.message)) break; }   // 金鑰錯或額度用完就不要再試別的模型
+  }
+  throw new Error(errs.join(" | "));
+}
 
 async function authOwner(request, env, slug) {
   const auth = request.headers.get("authorization") || "";
@@ -305,6 +362,21 @@ async function api(request, env, url, ctx) {
   }
 
   // 店主：刪除自己的一筆顧客紀錄
+  // 店主：AI 跟進建議（第一次產生後存起來；?again=1 重新產生）
+  if (m === "POST" && (mm = p.match(/^\/api\/owners\/([^/]+)\/results\/(\d+)\/ai-follow$/))) {
+    const o = await authOwner(request, env, decodeURIComponent(mm[1]));
+    if (!o) return err(401, "請重新登入");
+    const row = await env.DB.prepare("SELECT id, customer, focus, recommendations, answers, ai_follow FROM results WHERE id = ? AND store = ?").bind(+mm[2], o.slug).first();
+    if (!row) return err(404, "找不到這筆紀錄");
+    if (row.ai_follow && !url.searchParams.get("again")) return json({ ok: true, plan: JSON.parse(row.ai_follow), cached: true });
+    if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
+    try {
+      const plan = await aiFollow(env, o, row);
+      await env.DB.prepare("UPDATE results SET ai_follow = ? WHERE id = ?").bind(JSON.stringify(plan), row.id).run();
+      return json({ ok: true, plan });
+    } catch (e) { return err(502, "AI 暫時無法產生：" + String(e.message).slice(0, 300)); }
+  }
+
   if (m === "DELETE" && (mm = p.match(/^\/api\/owners\/([^/]+)\/results\/(\d+)$/))) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");

@@ -444,6 +444,9 @@ footer.note .textlink{font-size:13px}
 .cact{display:flex;flex-direction:column;gap:10px}
 .cact .btn{width:100%}
 .cact [hidden]{display:none!important}
+.cact .textlink{align-self:center;font-size:14px}
+.cload small{font-size:12.5px}
+.cload{text-align:center}
 .cnote{font-size:12.5px;text-align:center;margin-top:-6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -726,14 +729,14 @@ function recCard(r,delAttr,showStore){
       <div class="ctabs" role="tablist"><button role="tab" aria-selected="true" data-card="0">問卷紀錄</button><button role="tab" aria-selected="false" data-card="1">推薦產品</button><button role="tab" aria-selected="false" data-card="2">跟進建議</button></div>
       <p class="chint" data-chint>這張留給您自己存檔</p>
       <div class="cview"><div class="cload">圖卡製作中…</div></div>
-      <div class="cact"><button class="btn" data-cshare>儲存／分享圖片</button><button class="btn ghost" data-ccopy hidden>複製開場訊息</button></div>
+      <div class="cact"><button class="btn" data-cshare>儲存／分享圖片</button><button class="btn ghost" data-ccopy hidden>複製開場訊息</button><button class="textlink" data-cagain hidden>請 AI 重新寫一份</button></div>
       <p class="note cnote">手機上也可以長按圖片，選「儲存影像」。</p>
       <div class="actions"><button class="textlink" data-${delAttr}="${r.id}" data-name="${esc(r.customer)}">刪除這筆紀錄</button></div>
     </div></details>`;
 }
 
 /* ---------- 顧客紀錄圖卡：問卷紀錄／推薦產品／跟進建議（在瀏覽器用 canvas 畫成圖片） ---------- */
-const REC_BY_ID={}; let CARD_HOST="";
+const REC_BY_ID={}; let CARD_HOST="", CARD_AUTH=null;
 const NEED_TAG=Object.fromEntries(Object.entries(NEED).map(([k,v])=>[v,k]));
 /* 跟進建議：依保養重點給的聊天切入點與日常小提醒（只用保養、維持、舒緩類說法） */
 const FOLLOW={
@@ -779,6 +782,8 @@ function followPlan(r){
     {d:"第 21 天",t:"一起回顧這三週的變化，聊聊接下來想持續照顧的方向。"}
   ];
   const opener=`${nm}您好，我是${(r._host??CARD_HOST)||"您的健康顧問"}。謝謝您花時間填寫保養問卷！我看了您的結果，您最在意的是「${f[0]||"日常保養"}」，系統為您挑了「${top}」。想先聽聽您平常的作息，再幫您看看怎麼開始比較適合。`;
+  const ai=r._ai;
+  if(ai) return {f,rc,an,steps:ai.steps,notes:ai.notes||[],opener:ai.opener,summary:ai.summary||"",ai:true};
   return {f,rc,an,steps,notes,opener,tip:FOLLOW[t0].tip};
 }
 /* 畫圖卡 */
@@ -812,7 +817,7 @@ async function drawCard(kind,r){
   const when=new Date(r.created_at).toLocaleString("zh-TW",{hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
   if(kind===0) text(`${r.customer||"（未填姓名）"}・${when}`,30,{col:"#55513F",align:"center"});
   if(kind===1) text(HOST?`由您的健康顧問 ${HOST} 為您整理`:"依照您的問卷回答挑選",28,{col:"#55513F",align:"center"});
-  if(kind===2) text(`${r.customer||"顧客"}・填寫於 ${when}`,30,{col:"#55513F",align:"center"});
+  if(kind===2) text(`${r.customer||"顧客"}・填寫於 ${when}${pl.ai?"・AI 整理":""}`,30,{col:"#55513F",align:"center"});
   rule(56);
   if(kind===0){
     if(pl.f.length){ label("保養重點"); chips(pl.f); }
@@ -840,13 +845,14 @@ async function drawCard(kind,r){
     y+=10; text("本內容僅供日常保養選購參考，不是醫療診斷。",22,{col:"#8A8470",align:"center"});
   }
   if(kind===2){
+    if(pl.summary){ const t0=y; y+=22; text(pl.summary,32,{w:600,fam:"serif",x:PAD+30,mw:CW-PAD*2-60,lh:1.6,align:"left"}); y+=22; ops.splice(ops.findIndex(o=>o.k==="t"&&o.y>t0),0,{k:"quote",y:t0,h:y-t0}); y+=10; }
     label("保養重點"); chips(pl.f.length?pl.f:["日常保養"]);
     label("跟進節奏");
     pl.steps.forEach((s0,ix)=>{ const top=y+10; y+=10; ops.push({k:"dot",x:PAD+18,y:top+24,last:ix===pl.steps.length-1});
       text(s0.d,30,{w:700,col:"#34503F",x:PAD+60,mw:CW-PAD*2-60,lh:1.5}); text(s0.t,29,{x:PAD+60,mw:CW-PAD*2-60,lh:1.6}); ops.push({k:"line",x:PAD+18,y1:top+40,y2:y+14,last:ix===pl.steps.length-1}); y+=8; });
     if(pl.notes.length){ rule(44); label("聊天時可以留意"); pl.notes.forEach(n=>text("・"+n,28,{lh:1.6,gap:4})); }
     rule(44); label("開場訊息參考"); const t0=y; y+=24; text(pl.opener,28,{x:PAD+30,mw:CW-PAD*2-60,lh:1.65}); y+=24; ops.splice(ops.findIndex(o=>o.k==="t"&&o.y>t0),0,{k:"quote",y:t0,h:y-t0});
-    y+=14; text("跟進時請用保養、日常照顧的說法，不談治療或療效。",22,{col:"#8A8470",align:"center"});
+    y+=14; text(pl.ai?"AI 依顧客作答整理，傳送前請依自己的語氣調整；請用保養、日常照顧的說法。":"跟進時請用保養、日常照顧的說法，不談治療或療效。",22,{col:"#8A8470",align:"center"});
   }
   y+=PAD+44;
   const H=Math.ceil(y), cv=document.createElement("canvas"); cv.width=CW; cv.height=H; const g=cv.getContext("2d");
@@ -879,7 +885,13 @@ async function showCard(body,kind){
   body.querySelector("[data-chint]").textContent=CARD_HINT[kind];
   const view=body.querySelector(".cview"), cp=body.querySelector("[data-ccopy]");
   cp.hidden=kind!==2;
+  const ag=body.querySelector("[data-cagain]"); if(ag) ag.hidden=!(kind===2&&CARD_AUTH);
   body._cards=body._cards||{};
+  if(kind===2 && CARD_AUTH && !r._ai && !r._aiTried && !body._cards[2]){ r._aiTried=1;
+    view.innerHTML=`<div class="cload">AI 正在依照顧客的作答撰寫跟進建議…<br><small>第一次大約需要 10 到 40 秒</small></div>`;
+    try{ r._ai=(await api(`/api/owners/${encodeURIComponent(CARD_AUTH.slug)}/results/${r.id}/ai-follow`,{method:"POST",headers:authH(CARD_AUTH.token)})).plan; }
+    catch(x){ r._aiErr=x.msg||"連線失敗"; } }
+  if(kind===2) body.querySelector("[data-chint]").textContent = r._ai ? "AI 依這位顧客的作答寫的跟進建議，給您自己參考" : (CARD_AUTH&&r._aiErr ? `AI 暫時無法使用，先顯示一般版建議（${r._aiErr.slice(0,40)}）` : CARD_HINT[2]);
   if(!body._cards[kind]){ view.innerHTML=`<div class="cload">圖卡製作中…</div>`;
     const {cv,pl}=await drawCard(kind,r);
     const blob=await new Promise(res=>{ try{ cv.toBlob(res,"image/png") }catch(e){ res(null) } });
@@ -901,6 +913,11 @@ function cardsWire(root){
   root.addEventListener("click",e=>{ const b=e.target.closest(".rc-body"); if(!b) return;
     const t=e.target.closest("[data-card]"); if(t){ showCard(b,+t.dataset.card); return; }
     if(e.target.closest("[data-cshare]")){ shareCard(b); return; }
+    if(e.target.closest("[data-cagain]")){ const r=REC_BY_ID[b.dataset.rid]; if(!r||!CARD_AUTH) return;
+      b.querySelector(".cview").innerHTML=`<div class="cload">AI 重新撰寫中…</div>`;
+      api(`/api/owners/${encodeURIComponent(CARD_AUTH.slug)}/results/${r.id}/ai-follow?again=1`,{method:"POST",headers:authH(CARD_AUTH.token)})
+        .then(j=>{ r._ai=j.plan; r._aiErr=""; },x=>{ toast("AI 暫時無法產生："+(x.msg||"連線失敗")); })
+        .then(()=>{ delete b._cards[2]; showCard(b,2); }); return; }
     if(e.target.closest("[data-ccopy]")){ const pl=b._cards?.[2]?.pl; if(pl) copyText(pl.opener,"已複製開場訊息，可以再依自己的語氣修改"); } });
 }
 function ownerLink(){
@@ -1066,7 +1083,7 @@ async function dashboard(sess, owner){
   try{
     const {results}=await api(`/api/owners/${encodeURIComponent(owner.slug)}/results`,{headers:authH(sess.token)});
     const box=document.getElementById("rlist");
-    CARD_HOST=ownerLabel(owner); if(!box._wired){ cardsWire(box); box._wired=1; }
+    CARD_HOST=ownerLabel(owner); CARD_AUTH={slug:owner.slug,token:sess.token}; if(!box._wired){ cardsWire(box); box._wired=1; }
     if(!results.length){ box.innerHTML=`<p class="hint" style="padding-top:12px">還沒有顧客做測驗。把 QR Code 給顧客掃描後，紀錄會出現在這裡。</p>`; }
     else box.innerHTML=`<p class="note" style="padding-top:10px">共 ${results.length} 筆，點一下顧客就能看三張圖卡：問卷紀錄、推薦產品、跟進建議。</p><div class="rcards">${results.map(r=>recCard(r,"del")).join("")}</div>`;
     box.onclick=async e=>{ const b=e.target.closest("[data-del]"); if(!b) return;
@@ -1225,7 +1242,7 @@ async function admin(){
       <div class="olist"><h3>顧客測驗紀錄${filter?`・${esc(filter)}　<button class="textlink" data-f="">看全部</button>`:""}</h3><div class="rcards">${rows()||`<p class="hint" style="padding-top:12px">沒有紀錄</p>`}</div></div>
       <p class="note">刪除只會刪掉這個網站裡的資料。已經送進蘇打餅名單的顧客，要到蘇打餅的名單裡另外刪除。</p>
       <div class="actions"><button class="textlink" id="ax">登出總後台</button></div></section>`;
-    app.querySelector("section").onclick=handler; CARD_HOST=""; d.results.forEach(r=>{ const o=d.owners.find(o=>o.slug.toLowerCase()===(r.store||"").toLowerCase()); r._host=o?(o.display_name||o.slug):""; }); cardsWire(app.querySelector("section"));
+    app.querySelector("section").onclick=handler; CARD_HOST=""; CARD_AUTH=null; d.results.forEach(r=>{ const o=d.owners.find(o=>o.slug.toLowerCase()===(r.store||"").toLowerCase()); r._host=o?(o.display_name||o.slug):""; }); cardsWire(app.querySelector("section"));
   };
   const handler=async e=>{
     const t=e.target;
