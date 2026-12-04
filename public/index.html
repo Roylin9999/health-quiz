@@ -10,6 +10,25 @@
 <meta property="og:description" content="回答 9 題，立即得到適合您的保健與保養產品建議。">
 <meta property="og:image" content="https://health-quiz.wellstoryhall.com/img/og.jpg?v=2">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#F3ECDC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="健康選品">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/quiz-32.png" id="ic32">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/quiz-192.png" id="ic192">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/quiz-180.png" id="ic180">
+<script>
+/* 主畫面圖示：主題調查用另一張圖；manifest 的 start_url 用目前網址，保留店家參數 */
+(function(){
+  var q=new URLSearchParams(location.search), forum=q.get("s")&&q.get("v")==="forum", k=forum?"forum":"quiz",
+      name=forum?"醫學專題論壇":"健康選品";
+  ["32","192","180"].forEach(function(n){ var l=document.getElementById("ic"+n); if(l) l.href="/icons/"+k+"-"+n+".png"; });
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content=name;
+  var o=location.origin, m={name:forum?"醫學專題論壇｜主題調查":"60 秒健康選品",short_name:name,start_url:location.href,scope:o+"/",
+    display:"standalone",background_color:"#F3ECDC",theme_color:"#F3ECDC",
+    icons:[{src:o+"/icons/"+k+"-192.png",sizes:"192x192",type:"image/png"},{src:o+"/icons/"+k+"-512.png",sizes:"512x512",type:"image/png"}]};
+  var l=document.createElement("link"); l.rel="manifest"; l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m)); document.head.appendChild(l);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
