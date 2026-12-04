@@ -431,6 +431,20 @@ footer.note .textlink{font-size:13px}
 .rc-qa dt{font-size:13px;color:var(--muted);line-height:1.5;padding-top:10px;border-top:1px solid var(--hair)}
 .rc-qa dt:first-child{border-top:0;padding-top:0}
 .rc-qa dd{margin:2px 0 10px;font-size:15.5px;font-weight:500;line-height:1.55}
+
+/* 顧客紀錄圖卡 */
+.ctabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#EBE2CC;border-radius:999px;padding:4px}
+.ctabs button{appearance:none;border:0;background:transparent;border-radius:999px;padding:10px 4px;font:600 14.5px/1.2 var(--f-sans);color:var(--muted);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s,transform .15s var(--ease)}
+.ctabs button:active{transform:scale(.96)}
+.ctabs button[aria-selected="true"]{background:var(--paper);color:var(--moss);box-shadow:0 2px 8px -3px rgba(74,54,20,.35)}
+.chint{font-size:13.5px;color:var(--muted);text-align:center;margin-top:-4px}
+.cview{min-height:200px;display:grid;place-items:center}
+.cload{color:var(--muted);font-size:14px;padding:60px 0}
+.cimg{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 28px -16px rgba(74,54,20,.5);-webkit-touch-callout:default}
+.cact{display:flex;flex-direction:column;gap:10px}
+.cact .btn{width:100%}
+.cact [hidden]{display:none!important}
+.cnote{font-size:12.5px;text-align:center;margin-top:-6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -702,17 +716,192 @@ function intro(){
 
 /* 一筆顧客紀錄：點開可以看每一題的作答與三樣推薦 */
 function recCard(r,delAttr,showStore){
+  REC_BY_ID[r.id]=r;
   const J=(v,d)=>{ try{ return JSON.parse(v||"")||d }catch(e){ return d } };
   const f=J(r.focus,[]), rc=J(r.recommendations,[]), an=J(r.answers,{});
   const qa=Object.entries(an).filter(([,v])=>v!=null&&(!Array.isArray(v)||v.length));
   return `<details class="rcard"><summary><span class="rc-main"><b>${esc(r.customer||"（未填姓名）")}</b><span class="rc-sub">${fmtTime(r.created_at)}${showStore&&r.store?"・"+esc(r.store):""}</span></span>
       <span class="rc-top">${esc(rc[0]?.name||f[0]||"")}</span><i class="chev" aria-hidden="true"></i></summary>
-    <div class="rc-body">
-      ${f.length?`<div><span class="hl">保養重點</span><ul class="help-ul">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
-      ${rc.length?`<div><span class="hl">推薦產品</span><ol class="rc-recs">${rc.map(x=>`<li>${/^https:\/\//.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}${x.match?`<span class="num">符合 ${esc(x.match)}%</span>`:""}</li>`).join("")}</ol></div>`:""}
-      ${qa.length?`<div><span class="hl">作答內容</span><dl class="rc-qa">${qa.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v)?v.join("、"):v)}</dd>`).join("")}</dl></div>`:`<p class="note">這筆紀錄沒有留下作答內容。</p>`}
+    <div class="rc-body" data-rid="${r.id}">
+      <div class="ctabs" role="tablist"><button role="tab" aria-selected="true" data-card="0">問卷紀錄</button><button role="tab" aria-selected="false" data-card="1">推薦產品</button><button role="tab" aria-selected="false" data-card="2">跟進建議</button></div>
+      <p class="chint" data-chint>這張留給您自己存檔</p>
+      <div class="cview"><div class="cload">圖卡製作中…</div></div>
+      <div class="cact"><button class="btn" data-cshare>儲存／分享圖片</button><button class="btn ghost" data-ccopy hidden>複製開場訊息</button></div>
+      <p class="note cnote">手機上也可以長按圖片，選「儲存影像」。</p>
       <div class="actions"><button class="textlink" data-${delAttr}="${r.id}" data-name="${esc(r.customer)}">刪除這筆紀錄</button></div>
     </div></details>`;
+}
+
+/* ---------- 顧客紀錄圖卡：問卷紀錄／推薦產品／跟進建議（在瀏覽器用 canvas 畫成圖片） ---------- */
+const REC_BY_ID={}; let CARD_HOST="";
+const NEED_TAG=Object.fromEntries(Object.entries(NEED).map(([k,v])=>[v,k]));
+/* 跟進建議：依保養重點給的聊天切入點與日常小提醒（只用保養、維持、舒緩類說法） */
+const FOLLOW={
+  energy:{ask:"這幾天精神和體力感覺怎麼樣？下午還會特別想睡嗎？",tip:"提醒固定時間補充，搭配規律作息與適量飲水。"},
+  sleep:{ask:"最近睡得好嗎？躺下到睡著大概要多久？",tip:"可以聊聊睡前少滑手機、固定上床時間這類小習慣。"},
+  stress:{ask:"最近工作或生活還忙嗎？有沒有留一點時間給自己放鬆？",tip:"先聽對方說，不急著推薦，給予關心比產品更重要。"},
+  weight:{ask:"最近吃東西的節奏還順利嗎？有沒有比較容易嘴饞的時段？",tip:"把目標放小，例如一週記錄三天飲食，一起看變化。"},
+  digest:{ask:"這陣子吃完飯後感覺舒服嗎？排便的節奏還順嗎？",tip:"提醒多喝水、多吃蔬果，用餐時慢慢吃。"},
+  immune:{ask:"最近天氣變化大，身體狀況還好嗎？",tip:"聊聊睡眠、飲食和日常營養補充這些基本功。"},
+  joint:{ask:"最近走路、上下樓梯還輕鬆嗎？有在做伸展嗎？",tip:"可以分享簡單的伸展或散步習慣，鼓勵規律活動。"},
+  eye:{ask:"最近看螢幕的時間還是很長嗎？眼睛會不會容易覺得累？",tip:"分享 20-20-20 小習慣：每 20 分鐘看遠方 20 秒。"},
+  skin:{ask:"最近皮膚的狀態您自己覺得怎麼樣？保養有在持續嗎？",tip:"提醒內外一起照顧：喝水、睡眠、防曬都很重要。"},
+  heart:{ask:"最近有固定活動身體嗎？飲食會不會偏油偏鹹？",tip:"鼓勵規律走路、清淡飲食，有身體不適請先看醫師。"},
+  aging:{ask:"最近整體精神與活力感覺如何？",tip:"聊聊規律作息與均衡營養，保持輕鬆的語氣。"},
+  exercise:{ask:"最近訓練的頻率怎麼樣？練完恢復得還好嗎？",tip:"可以聊訓練後的營養補給時間與飲水。"},
+  diet:{ask:"最近外食的比例高嗎？蔬果有吃夠嗎？",tip:"分享一兩個外食也能多吃蔬菜的小技巧。"},
+  detox:{ask:"最近飲食和作息有比較規律嗎？",tip:"提醒多喝水、多吃高纖食物，養成規律的節奏。"},
+  focus:{ask:"最近做事專心的狀況如何？會不會容易分心或覺得疲累？",tip:"聊聊午後小休息、規律睡眠對專注的幫助。"},
+  muscle:{ask:"最近肩頸或肌肉還會容易緊繃嗎？",tip:"可以分享簡單的伸展動作，提醒久坐要起來走動。"}
+};
+function followPlan(r){
+  const J=(v,d)=>{ try{ return JSON.parse(v||"")||d }catch(e){ return d } };
+  const f=J(r.focus,[]), rc=J(r.recommendations,[]), an=J(r.answers,{});
+  const A=re=>{ const k=Object.keys(an).find(k=>re.test(k)); const v=k?an[k]:null; return v==null?[]:[].concat(v); };
+  const tags=f.map(x=>NEED_TAG[x]).filter(Boolean).map(t=>t.startsWith("s_")?"skin":t);
+  const uniq=[...new Set(tags)].filter(t=>FOLLOW[t]);
+  const t0=uniq[0]||"energy", t1=uniq[1]||t0, nm=r.customer||"顧客", top=rc[0]?.name||"推薦的產品";
+  const notes=[];
+  const sl=A(/睡/).join(""), st=A(/壓力/).join(""), sc=A(/螢幕|手機/).join(""), di=A(/飲食/).join(""), mv=A(/運動/).join(""), bg=A(/方式開始/).join(""), sym=A(/變化/);
+  if(/不容易入睡|半夜|睡不到/.test(sl)) notes.push(`睡眠：${sl}。聊天時可以先關心最近的休息狀況。`);
+  if(/常常很大/.test(st)) notes.push("壓力：最近常常很大。語氣放輕鬆，先關心再談產品。");
+  if(/8 小時以上/.test(sc)) notes.push("螢幕時間：每天 8 小時以上，可以從用眼習慣聊起。");
+  if(/外食|甜食|炸物|宵夜/.test(di)) notes.push(`飲食：${di}，適合分享簡單好做到的飲食小撇步。`);
+  if(/幾乎不運動/.test(mv)) notes.push("活動量：幾乎不運動，鼓勵從每天散步 10 分鐘開始。");
+  if(sym.includes("心跳不規則")) notes.push("提到心跳不規則：請溫和提醒先給醫師看看，不要用產品回應這件事。");
+  if(/單品/.test(bg)) notes.push("想先試單品（NT$1,500 以內）：建議從首選單品開始，不急著推組合。");
+  else if(/組合/.test(bg)) notes.push("願意直接用組合：可以介紹搭配好的組合方案與優惠。");
+  const steps=[
+    {d:"今天",t:`把「推薦產品」圖卡傳給${nm}，謝謝對方花時間填問卷，問問最在意的是哪一項。`},
+    {d:"第 3 天",t:`關心近況：「${FOLLOW[t0].ask}」`},
+    {d:"第 7 天",t:`若已開始使用「${top}」，問問使用的感受與習慣；還沒決定的話，就回答疑問、不催促。`},
+    {d:"第 14 天",t:`換個話題關心：「${FOLLOW[t1].ask}」${FOLLOW[t1].tip}`},
+    {d:"第 21 天",t:"一起回顧這三週的變化，聊聊接下來想持續照顧的方向。"}
+  ];
+  const opener=`${nm}您好，我是${(r._host??CARD_HOST)||"您的健康顧問"}。謝謝您花時間填寫保養問卷！我看了您的結果，您最在意的是「${f[0]||"日常保養"}」，系統為您挑了「${top}」。想先聽聽您平常的作息，再幫您看看怎麼開始比較適合。`;
+  return {f,rc,an,steps,notes,opener,tip:FOLLOW[t0].tip};
+}
+/* 畫圖卡 */
+const CW=1080, PAD=84;
+function cimg(src){ return new Promise(res=>{ const im=new Image(); im.crossOrigin="anonymous"; const t=setTimeout(()=>res(null),5000);
+  im.onload=()=>{clearTimeout(t);res(im)}; im.onerror=()=>{clearTimeout(t);res(null)}; im.src=src; }); }
+function wrapText(c,txt,w){ const out=[]; let line=""; const P="，。、；：！？）」』%"; const chars=[...String(txt)];
+  for(let k=0;k<chars.length;k++){ const ch=chars[k]; if(ch==="\n"){out.push(line);line="";continue;}
+    const t=line+ch; if(c.measureText(t).width>w && line && !P.includes(ch)){
+      const m=line.match(/[A-Za-z0-9.®™+\-]+$/); if(m&&m[0].length<line.length&&/[A-Za-z0-9]/.test(ch)){ out.push(line.slice(0,-m[0].length)); line=m[0]+ch; }
+      else { out.push(line); line=ch; } } else line=t; }
+  if(line) out.push(line); return out; }
+async function drawCard(kind,r){
+  const HOST=r._host??CARD_HOST, pl=followPlan(r), font=(w,sz,fam)=>`${w} ${sz}px ${fam==="sans"?'"Noto Sans TC","PingFang TC",sans-serif':'"Noto Serif TC","Songti TC",serif'}`;
+  /* 中文字型是分段載入的，先把這張圖卡會用到的字都載好，量字寬才準 */
+  const allTxt=[r.customer,CARD_HOST,r._host,r.focus,r.answers,r.recommendations,JSON.stringify(pl),JSON.stringify(P.filter(p=>(r.recommendations||"").includes(p.h)).map(p=>[p.n,p.v,p.b])),
+    "CUSTOMER RECORD FOR YOU FOLLOW-UP PLAN 問卷紀錄的保養選品後續跟進建議由您健康顧問為整理依照回答挑選填寫於保養重點作答內容系統推薦這筆沒有留下首選推薦起想了解產品細節或目前的優惠，歡迎直接回覆本僅供日常購參考不是醫療診斷。跟進節奏聊天時可以留意開場訊息參考請用、照顧說法談治療效60秒健康選品・Wellness Edit 0123456789/:%NT$（）"].join("");
+  try{ await Promise.all([font(700,56),font(600,36),font(500,30,"sans"),font(700,30,"sans")].map(f=>document.fonts.load(f,allTxt))); }catch(e){}
+  const c=document.createElement("canvas").getContext("2d");
+  const ops=[]; let y=0;   /* 先排版算出高度，再一次畫出來 */
+  const text=(t,sz,{w=500,fam="sans",col="#2B2A22",lh=1.6,x=PAD,mw=CW-PAD*2,gap=0,align="left"}={})=>{ c.font=font(w,sz,fam); const ls=wrapText(c,t,mw);
+    ls.forEach(l=>{ y+=sz*lh; ops.push({k:"t",t:l,x:align==="center"?CW/2:x,y:y-sz*(lh-1)/2-sz*.18,f:font(w,sz,fam),col,align}); }); y+=gap; return ls.length; };
+  const rule=(g=36)=>{ y+=g/2; ops.push({k:"r",y}); y+=g/2; };
+  const label=(t)=>{ y+=12; text(t,26,{w:700,col:"#9C7A45",lh:1.5}); y+=8; };
+  const chips=(arr)=>{ c.font=font(500,30,"sans"); let x=PAD, row=y; const h=58; y+=0;
+    arr.forEach(t=>{ const w=c.measureText(t).width+48; if(x+w>CW-PAD){ x=PAD; row+=h+14; }
+      ops.push({k:"chip",x,y:row,w,h,t,f:font(500,30,"sans")}); x+=w+14; }); y=row+h+18; };
+  const kinds=["CUSTOMER RECORD","FOR YOU","FOLLOW-UP PLAN"], titles=["問卷紀錄",`${r.customer||"您"}的保養選品`,"後續跟進建議"];
+  y=PAD+30; text(kinds[kind],24,{w:700,col:"#9C7A45",align:"center",lh:1.4});
+  y+=6; text(titles[kind],kind===1?54:56,{w:700,fam:"serif",align:"center",lh:1.35});
+  const when=new Date(r.created_at).toLocaleString("zh-TW",{hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  if(kind===0) text(`${r.customer||"（未填姓名）"}・${when}`,30,{col:"#55513F",align:"center"});
+  if(kind===1) text(HOST?`由您的健康顧問 ${HOST} 為您整理`:"依照您的問卷回答挑選",28,{col:"#55513F",align:"center"});
+  if(kind===2) text(`${r.customer||"顧客"}・填寫於 ${when}`,30,{col:"#55513F",align:"center"});
+  rule(56);
+  if(kind===0){
+    if(pl.f.length){ label("保養重點"); chips(pl.f); }
+    const qa=Object.entries(pl.an).filter(([,v])=>v!=null&&(!Array.isArray(v)||v.length));
+    if(qa.length){ label("作答內容"); qa.forEach(([k,v],ix)=>{ if(ix) rule(30); text(k,27,{col:"#55513F",lh:1.55}); text(Array.isArray(v)?v.join("、"):v,34,{w:700,lh:1.55}); }); }
+    else text("這筆紀錄沒有留下作答內容。",30,{col:"#55513F"});
+    if(pl.rc.length){ rule(48); label("系統推薦"); pl.rc.forEach((x,ix)=>text(`${ix+1}. ${x.name}`,30,{w:500,lh:1.6})); }
+  }
+  if(kind===1){
+    if(pl.f.length){ text("您最在意的保養重點",26,{w:700,col:"#9C7A45",align:"center",lh:1.5}); y+=8;
+      c.font=font(500,30,"sans"); const tw=pl.f.slice(0,4).reduce((s,t)=>s+c.measureText(t).width+48+14,-14); let x=(CW-tw)/2;
+      if(tw<CW-PAD*2){ pl.f.slice(0,4).forEach(t=>{ const w=c.measureText(t).width+48; ops.push({k:"chip",x,y,w,h:58,t,f:font(500,30,"sans")}); x+=w+14; }); y+=58+22; } else chips(pl.f.slice(0,4)); }
+    for(const [ix,x] of pl.rc.entries()){
+      const p=P.find(q=>q.h===x.handle)||P.find(q=>q.n===x.name);
+      y+=ix?26:10; const top=y, IMG=ix===0?260:200, tx=PAD+40+IMG+40, mw=CW-tx-PAD-36;
+      ops.push({k:"box",y:top,h:0,feat:ix===0,ref:null}); const box=ops[ops.length-1];
+      ops.push({k:"img",x:PAD+40,y:top+40,s:IMG,src:p&&p.img?`${CDN}${p.img}?width=400`:null,name:x.name});
+      y=top+28;
+      text(ix===0?"首選推薦":`推薦 0${ix+1}`,24,{w:700,col:ix===0?"#9C7A45":"#55513F",x:tx,mw,lh:1.5});
+      text(x.name,ix===0?36:32,{w:600,fam:"serif",x:tx,mw,lh:1.45});
+      if(p) text(`${p.v}${p.p?`・NT$ ${p.p.toLocaleString("en-US")} 起`:""}`,24,{col:"#55513F",x:tx,mw,lh:1.6});
+      const bs=(p&&p.b||[]).slice(0,ix===0?3:2); if(bs.length){ y+=6; bs.forEach(b=>text("・"+b,26,{col:"#2B2A22",x:tx,mw,lh:1.55})); }
+      y=Math.max(y,top+40+IMG)+36; box.h=y-top; }
+    y+=20; text("想了解產品細節或目前的優惠，",30,{col:"#55513F",align:"center"}); text(`歡迎直接回覆${HOST?" "+HOST:"您的顧問"}`,30,{w:700,col:"#34503F",align:"center"});
+    y+=10; text("本內容僅供日常保養選購參考，不是醫療診斷。",22,{col:"#8A8470",align:"center"});
+  }
+  if(kind===2){
+    label("保養重點"); chips(pl.f.length?pl.f:["日常保養"]);
+    label("跟進節奏");
+    pl.steps.forEach((s0,ix)=>{ const top=y+10; y+=10; ops.push({k:"dot",x:PAD+18,y:top+24,last:ix===pl.steps.length-1});
+      text(s0.d,30,{w:700,col:"#34503F",x:PAD+60,mw:CW-PAD*2-60,lh:1.5}); text(s0.t,29,{x:PAD+60,mw:CW-PAD*2-60,lh:1.6}); ops.push({k:"line",x:PAD+18,y1:top+40,y2:y+14,last:ix===pl.steps.length-1}); y+=8; });
+    if(pl.notes.length){ rule(44); label("聊天時可以留意"); pl.notes.forEach(n=>text("・"+n,28,{lh:1.6,gap:4})); }
+    rule(44); label("開場訊息參考"); const t0=y; y+=24; text(pl.opener,28,{x:PAD+30,mw:CW-PAD*2-60,lh:1.65}); y+=24; ops.splice(ops.findIndex(o=>o.k==="t"&&o.y>t0),0,{k:"quote",y:t0,h:y-t0});
+    y+=14; text("跟進時請用保養、日常照顧的說法，不談治療或療效。",22,{col:"#8A8470",align:"center"});
+  }
+  y+=PAD+44;
+  const H=Math.ceil(y), cv=document.createElement("canvas"); cv.width=CW; cv.height=H; const g=cv.getContext("2d");
+  g.fillStyle="#F3ECDC"; g.fillRect(0,0,CW,H);
+  const rr=(x,y0,w,h,r0)=>{ g.beginPath(); g.roundRect?g.roundRect(x,y0,w,h,r0):g.rect(x,y0,w,h); };
+  g.fillStyle="#FCF8EE"; rr(28,28,CW-56,H-56,40); g.fill(); g.strokeStyle="#C9B07E"; g.lineWidth=3; g.stroke();
+  g.strokeStyle="rgba(156,122,69,.45)"; g.lineWidth=1.5; rr(44,44,CW-88,H-88,30); g.stroke();
+  const corner=await cimg("img/corner.webp"); if(corner){ const s0=150; g.drawImage(corner,30,30,s0,s0); g.save(); g.translate(CW-30,H-30); g.rotate(Math.PI); g.drawImage(corner,0,0,s0,s0); g.restore(); }
+  const imgs=await Promise.all(ops.filter(o=>o.k==="img").map(o=>o.src?cimg(o.src):null)); let ii=0;
+  for(const o of ops){
+    if(o.k==="t"){ g.font=o.f; g.fillStyle=o.col; g.textAlign=o.align; g.textBaseline="alphabetic"; g.fillText(o.t,o.x,o.y); }
+    else if(o.k==="r"){ g.strokeStyle="#DCCDAE"; g.lineWidth=2; g.beginPath(); g.moveTo(PAD,o.y); g.lineTo(CW-PAD,o.y); g.stroke(); }
+    else if(o.k==="chip"){ g.fillStyle="#E6E7D6"; rr(o.x,o.y,o.w,o.h,o.h/2); g.fill(); g.font=o.f; g.fillStyle="#2B2A22"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(o.t,o.x+o.w/2,o.y+o.h/2+2); }
+    else if(o.k==="box"){ g.fillStyle=o.feat?"#F2E6CF":"#F6F0E2"; rr(PAD,o.y,CW-PAD*2,o.h,28); g.fill(); if(o.feat){ g.strokeStyle="#C9A76A"; g.lineWidth=2; g.stroke(); } }
+    else if(o.k==="img"){ const im=imgs[ii++]; g.fillStyle="#FFFFFF"; rr(o.x,o.y,o.s,o.s,22); g.fill();
+      if(im){ const k=Math.min((o.s-24)/im.width,(o.s-24)/im.height), w=im.width*k, h=im.height*k; g.drawImage(im,o.x+(o.s-w)/2,o.y+(o.s-h)/2,w,h); }
+      else { g.fillStyle="#34503F"; g.font=font(600,o.s*.3); g.textAlign="center"; g.textBaseline="middle"; g.fillText([...o.name.replace(/[^一-鿿]/g,"")][0]||"選",o.x+o.s/2,o.y+o.s/2); } }
+    else if(o.k==="dot"){ g.fillStyle="#9C7A45"; g.beginPath(); g.arc(o.x,o.y,10,0,Math.PI*2); g.fill(); }
+    else if(o.k==="line"){ if(!o.last){ g.strokeStyle="#DCCDAE"; g.lineWidth=3; g.beginPath(); g.moveTo(o.x,o.y1); g.lineTo(o.x,o.y2+20); g.stroke(); } }
+    else if(o.k==="quote"){ g.fillStyle="#EEF0E0"; rr(PAD,o.y,CW-PAD*2,o.h,24); g.fill(); g.fillStyle="#34503F"; g.fillRect(PAD,o.y+18,6,o.h-36); }
+  }
+  g.font=font(500,22,"sans"); g.fillStyle="#9C7A45"; g.textAlign="center"; g.fillText("60 秒健康選品・Wellness Edit",CW/2,H-58);
+  return {cv,pl};
+}
+const CARD_HINT=["這張留給您自己存檔，記錄顧客填過的內容","這張可以直接傳給顧客","這張是給您自己看的跟進建議，依顧客的作答整理"];
+const CARD_FILE=["問卷紀錄","保養選品","跟進建議"];
+async function showCard(body,kind){
+  const r=REC_BY_ID[body.dataset.rid]; if(!r) return;
+  body.querySelectorAll("[data-card]").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.card===kind)));
+  body.querySelector("[data-chint]").textContent=CARD_HINT[kind];
+  const view=body.querySelector(".cview"), cp=body.querySelector("[data-ccopy]");
+  cp.hidden=kind!==2;
+  body._cards=body._cards||{};
+  if(!body._cards[kind]){ view.innerHTML=`<div class="cload">圖卡製作中…</div>`;
+    const {cv,pl}=await drawCard(kind,r);
+    const blob=await new Promise(res=>{ try{ cv.toBlob(res,"image/png") }catch(e){ res(null) } });
+    body._cards[kind]={blob,url:blob?URL.createObjectURL(blob):cv.toDataURL("image/png"),pl}; }
+  if(+body.querySelector('[aria-selected="true"]').dataset.card!==kind) return;
+  const cd=body._cards[kind];
+  view.innerHTML=`<img class="cimg" src="${cd.url}" alt="${esc(r.customer||"")} 的${CARD_FILE[kind]}圖卡">`;
+  view.firstChild.animate?.([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:280,easing:"ease-out"});
+}
+async function shareCard(body){
+  const kind=+body.querySelector('[aria-selected="true"]').dataset.card, cd=body._cards?.[kind]; if(!cd) return;
+  const r=REC_BY_ID[body.dataset.rid], name=`${r.customer||"顧客"}_${CARD_FILE[kind]}.png`;
+  if(cd.blob && navigator.canShare){ const file=new File([cd.blob],name,{type:"image/png"});
+    if(navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; } } }
+  const a=document.createElement("a"); a.href=cd.url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("圖片已下載");
+}
+function cardsWire(root){
+  root.addEventListener("toggle",e=>{ const d=e.target; if(d.matches?.(".rcard")&&d.open){ const b=d.querySelector(".rc-body"); if(!b._cards) showCard(b,0); } },true);
+  root.addEventListener("click",e=>{ const b=e.target.closest(".rc-body"); if(!b) return;
+    const t=e.target.closest("[data-card]"); if(t){ showCard(b,+t.dataset.card); return; }
+    if(e.target.closest("[data-cshare]")){ shareCard(b); return; }
+    if(e.target.closest("[data-ccopy]")){ const pl=b._cards?.[2]?.pl; if(pl) copyText(pl.opener,"已複製開場訊息，可以再依自己的語氣修改"); } });
 }
 function ownerLink(){
   const f=document.querySelector("footer.note"); let b=document.getElementById("ownerbtn");
@@ -877,8 +1066,9 @@ async function dashboard(sess, owner){
   try{
     const {results}=await api(`/api/owners/${encodeURIComponent(owner.slug)}/results`,{headers:authH(sess.token)});
     const box=document.getElementById("rlist");
+    CARD_HOST=ownerLabel(owner); if(!box._wired){ cardsWire(box); box._wired=1; }
     if(!results.length){ box.innerHTML=`<p class="hint" style="padding-top:12px">還沒有顧客做測驗。把 QR Code 給顧客掃描後，紀錄會出現在這裡。</p>`; }
-    else box.innerHTML=`<p class="note" style="padding-top:10px">共 ${results.length} 筆，點一下顧客就能看完整的作答與推薦。</p><div class="rcards">${results.map(r=>recCard(r,"del")).join("")}</div>`;
+    else box.innerHTML=`<p class="note" style="padding-top:10px">共 ${results.length} 筆，點一下顧客就能看三張圖卡：問卷紀錄、推薦產品、跟進建議。</p><div class="rcards">${results.map(r=>recCard(r,"del")).join("")}</div>`;
     box.onclick=async e=>{ const b=e.target.closest("[data-del]"); if(!b) return;
       if(!confirm(`確定要刪除「${b.dataset.name}」這筆測驗紀錄嗎？刪除後無法復原。`)) return;
       try{ await api(`/api/owners/${encodeURIComponent(owner.slug)}/results/${b.dataset.del}`,{method:"DELETE",headers:authH(sess.token)}); toast("已刪除"); dashboard(sess, owner); }
@@ -1035,7 +1225,7 @@ async function admin(){
       <div class="olist"><h3>顧客測驗紀錄${filter?`・${esc(filter)}　<button class="textlink" data-f="">看全部</button>`:""}</h3><div class="rcards">${rows()||`<p class="hint" style="padding-top:12px">沒有紀錄</p>`}</div></div>
       <p class="note">刪除只會刪掉這個網站裡的資料。已經送進蘇打餅名單的顧客，要到蘇打餅的名單裡另外刪除。</p>
       <div class="actions"><button class="textlink" id="ax">登出總後台</button></div></section>`;
-    app.querySelector("section").onclick=handler;
+    app.querySelector("section").onclick=handler; CARD_HOST=""; d.results.forEach(r=>{ const o=d.owners.find(o=>o.slug.toLowerCase()===(r.store||"").toLowerCase()); r._host=o?(o.display_name||o.slug):""; }); cardsWire(app.querySelector("section"));
   };
   const handler=async e=>{
     const t=e.target;
