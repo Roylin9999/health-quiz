@@ -40,6 +40,7 @@ async function ensureSchema(db) {
   // 新欄位：顧客看到的稱呼（例如 Roy）；已經有這個欄位時會報錯，忽略即可
   await db.prepare("ALTER TABLE owners ADD COLUMN display_name TEXT").run().catch(() => {});
   await db.prepare("ALTER TABLE results ADD COLUMN ai_follow TEXT").run().catch(() => {});   // AI 跟進建議（存起來，不用每次重算）
+  await db.prepare("UPDATE forum SET contact = NULL WHERE contact IS NOT NULL").run().catch(() => {});   // 主題調查已不收聯絡方式：清掉舊資料（Roy 2026-12-04 同意）
   schemaReady = true;
 }
 

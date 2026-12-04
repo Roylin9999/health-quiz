@@ -256,6 +256,10 @@ details.edit summary{cursor:pointer;font:600 17px var(--f-serif)}
 .fz-done{text-align:center;align-items:center}
 .fz-picked{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left;font:600 16px/1.5 var(--f-serif)}
 .fz-picked li{display:flex;align-items:center;gap:12px}
+.nb{white-space:nowrap}
+.fz-head .lead,.fz-head h1,.fz-card-t{text-wrap:balance}
+.fz-card{background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:20px;display:flex;flex-direction:column;gap:14px}
+.fz-card-t{text-align:center;font:600 17px/1.7 var(--f-serif)}
 .fz-picked img{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 4px rgba(74,54,20,.2))}
 .fz-done ol{text-align:left;margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font:600 16px/1.6 var(--f-serif)}
 /* 店主專區：調查統計 */
@@ -921,7 +925,9 @@ async function showCard(body,kind){
 }
 async function shareCard(body){
   const kind=+body.querySelector('[aria-selected="true"]').dataset.card, cd=body._cards?.[kind]; if(!cd) return;
-  const r=REC_BY_ID[body.dataset.rid], name=`${nmOf(r)||"顧客"}_${CARD_FILE[kind]}.png`;
+  const r=REC_BY_ID[body.dataset.rid]; return saveImage(cd,`${nmOf(r)||"顧客"}_${CARD_FILE[kind]}.png`);
+}
+async function saveImage(cd,name){
   if(cd.blob && navigator.canShare){ const file=new File([cd.blob],name,{type:"image/png"});
     if(navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; } } }
   const a=document.createElement("a"); a.href=cd.url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("圖片已下載");
@@ -1149,7 +1155,7 @@ function forum(){
       <h1>醫學專題論壇</h1>
       <span class="tag">健康新知 × 營養科學 × 生活應用</span>
       <i class="rule" aria-hidden="true"></i>
-      <p class="lead">下週的產品專題會，您最想聽哪些主題？請勾選有興趣的主題（可複選），<b class="hostname">${esc(hostName())}</b> 會依照大家的回覆安排內容。</p>
+      <p class="lead">下週的產品專題會，<span class="nb">您最想聽哪些主題？</span><br>請勾選有興趣的主題（可複選），<br><b class="hostname nb">${esc(hostName())}</b> <span class="nb">會依照大家的回覆</span><span class="nb">安排內容。</span></p>
     </div>
     <div class="fz-who">
       <div class="field"><label for="fname">您的姓名</label><input id="fname" autocomplete="name" maxlength="30" value="${esc(fzName)}" placeholder="例如：王小明"><span class="err" id="e-fname"></span></div>
@@ -1183,16 +1189,59 @@ function forum(){
   paintF(); setTimer("主題調查");
 }
 function forumDone(){
+  const host=hostName();
   app.innerHTML=`<section class="fz fade"><div class="fz-head fz-done rise">
       <span class="label">THANK YOU</span>
-      <h1 tabindex="-1">謝謝您，${esc(fzName)}</h1>
+      <h1 tabindex="-1">謝謝您，<span class="nb">${esc(fzName)}</span></h1>
       <i class="rule" aria-hidden="true"></i>
-      <p class="lead">已經把您想聽的主題交給 <b class="hostname">${esc(hostName())}</b>，專題會見！</p>
+      <p class="lead">已經把您想聽的主題<br>交給 <b class="hostname nb">${esc(host)}</b>，<span class="nb">專題會見！</span></p>
       <ul class="fz-picked">${fzPick.map(n=>`<li><img src="img/topic-${String(n).padStart(2,"0")}.webp" alt="" width="240" height="240">${esc(FORUM_TOPICS[n-1][0])}</li>`).join("")}</ul>
-      <button class="back" id="fagain">← 修改我的勾選，再送一次</button>
-    </div></section>`;
+    </div>
+    <div class="fz-card">
+      <p class="fz-card-t">也可以把這張圖卡下載下來，<br><span class="nb">回傳給「${esc(host)}」</span></p>
+      <div class="cview" id="fzview"><div class="cload">圖卡製作中…</div></div>
+      <div class="cact"><button class="btn" id="fzdl" disabled>下載／分享圖卡 ${ARROW}</button></div>
+      <p class="note cnote">手機上也可以長按圖片，選「儲存影像」。</p>
+    </div>
+    <div style="text-align:center"><button class="back" id="fagain">← 修改我的勾選，再送一次</button></div>
+  </section>`;
   document.getElementById("fagain").onclick=forum;
   window.scrollTo({top:0}); app.querySelector("h1").focus({preventScroll:true});
+  forumCard(host).then(cd=>{ const v=document.getElementById("fzview"); if(!v) return;
+    v.innerHTML=`<img class="cimg" src="${cd.url}" alt="${esc(fzName)} 想聽的專題主題圖卡">`;
+    const b=document.getElementById("fzdl"); b.disabled=false; b.onclick=()=>saveImage(cd,`${fzName}_專題會主題.png`); })
+   .catch(()=>{ const v=document.getElementById("fzview"); if(v) v.innerHTML=`<p class="note">圖卡製作失敗，請直接截圖這個畫面回傳。</p>`; });
+}
+/* 調查完成圖卡：列出勾選的主題，方便回傳給顧問 */
+async function forumCard(host){
+  const F=(w,sz,fam)=>`${w} ${sz}px ${fam==="sans"?'"Noto Sans TC","PingFang TC",sans-serif':'"Noto Serif TC","Songti TC",serif'}`;
+  const txt=[fzName,host,fzNote,fzPick.map(n=>FORUM_TOPICS[n-1].join("")).join(""),"FORUM SURVEY 醫學專題論壇我想聽的主題填寫於顧問感謝您回覆還想多聽健康新知營養科學生活應用 0123456789/:・×"].join("");
+  try{ await Promise.all([F(700,58),F(600,38),F(500,28,"sans"),F(700,26,"sans")].map(f=>document.fonts.load(f,txt))); }catch(e){}
+  const c=document.createElement("canvas").getContext("2d"), W=1080, PD=90, IC=120, ROW=[];
+  c.font=F(600,38); const tw=W-PD*2-IC-36;
+  const items=fzPick.map(n=>{ c.font=F(600,38); const a=wrapText(c,FORUM_TOPICS[n-1][0],tw); c.font=F(500,28,"sans"); const b=wrapText(c,FORUM_TOPICS[n-1][1],tw);
+    return {n,a,b,h:Math.max(IC,a.length*54+b.length*42)+28}; });
+  c.font=F(500,30,"sans"); const nl=fzNote?wrapText(c,fzNote,W-PD*2-60):[];
+  let H=PD+40+50+90+50+60+items.reduce((s0,x)=>s0+x.h,0)+(nl.length?110+nl.length*50:0)+180;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  const rr=(x,y,w,h,r0)=>{ g.beginPath(); g.roundRect?g.roundRect(x,y,w,h,r0):g.rect(x,y,w,h); };
+  g.fillStyle="#F3ECDC"; g.fillRect(0,0,W,H); g.fillStyle="#EFE0C8"; rr(28,28,W-56,H-56,44); g.fill(); g.strokeStyle="#C9B07E"; g.lineWidth=3; g.stroke();
+  g.strokeStyle="rgba(156,122,69,.45)"; g.lineWidth=1.5; rr(46,46,W-92,H-92,32); g.stroke();
+  const [corner,div,...ics]=await Promise.all([cimg("img/corner.webp"),cimg("img/divider.webp"),...fzPick.map(n=>cimg(`img/topic-${String(n).padStart(2,"0")}.webp`))]);
+  if(corner){ g.drawImage(corner,34,34,150,150); g.save(); g.translate(W-34,34); g.scale(-1,1); g.drawImage(corner,0,0,150,150); g.restore(); }
+  const T=(t,y,f,col,al="center",x=W/2)=>{ g.font=f; g.fillStyle=col; g.textAlign=al; g.textBaseline="alphabetic"; g.fillText(t,x,y); };
+  let y=PD+60; T("FORUM SURVEY",y,F(700,26,"sans"),"#9C7A45"); y+=84; T("我想聽的專題主題",y,F(700,58),"#2B2A22");
+  y+=56; T(`${fzName}・填寫於 ${new Date().toLocaleDateString("zh-TW")}`,y,F(500,28,"sans"),"#55513F");
+  y+=24; if(div){ const w=420,h=w*div.height/div.width; g.drawImage(div,(W-w)/2,y,w,h); } y+=60;
+  items.forEach((it,k)=>{ const im=ics[k]; if(im) g.drawImage(im,PD,y,IC,IC);
+    let ty=y+44; it.a.forEach(l=>{ T(l,ty,F(600,38),"#2B2A22","left",PD+IC+36); ty+=54; }); ty-=8; it.b.forEach(l=>{ T(l,ty,F(500,28,"sans"),"#55513F","left",PD+IC+36); ty+=42; });
+    y+=it.h; });
+  if(nl.length){ y+=20; g.fillStyle="#FCF8EE"; rr(PD,y,W-PD*2,60+nl.length*50,24); g.fill(); T("還想多聽",y+44,F(700,24,"sans"),"#9C7A45","left",PD+30);
+    nl.forEach((l,k)=>T(l,y+92+k*50,F(500,30,"sans"),"#2B2A22","left",PD+30)); y+=60+nl.length*50+30; }
+  y+=40; T(host?`回傳給 ${host}・醫學專題論壇`:"醫學專題論壇",y,F(600,30),"#34503F");
+  T("健康新知 × 營養科學 × 生活應用",H-76,F(500,22,"sans"),"#9C7A45");
+  const blob=await new Promise(res=>{ try{ cv.toBlob(res,"image/png") }catch(e){ res(null) } });
+  return {blob,url:blob?URL.createObjectURL(blob):cv.toDataURL("image/png")};
 }
 /* 店主專區裡的調查區塊：連結、統計、每個人的回覆 */
 async function forumPanel(owner, sess){
