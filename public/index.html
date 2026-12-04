@@ -1141,7 +1141,7 @@ const forumLink = slug => location.origin+location.pathname+"?"+new URLSearchPar
 let fzPick=[], fzName="", fzContact="", fzNote="";
 function forum(){
   i=-1; setTimer("主題調查"); document.title="醫學專題論壇｜主題調查";
-  const ft=document.querySelector("footer.note"); if(ft) ft.textContent="您填寫的姓名與聯絡方式只會交給邀請您的顧問，用來安排與通知專題會。專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議。";
+  const ft=document.querySelector("footer.note"); if(ft) ft.textContent="您填寫的姓名與勾選的主題只會交給邀請您的顧問，用來安排專題會內容。專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議。";
   app.innerHTML=`<section class="fz fade">
     <div class="fz-head has-art rise">
       <img class="fz-art" src="img/forum-hero.webp" alt="慕夏風格插畫：女子在桌前翻閱植物圖鑑，桌上有花草茶與藍莓" width="1400" height="788" fetchpriority="high">
@@ -1153,7 +1153,6 @@ function forum(){
     </div>
     <div class="fz-who">
       <div class="field"><label for="fname">您的姓名</label><input id="fname" autocomplete="name" maxlength="30" value="${esc(fzName)}" placeholder="例如：王小明"><span class="err" id="e-fname"></span></div>
-      <div class="field"><label for="fcontact">LINE 或電話（選填）</label><input id="fcontact" autocomplete="tel" maxlength="60" value="${esc(fzContact)}" placeholder="方便通知您活動時間"></div>
     </div>
     <div class="fz-sec"><h2 id="ft">15 大健康主題</h2><span>可複選</span></div>
     <div class="fz-topics" role="group" aria-labelledby="ft">
@@ -1171,12 +1170,12 @@ function forum(){
     fzPick = fzPick.includes(k) ? fzPick.filter(x=>x!==k) : [...fzPick,k].sort((a,c)=>a-c); paintF(); });
   const nm=document.getElementById("fname"); nm.oninput=()=>{document.getElementById("e-fname").textContent=""};
   document.getElementById("fsend").onclick=async()=>{
-    fzName=nm.value.trim(); fzContact=document.getElementById("fcontact").value.trim(); fzNote=document.getElementById("fnote").value.trim();
+    fzName=nm.value.trim(); fzNote=document.getElementById("fnote").value.trim();
     if(!fzName){ document.getElementById("e-fname").textContent="請先填寫姓名"; nm.focus(); nm.scrollIntoView({block:"center"}); return; }
     if(!fzPick.length){ toast("請至少勾選 1 個主題"); return; }
     const btn=document.getElementById("fsend"); btn.disabled=true; btn.textContent="送出中…";
     try{
-      const j=await api("/api/forum",{method:"POST",body:JSON.stringify({store:STORE.s,name:fzName,contact:fzContact,topics:fzPick,note:fzNote})});
+      const j=await api("/api/forum",{method:"POST",body:JSON.stringify({store:STORE.s,name:fzName,topics:fzPick,note:fzNote})});
       if(!j.emailed&&j.mail) sendMail(j.mail.to,j.mail.data).catch(()=>{});   /* 伺服器寄不出去時，改從這台瀏覽器寄 */
       forumDone();
     }catch(x){ btn.disabled=false; btn.innerHTML=`送出 ${ARROW}`; toast(x.code==="noapi"?"網路不穩，請稍後再送出一次":(x.msg||"送出失敗，請再試一次")); }
@@ -1226,7 +1225,6 @@ async function forumPanel(owner, sess){
       return `<details class="rcard"><summary><span class="rc-main"><b>${esc(r.name)}</b><span class="rc-sub">${fmtTime(r.created_at)}</span></span>
         <span class="rc-top">勾選 ${t.length} 個主題</span><i class="chev" aria-hidden="true"></i></summary>
         <div class="rc-body">
-          ${r.contact?`<div><span class="hl">聯絡方式</span>${esc(r.contact)}</div>`:""}
           <div><span class="hl">有興趣的主題</span><ol class="rc-recs">${t.map(n=>`<li value="${n}">${esc(FORUM_TOPICS[n-1]?.[0]||"")}</li>`).join("")}</ol></div>
           ${r.note?`<div><span class="hl">還想多聽</span>${esc(r.note)}</div>`:""}
           <div class="actions"><button class="textlink" data-fdel="${r.id}" data-name="${esc(r.name)}">刪除這筆回覆</button></div>

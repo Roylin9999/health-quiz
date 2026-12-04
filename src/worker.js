@@ -267,7 +267,7 @@ async function api(request, env, url, ctx) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
     const { results } = await env.DB.prepare(
-      "SELECT id, name, contact, topics, note, created_at FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
+      "SELECT id, name, topics, note, created_at FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
     ).bind(o.slug).all();
     return json({ ok: true, results });
   }
@@ -288,11 +288,11 @@ async function api(request, env, url, ctx) {
     if (!owner) return err(404, "找不到這個店舖");
     const topics = [...new Set((Array.isArray(b.topics) ? b.topics : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= FORUM_TOPICS.length))].sort((a, c) => a - c);
     if (!topics.length) return err(400, "請至少勾選 1 個主題");
-    const contact = clip(b.contact, 60), note = clip(b.note, 300);
+    const note = clip(b.note, 300);   // 不再收聯絡方式（Roy 2026-12-04）
     const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(owner.slug, name, contact || null, JSON.stringify(topics), note || null, Date.now()).run();
+      .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now()).run();
     const data = { _subject: `【專題會調查｜${owner.display_name || owner.slug}】${name} 想聽的主題`, _template: "table", _captcha: "false",
-      "姓名": name, "聯絡方式": contact || "（未填）",
+      "姓名": name,
       "填寫時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
       "有興趣的主題": topics.map(n => `${n}. ${FORUM_TOPICS[n - 1]}`).join("\n"), "想多聽的內容": note || "（未填）" };
     const emailed = await sendMail(owner.email, data, url.origin).catch(() => false);
