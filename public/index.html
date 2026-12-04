@@ -444,6 +444,15 @@ footer.note .textlink{font-size:13px}
 .cact{display:flex;flex-direction:column;gap:10px}
 .cact .btn{width:100%}
 .cact [hidden]{display:none!important}
+.cswitch{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border-radius:14px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cswitch span{display:flex;flex-direction:column;font:600 15px/1.4 var(--f-sans)}
+.cswitch small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.cswitch input{position:absolute;opacity:0;width:1px;height:1px}
+.cswitch i{flex:none;position:relative;width:48px;height:28px;border-radius:999px;background:#D6CBB1;transition:background .25s}
+.cswitch i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s var(--spring)}
+.cswitch input:checked+i{background:var(--moss)}
+.cswitch input:checked+i::after{transform:translateX(20px)}
+.cswitch input:focus-visible+i{outline:2px solid var(--gold);outline-offset:2px}
 .cact .textlink{align-self:center;font-size:14px}
 .cload small{font-size:12.5px}
 .cload{text-align:center}
@@ -726,6 +735,7 @@ function recCard(r,delAttr,showStore){
   return `<details class="rcard"><summary><span class="rc-main"><b>${esc(r.customer||"（未填姓名）")}</b><span class="rc-sub">${fmtTime(r.created_at)}${showStore&&r.store?"・"+esc(r.store):""}</span></span>
       <span class="rc-top">${esc(rc[0]?.name||f[0]||"")}</span><i class="chev" aria-hidden="true"></i></summary>
     <div class="rc-body" data-rid="${r.id}">
+      <label class="cswitch"><span>隱藏姓名<small>分享到群組時打開，圖卡上的姓名會遮成「王○明」</small></span><input type="checkbox" role="switch" data-chide ${HIDE_NAME?"checked":""}><i aria-hidden="true"></i></label>
       <div class="ctabs" role="tablist"><button role="tab" aria-selected="true" data-card="0">問卷紀錄</button><button role="tab" aria-selected="false" data-card="1">推薦產品</button><button role="tab" aria-selected="false" data-card="2">跟進建議</button></div>
       <p class="chint" data-chint>這張留給您自己存檔</p>
       <div class="cview"><div class="cload">圖卡製作中…</div></div>
@@ -737,6 +747,14 @@ function recCard(r,delAttr,showStore){
 
 /* ---------- 顧客紀錄圖卡：問卷紀錄／推薦產品／跟進建議（在瀏覽器用 canvas 畫成圖片） ---------- */
 const REC_BY_ID={}; let CARD_HOST="", CARD_AUTH=null;
+let HIDE_NAME=false; try{ HIDE_NAME=localStorage.getItem("hq:hideName")==="1"; }catch(e){}
+/* 隱藏姓名：蔡子涵→蔡○涵、王明→王○、Amy→A*** */
+const maskName=n=>{ n=String(n||"").trim(); if(!n) return "";
+  if(/^[\x00-\x7F]+$/.test(n)) return n[0]+"***";
+  const c=[...n]; return c.length<=2 ? c[0]+"○" : c[0]+"○".repeat(c.length-2)+c[c.length-1]; };
+const nmOf=r=>HIDE_NAME?maskName(r.customer):(r.customer||"");
+const scrub=(t,r)=>{ if(!HIDE_NAME||!r.customer) return t; const n=String(r.customer).trim(), c=[...n];
+  let o=String(t).split(n).join(maskName(n)); if(c.length>=3){ const g=c.slice(1).join(""); o=o.split(g).join("○".repeat(c.length-2)+c[c.length-1]); } return o; };
 const NEED_TAG=Object.fromEntries(Object.entries(NEED).map(([k,v])=>[v,k]));
 /* 跟進建議：依保養重點給的聊天切入點與日常小提醒（只用保養、維持、舒緩類說法） */
 const FOLLOW={
@@ -763,7 +781,7 @@ function followPlan(r){
   const A=re=>{ const k=Object.keys(an).find(k=>re.test(k)); const v=k?an[k]:null; return v==null?[]:[].concat(v); };
   const tags=f.map(x=>NEED_TAG[x]).filter(Boolean).map(t=>t.startsWith("s_")?"skin":t);
   const uniq=[...new Set(tags)].filter(t=>FOLLOW[t]);
-  const t0=uniq[0]||"energy", t1=uniq[1]||t0, nm=r.customer||"顧客", top=rc[0]?.name||"推薦的產品";
+  const t0=uniq[0]||"energy", t1=uniq[1]||t0, nm=nmOf(r)||"顧客", top=rc[0]?.name||"推薦的產品";
   const notes=[];
   const sl=A(/睡/).join(""), st=A(/壓力/).join(""), sc=A(/螢幕|手機/).join(""), di=A(/飲食/).join(""), mv=A(/運動/).join(""), bg=A(/方式開始/).join(""), sym=A(/變化/);
   if(/不容易入睡|半夜|睡不到/.test(sl)) notes.push(`睡眠：${sl}。聊天時可以先關心最近的休息狀況。`);
@@ -783,7 +801,7 @@ function followPlan(r){
   ];
   const opener=`${nm}您好，我是${(r._host??CARD_HOST)||"您的健康顧問"}。謝謝您花時間填寫保養問卷！我看了您的結果，您最在意的是「${f[0]||"日常保養"}」，系統為您挑了「${top}」。想先聽聽您平常的作息，再幫您看看怎麼開始比較適合。`;
   const ai=r._ai;
-  if(ai) return {f,rc,an,steps:ai.steps,notes:ai.notes||[],opener:ai.opener,summary:ai.summary||"",ai:true};
+  if(ai) return {f,rc,an,steps:ai.steps.map(x=>({d:x.d,t:scrub(x.t,r)})),notes:(ai.notes||[]).map(x=>scrub(x,r)),opener:scrub(ai.opener,r),summary:scrub(ai.summary||"",r),ai:true};
   return {f,rc,an,steps,notes,opener,tip:FOLLOW[t0].tip};
 }
 /* 畫圖卡 */
@@ -811,13 +829,13 @@ async function drawCard(kind,r){
   const chips=(arr)=>{ c.font=font(500,30,"sans"); let x=PAD, row=y; const h=58; y+=0;
     arr.forEach(t=>{ const w=c.measureText(t).width+48; if(x+w>CW-PAD){ x=PAD; row+=h+14; }
       ops.push({k:"chip",x,y:row,w,h,t,f:font(500,30,"sans")}); x+=w+14; }); y=row+h+18; };
-  const kinds=["CUSTOMER RECORD","FOR YOU","FOLLOW-UP PLAN"], titles=["問卷紀錄",`${r.customer||"您"}的保養選品`,"後續跟進建議"];
+  const kinds=["CUSTOMER RECORD","FOR YOU","FOLLOW-UP PLAN"], titles=["問卷紀錄",`${nmOf(r)||"您"}的保養選品`,"後續跟進建議"];
   y=PAD+30; text(kinds[kind],24,{w:700,col:"#9C7A45",align:"center",lh:1.4});
   y+=6; text(titles[kind],kind===1?54:56,{w:700,fam:"serif",align:"center",lh:1.35});
   const when=new Date(r.created_at).toLocaleString("zh-TW",{hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
-  if(kind===0) text(`${r.customer||"（未填姓名）"}・${when}`,30,{col:"#55513F",align:"center"});
+  if(kind===0) text(`${nmOf(r)||"（未填姓名）"}・${when}`,30,{col:"#55513F",align:"center"});
   if(kind===1) text(HOST?`由您的健康顧問 ${HOST} 為您整理`:"依照您的問卷回答挑選",28,{col:"#55513F",align:"center"});
-  if(kind===2) text(`${r.customer||"顧客"}・填寫於 ${when}${pl.ai?"・AI 整理":""}`,30,{col:"#55513F",align:"center"});
+  if(kind===2) text(`${nmOf(r)||"顧客"}・填寫於 ${when}${pl.ai?"・AI 整理":""}`,30,{col:"#55513F",align:"center"});
   rule(56);
   if(kind===0){
     if(pl.f.length){ label("保養重點"); chips(pl.f); }
@@ -898,17 +916,22 @@ async function showCard(body,kind){
     body._cards[kind]={blob,url:blob?URL.createObjectURL(blob):cv.toDataURL("image/png"),pl}; }
   if(+body.querySelector('[aria-selected="true"]').dataset.card!==kind) return;
   const cd=body._cards[kind];
-  view.innerHTML=`<img class="cimg" src="${cd.url}" alt="${esc(r.customer||"")} 的${CARD_FILE[kind]}圖卡">`;
+  view.innerHTML=`<img class="cimg" src="${cd.url}" alt="${esc(nmOf(r))} 的${CARD_FILE[kind]}圖卡">`;
   view.firstChild.animate?.([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:280,easing:"ease-out"});
 }
 async function shareCard(body){
   const kind=+body.querySelector('[aria-selected="true"]').dataset.card, cd=body._cards?.[kind]; if(!cd) return;
-  const r=REC_BY_ID[body.dataset.rid], name=`${r.customer||"顧客"}_${CARD_FILE[kind]}.png`;
+  const r=REC_BY_ID[body.dataset.rid], name=`${nmOf(r)||"顧客"}_${CARD_FILE[kind]}.png`;
   if(cd.blob && navigator.canShare){ const file=new File([cd.blob],name,{type:"image/png"});
     if(navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; } } }
   const a=document.createElement("a"); a.href=cd.url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("圖片已下載");
 }
 function cardsWire(root){
+  root.addEventListener("change",e=>{ const t=e.target; if(!t.matches?.("[data-chide]")) return;
+    HIDE_NAME=t.checked; try{ localStorage.setItem("hq:hideName",HIDE_NAME?"1":"0"); }catch(_){}
+    root.querySelectorAll("[data-chide]").forEach(x=>{ x.checked=HIDE_NAME; });
+    root.querySelectorAll(".rc-body").forEach(b=>{ if(b._cards){ b._cards={}; const d=b.closest(".rcard"); if(d&&d.open) showCard(b,+b.querySelector('[aria-selected="true"]').dataset.card); } });
+    toast(HIDE_NAME?"已隱藏姓名，圖卡重新製作中":"已顯示姓名"); });
   root.addEventListener("toggle",e=>{ const d=e.target; if(d.matches?.(".rcard")&&d.open){ const b=d.querySelector(".rc-body"); if(!b._cards) showCard(b,0); } },true);
   root.addEventListener("click",e=>{ const b=e.target.closest(".rc-body"); if(!b) return;
     const t=e.target.closest("[data-card]"); if(t){ showCard(b,+t.dataset.card); return; }
