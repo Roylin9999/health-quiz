@@ -150,7 +150,7 @@ const topicBrief = (t, full) => {
   if (!t) return "";
   const pts = (t.points || []).map(x => typeof x === "string" ? x : `${x.h || ""}${x.p ? "：" + x.p : ""}`).filter(Boolean);
   const sp = t.speaker && t.speaker.name ? `講師：${t.speaker.name}${t.speaker.title ? "（" + t.speaker.title + "）" : ""}` : "講師：（尚未公布）";
-  return `【主題 ${t.no}】${t.title}（${t.sub}）\n${sp}` + (t.intro ? `\n導言：${t.intro}` : "") +
+  return `【主題 ${t.no}】${t.title}（${t.sub}）` + (t.talk ? `\n專題會講題：${t.talk}` : "") + `\n${sp}` + (t.intro ? `\n導言：${t.intro}` : "") +
     (pts.length ? `\n分享重點：\n- ${pts.slice(0, full ? 12 : 5).join("\n- ")}` : "\n分享重點：（講師內容整理中，請不要自己編造講師說過的話）") +
     (full && t.tips && t.tips.length ? `\n生活小練習：${t.tips.join("；")}` : "");
 };

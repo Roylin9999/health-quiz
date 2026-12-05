@@ -56,6 +56,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .hero .tag{font:600 14px/1.6 var(--f-serif);letter-spacing:.3em;color:var(--gold);margin-right:-.3em}
 .hero .rule{width:min(300px,80%);height:24px;background:url(/img/divider.webp) center/contain no-repeat}
 .hero .lead{color:var(--muted);font-size:16px;font-weight:500;max-width:28em;line-height:1.85;text-wrap:balance}
+.talk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:500;letter-spacing:.18em;color:var(--gold)}
+.talk b{font:700 17px/1.6 var(--f-serif);letter-spacing:.04em;color:var(--ink);text-wrap:balance}
 .medal{width:clamp(120px,32vw,168px);height:auto;aspect-ratio:1;filter:drop-shadow(0 8px 16px rgba(74,54,20,.22));animation:pop .7s var(--spring) both}
 @keyframes pop{from{transform:scale(.7) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .no{font:italic 600 18px/1 var(--f-num);color:var(--gold);letter-spacing:.1em}
@@ -120,7 +122,7 @@ blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:v
 @keyframes sk{to{background-position:-200% 0}}
 .mine{display:flex;flex-direction:column;gap:14px}
 .mt{background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:18px;display:grid;grid-template-columns:72px 1fr;gap:6px 14px}
-.mt img{width:72px;height:72px;grid-row:span 3;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18))}
+.mt img{width:72px;height:72px;grid-row:span 4;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18))}
 .mt h3{font-size:18px;line-height:1.5}
 .mt .who{font-size:13.5px;color:var(--muted);font-weight:500}
 .mt .say{grid-column:1/-1;background:var(--gold-soft);border-radius:14px;padding:10px 14px;font-size:15.5px;line-height:1.8;margin-top:6px}
@@ -205,7 +207,7 @@ function hub(){
 function tcard(t,me){
   return `<a class="tcard" href="/topic/${t.no}${me?`?me=${encodeURIComponent(me)}`:""}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
     <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${esc(t.sub)}</small></span>
-    <span class="st${t.ready?" ok":""}">${t.ready?"重點已整理":"整理中"}</span></a>`;
+    <span class="st${t.ready?" ok":""}">${t.ready?"重點已整理":t.speaker&&t.speaker.name?"講師已公布":"整理中"}</span></a>`;
 }
 
 /* ---------- 主題介紹 /topic/3 ---------- */
@@ -222,6 +224,7 @@ function topic(n){
       <span class="no">TOPIC ${pad(n)}</span>
       <h1>${esc(t.title)}</h1>
       <i class="rule" aria-hidden="true"></i>
+      ${t.talk?`<p class="talk">專題會講題<b>${esc(t.talk)}</b></p>`:""}
       <p class="lead">${esc(t.intro||t.sub)}</p>
       ${t.ready?"":`<span class="chip">講師重點整理中，專題會後更新</span>`}
     </div>
@@ -326,6 +329,7 @@ function mcard(t,tok,isRead){
   return `<article class="mt" data-n="${t.no}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
     <span class="no" style="font-size:14px">TOPIC ${pad(t.no)}</span>
     <h3>${esc(t.title)}</h3>
+    ${t.talk?`<span class="who" style="color:var(--gold)">講題：${esc(t.talk)}</span>`:""}
     <span class="who">${sp.name?`講師：${esc(sp.name)}${sp.title?`・${esc(sp.title)}`:""}`:"講師介紹整理中"}</span>
     <p class="say" hidden></p>
     ${pts.length?`<ul>${pts.map(x=>`<li>${esc(x.h)}</li>`).join("")}</ul>`:`<p class="ph" style="grid-column:1/-1;margin-top:6px">講師重點整理中，專題會後會更新在這裡。</p>`}
