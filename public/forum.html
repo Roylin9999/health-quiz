@@ -95,6 +95,7 @@ blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:v
 .tcard .tx{flex:1;min-width:0;font:600 16.5px/1.5 var(--f-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .tcard .tx small{display:block;font:400 13.5px/1.55 var(--f-sans);color:var(--muted);margin-top:2px}
 .tcard .tx .n{display:block;font:italic 600 13px/1.2 var(--f-num);color:var(--gold);letter-spacing:.08em}
+.tcard img.sp{width:44px;height:44px;border-radius:50%;object-fit:cover;filter:none;box-shadow:0 0 0 2px var(--paper),0 0 0 3px #C9B07E}
 .tcard .st{flex:none;font-size:12px;color:var(--muted);font-weight:500}
 .tcard .st.ok{color:var(--moss)}
 /* 按鈕與導覽 */
@@ -206,8 +207,8 @@ function hub(){
 }
 function tcard(t,me){
   return `<a class="tcard" href="/topic/${t.no}${me?`?me=${encodeURIComponent(me)}`:""}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
-    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${esc(t.sub)}</small></span>
-    <span class="st${t.ready?" ok":""}">${t.ready?"重點已整理":t.speaker&&t.speaker.name?"講師已公布":"整理中"}</span></a>`;
+    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${t.speaker&&t.speaker.name?`講師：${esc(t.speaker.name)}`:esc(t.sub)}</small></span>
+    ${t.speaker&&t.speaker.photo?`<img class="sp" src="/forum/speakers/${esc(t.speaker.photo)}" alt="" width="240" height="240" loading="lazy">`:`<span class="st">整理中</span>`}</a>`;
 }
 
 /* ---------- 主題介紹 /topic/3 ---------- */
