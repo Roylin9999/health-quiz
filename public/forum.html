@@ -207,7 +207,7 @@ function hub(){
 }
 function tcard(t,me){
   return `<a class="tcard" href="/topic/${t.no}${me?`?me=${encodeURIComponent(me)}`:""}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
-    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${t.speaker&&t.speaker.name?`講師：${esc(t.speaker.name)}`:esc(t.sub)}</small></span>
+    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${t.speaker&&t.speaker.name?`講師：${esc(t.speaker.name)}${t.when?`・${esc(t.when)}`:""}`:esc(t.sub)}</small></span>
     ${t.speaker&&t.speaker.photo?`<img class="sp" src="/forum/speakers/${esc(t.speaker.photo)}" alt="" width="240" height="240" loading="lazy">`:`<span class="st">整理中</span>`}</a>`;
 }
 
@@ -226,6 +226,7 @@ function topic(n){
       <h1>${esc(t.title)}</h1>
       <i class="rule" aria-hidden="true"></i>
       ${t.talk?`<p class="talk">專題會講題<b>${esc(t.talk)}</b></p>`:""}
+      ${t.when?`<span class="chip">🕰 ${esc(t.when)}</span>`:""}
       <p class="lead">${esc(t.intro||t.sub)}</p>
       ${t.ready?"":`<span class="chip">講師重點整理中，專題會後更新</span>`}
     </div>
@@ -330,7 +331,7 @@ function mcard(t,tok,isRead){
   return `<article class="mt" data-n="${t.no}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
     <span class="no" style="font-size:14px">TOPIC ${pad(t.no)}</span>
     <h3>${esc(t.title)}</h3>
-    ${t.talk?`<span class="who" style="color:var(--gold)">講題：${esc(t.talk)}</span>`:""}
+    ${t.talk?`<span class="who" style="color:var(--gold)">講題：${esc(t.talk)}${t.when?`<br>${esc(t.when)}`:""}</span>`:""}
     <span class="who">${sp.name?`講師：${esc(sp.name)}${sp.title?`・${esc(sp.title)}`:""}`:"講師介紹整理中"}</span>
     <p class="say" hidden></p>
     ${pts.length?`<ul>${pts.map(x=>`<li>${esc(x.h)}</li>`).join("")}</ul>`:`<p class="ph" style="grid-column:1/-1;margin-top:6px">講師重點整理中，專題會後會更新在這裡。</p>`}
