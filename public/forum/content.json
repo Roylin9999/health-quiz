@@ -1,0 +1,256 @@
+{
+  "_說明": "專題會主題內容。no 是主題編號（1–15，不要改順序）。ready 改成 true 才會拿掉「內容整理中」標示。speaker.photo 放講師照片檔名，照片放在 public/forum/speakers/。改完 version 換成新的日期，個人頁的 AI 信件才會依新內容重寫。",
+  "version": "2026-12-05-speakers1",
+  "event": {
+    "name": "醫學專題論壇",
+    "tagline": "健康新知 × 營養科學 × 生活應用",
+    "dates": "2026 年 12 月 5–6 日",
+    "place": ""
+  },
+  "topics": [
+    {
+      "no": 1,
+      "title": "年紀漸長，怎麼保有體力？",
+      "sub": "聊聊吃飯、走路和作息的小習慣",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 2,
+      "title": "常忘東忘西、容易分心？",
+      "sub": "認識記憶力，聊聊怎麼照顧大腦",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 3,
+      "title": "保健食品怎麼挑？",
+      "sub": "學看成分、用量和包裝上的提醒",
+      "ready": false,
+      "speaker": {
+        "name": "Brandi Murphy",
+        "title": "nutraMetrix 培訓與超連鎖®店主業務開發總監",
+        "photo": "brandi-murphy.webp",
+        "bio": "Brandi 擁有超過 20 年經驗，專業橫跨健康科學、策略性商業輔導與全人健康教育。她以實務導向的培訓方式，協助許多健康專業人士、顧問與市場領導者提升專業能力，也是推動 nutraMetrix® 計畫發展、運用生成式 AI 推動數位教育與行銷創新的重要推手。"
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": "",
+      "talk": "美安獨家品牌產品的競爭優勢"
+    },
+    {
+      "no": 4,
+      "title": "上下樓梯，膝蓋卡卡？",
+      "sub": "聊聊怎麼照顧骨頭和關節",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 5,
+      "title": "排便總是不順？",
+      "sub": "從每天怎麼吃，談腸道和肝臟保養",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 6,
+      "title": "常聽到的「抗氧化」是什麼？",
+      "sub": "從一盤彩色蔬果認識抗氧化",
+      "ready": false,
+      "speaker": {
+        "name": "傑夫・史壯 博士（Dr. Jeff Strong）",
+        "title": "賀發研究機構亞太區科學總監、日本區域經理",
+        "photo": "jeff-strong.webp",
+        "bio": "史壯博士畢業於美國西雅圖附近的巴斯帝爾大學（Bastyr University），取得自然醫學博士學位；之前在華盛頓大學取得文學學士學位，專修日語。他是美國、日本三個相關專業學會的成員，加入賀發研究機構前，曾在日本室蘭市日鋼紀念病院的 Caress Alliance 研究中心擔任客座研究員。這次他會介紹 Isotonix OPC-3® 裡的碧容健®（Pycnogenol®）。"
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": "",
+      "talk": "碧容健®在身體健康的應用"
+    },
+    {
+      "no": 7,
+      "title": "瘦下來，怎麼維持？",
+      "sub": "聊聊怎麼吃、怎麼動，留住肌肉",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 8,
+      "title": "平常怎麼照顧心臟？",
+      "sub": "從飲食和活動習慣談血管保養",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 9,
+      "title": "吃飽了，營養就夠嗎？",
+      "sub": "看看便當裡少了哪一類食物",
+      "ready": false,
+      "speaker": {
+        "name": "陳巧明 副教授",
+        "title": "實踐大學食品營養與保健生技學系副教授・台灣營養學會專業會員",
+        "photo": "chen-chiao-ming.webp",
+        "bio": "陳教授當過 15 年臨床營養師，之後轉到大學任教超過 15 年，教授膳食設計、高齡營養等課程，多次獲得教學獎與優秀導師獎。研究主題包括高齡者的飲食保健、嬰幼兒飲食與健康；工作之外也喜歡烹調、享受美食，很樂意分享保健營養與高齡飲食照顧的知識。臺北醫學大學藥學系博士、臺灣大學農業化學所生化營養學碩士。"
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": "",
+      "talk": "從國民營養調查看現代人的營養危機"
+    },
+    {
+      "no": 10,
+      "title": "看手機看到眼睛累？",
+      "sub": "聊聊看螢幕時怎麼讓眼睛休息",
+      "ready": false,
+      "speaker": {
+        "name": "楊孟儒 醫師",
+        "title": "台北、台南、高雄診所門診醫師・台灣芳香醫學醫學會理事",
+        "photo": "yang-meng-ru.webp",
+        "bio": "楊醫師畢業於高雄醫學大學醫學系，曾任高醫附設醫院血液腫瘤科與保健科主治醫師、高雄市立小港醫院主治醫師。除了西醫專業，也有十年的中醫研究與臨床經驗，近十年投入營養醫學研究。目前也是美安專業經理級超連鎖®店主、美安台灣授證輔導員與授證產品講師。"
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": "",
+      "talk": "3C 低頭族如何告別惡視力"
+    },
+    {
+      "no": 11,
+      "title": "什麼是慢性發炎？",
+      "sub": "一起弄懂身體的發炎反應",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 12,
+      "title": "更年期會有什麼變化？",
+      "sub": "聊聊男女到了中年常有的感受",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 13,
+      "title": "壓力大，晚上睡不好？",
+      "sub": "從睡前習慣談怎麼放鬆、好好休息",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 14,
+      "title": "年紀變了，皮膚怎麼顧？",
+      "sub": "依自己的膚況調整清潔和保濕",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 15,
+      "title": "我需要補充營養品嗎？",
+      "sub": "先看看平常吃什麼，再談要補什麼",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    }
+  ]
+}

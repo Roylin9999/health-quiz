@@ -39,6 +39,16 @@ async function ensureSchema(db) {
   await db.prepare("ALTER TABLE owners ADD COLUMN display_name TEXT").run().catch(() => {});
   await db.prepare("ALTER TABLE results ADD COLUMN ai_follow TEXT").run().catch(() => {});   // AI 跟進建議（存起來，不用每次重算）
   await db.prepare("UPDATE forum SET contact = NULL WHERE contact IS NOT NULL").run().catch(() => {});   // 主題調查已不收聯絡方式：清掉舊資料（Roy 2026-12-04 同意）
+  // 專題會個人專屬頁：每筆調查回覆一個隨機代碼（網址 /me/代碼）、AI 寫的個人信、問答紀錄
+  await db.prepare("ALTER TABLE forum ADD COLUMN token TEXT").run().catch(() => {});
+  await db.prepare("ALTER TABLE forum ADD COLUMN ai_letter TEXT").run().catch(() => {});
+  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS forum_token ON forum (token)").run().catch(() => {});
+  await db.prepare(`CREATE TABLE IF NOT EXISTS forum_chat (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, forum_id INTEGER NOT NULL,
+     role TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS forum_chat_f ON forum_chat (forum_id, created_at)").run();
+  const { results: noTok } = await db.prepare("SELECT id FROM forum WHERE token IS NULL LIMIT 2000").all();
+  if (noTok.length) await db.batch(noTok.map(r => db.prepare("UPDATE forum SET token = ? WHERE id = ?").bind(newMeToken(), r.id)));
   schemaReady = true;
 }
 
@@ -55,6 +65,9 @@ async function pbkdf2(password, saltHex) {
   const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256));
 }
+const B62 = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";   // 拿掉容易看錯的 0 O 1 l I
+const newMeToken = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => B62[b % B62.length]).join("");
+const ME_RE = /^[A-Za-z0-9]{8,16}$/;
 const sha256 = async s => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
 function safeEqual(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
@@ -87,13 +100,13 @@ const AI_SYSTEM = `你是台灣美安夥伴的健康保養跟進教練，幫店�
 只輸出一個 JSON 物件，不要任何其他文字，格式：
 {"summary":"一句話描述這位顧客的狀態與在意的事（30 字內）","steps":[{"d":"今天","t":"..."},{"d":"第 3 天","t":"..."},{"d":"第 7 天","t":"..."},{"d":"第 14 天","t":"..."},{"d":"第 21 天","t":"..."}],"notes":["聊天時可以留意的地方，2 到 4 點，每點 40 字內"],"opener":"開場訊息"}
 每個 steps 的 t 寫成店主要做的事或可以問的一句話，50 字內。`;
-async function aiCall(env, model, user) {
+async function aiCall(env, model, user, system = AI_SYSTEM, maxTokens = 2000) {
   const ctl = AbortSignal.timeout(55000);
-  const r = await fetch("https://api.minimaxi.com/v1/chat/completions", {
+  const r = await fetch(env.MINIMAX_URL || "https://api.minimaxi.com/v1/chat/completions", {
     method: "POST", signal: ctl,
     headers: { "content-type": "application/json", authorization: "Bearer " + env.MINIMAX_KEY },
-    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 2000,
-      messages: [{ role: "system", content: AI_SYSTEM }, { role: "user", content: user }] })
+    body: JSON.stringify({ model, temperature: 0.7, max_tokens: maxTokens,
+      messages: [{ role: "system", content: system }, ...(Array.isArray(user) ? user : [{ role: "user", content: user }])] })
   });
   const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
   const out = j?.choices?.[0]?.message?.content;
@@ -126,6 +139,66 @@ ${Object.entries(an).map(([k, v]) => `- ${k}：${[].concat(v).join("、")}`).joi
     catch (e) { errs.push(e.message); if (/HTTP (401|403|429)/.test(e.message)) break; }   // 金鑰錯或額度用完就不要再試別的模型
   }
   throw new Error(errs.join(" | "));
+}
+
+/* ---------- 專題會個人專屬頁（/me/代碼）：主題內容放在 public/forum/content.json ---------- */
+async function forumContent(env, origin) {
+  try { const r = await env.ASSETS.fetch(new Request(origin + "/forum/content.json")); return r.ok ? await r.json() : null; } catch (e) { return null; }
+}
+const stripThink = t => String(t).replace(/<think>[\s\S]*?<\/think>/g, "").replace(/```(?:json)?/g, "").trim();
+const topicBrief = (t, full) => {
+  if (!t) return "";
+  const pts = (t.points || []).map(x => typeof x === "string" ? x : `${x.h || ""}${x.p ? "：" + x.p : ""}`).filter(Boolean);
+  const sp = t.speaker && t.speaker.name ? `講師：${t.speaker.name}${t.speaker.title ? "（" + t.speaker.title + "）" : ""}` : "講師：（尚未公布）";
+  return `【主題 ${t.no}】${t.title}（${t.sub}）` + (t.talk ? `\n專題會講題：${t.talk}` : "") + `\n${sp}` + (t.intro ? `\n導言：${t.intro}` : "") +
+    (pts.length ? `\n分享重點：\n- ${pts.slice(0, full ? 12 : 5).join("\n- ")}` : "\n分享重點：（講師內容整理中，請不要自己編造講師說過的話）") +
+    (full && t.tips && t.tips.length ? `\n生活小練習：${t.tips.join("；")}` : "");
+};
+const LETTER_SYSTEM = `你是台灣美安夥伴（店主）的寫作助手。店主邀請朋友參加「醫學專題論壇」產品專題會，朋友事先勾選了想聽的主題。請用店主的口吻，寫一封給這位朋友的個人化短信，放在朋友的專屬網頁最上方。
+規則：
+1. 繁體中文、台灣用語，像朋友之間的 LINE 訊息，溫暖、真誠、不推銷。用「您」稱呼對方，不要假設性別。
+2. 只能用「保養、維持、舒緩、日常照顧、作息、飲食習慣」這類說法。絕對不可以出現治療、治癒、療效、預防、疾病、保證效果等字眼。
+3. 只能引用提供給你的講師重點；重點寫「整理中」的主題，不要編造講師說了什麼，只要說專題會後會把重點整理在這頁。
+4. 不要提任何產品名稱或價格。
+只輸出一個 JSON 物件，不要任何其他文字，格式：
+{"hello":"開頭稱呼與問候，20 字內","letter":"信件本文 100 到 180 字，提到對方勾選的主題與對方的留言","topics":[{"no":主題編號,"line":"針對這個主題給對方的一句話，40 字內"}],"ask":"一個輕鬆、開放式的問題，邀請對方回覆，40 字內"}`;
+const CHAT_SYSTEM = `你是「專題會小幫手」，代替店主回答朋友對「醫學專題論壇」主題內容的提問。
+規則：
+1. 繁體中文、台灣用語，口氣親切，每次回答 60 到 160 字，必要時用 2 到 4 個短點列。用「您」稱呼對方，不要假設性別。
+2. 以下面提供的主題與講師重點為主要依據；重點寫「整理中」時，只能給一般的生活保養觀念，並說明講師重點會再補上。
+3. 只能用「保養、維持、舒緩、日常照顧、作息、飲食習慣」這類說法。絕對不可以出現治療、治癒、療效、預防、疾病、保證效果等字眼，也不可以做任何診斷或建議用藥、停藥。
+4. 對方描述明顯不舒服、正在看醫生或吃藥，請溫和地建議先跟醫師或藥師討論。
+5. 不要推薦或比較任何產品品牌與價格；想了解產品時，請對方直接問店主。
+6. 不要捏造數字、研究或講師沒說過的話。只輸出回答本身。`;
+const CHAT_SAFE = "這個問題牽涉到個人的身體狀況，建議先跟醫師或藥師聊聊會比較安心。專題會的重點整理都在這一頁，也歡迎直接問邀請您的顧問，他會陪您一起找到適合的日常保養方式。";
+
+async function meRow(env, token) {
+  if (!ME_RE.test(token)) return null;
+  return env.DB.prepare("SELECT f.*, o.display_name AS host_name, o.line_id AS host_line FROM forum f LEFT JOIN owners o ON o.slug = f.store WHERE f.token = ?").bind(token).first();
+}
+async function aiFirst(env, fn) {
+  const errs = [];
+  for (const model of [env.MINIMAX_MODEL, ...AI_MODELS].filter(Boolean)) {
+    try { return await fn(model); }
+    catch (e) { errs.push(e.message); if (/HTTP (401|403|429)/.test(e.message)) break; }
+  }
+  throw new Error(errs.join(" | "));
+}
+async function meLetter(env, row, content) {
+  const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
+  const user = `店主稱呼：${row.host_name || row.store}
+朋友姓名：${row.name}
+朋友勾選的主題：
+${picks.map(n => topicBrief(T.find(t => t.no === n) || { no: n, title: "主題 " + n, sub: "" })).join("\n\n")}
+朋友留言「還想多聽」：${row.note || "（沒有留言）"}`;
+  return aiFirst(env, async model => {
+    const j = JSON.parse((s => s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1))(stripThink(await aiCall(env, model, user, LETTER_SYSTEM, 1500))));
+    const ok = x => typeof x === "string" && x.trim() && !AI_BANNED.test(x);
+    if (!ok(j.letter)) throw new Error("AI 回覆格式不符或用詞不合規");
+    return { hello: ok(j.hello) ? String(j.hello).slice(0, 40) : "", letter: String(j.letter).slice(0, 400),
+      topics: (Array.isArray(j.topics) ? j.topics : []).filter(x => x && picks.includes(Number(x.no)) && ok(x.line)).map(x => ({ no: Number(x.no), line: String(x.line).slice(0, 80) })),
+      ask: ok(j.ask) ? String(j.ask).slice(0, 80) : "", model, v: content?.version || "" };
+  });
 }
 
 async function authOwner(request, env, slug) {
@@ -266,15 +339,79 @@ async function api(request, env, url, ctx) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
     const { results } = await env.DB.prepare(
-      "SELECT id, name, topics, note, created_at FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
+      "SELECT id, name, topics, note, created_at, token FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
     ).bind(o.slug).all();
+    const { results: qs } = await env.DB.prepare(
+      "SELECT c.forum_id, c.text, c.created_at FROM forum_chat c JOIN forum f ON f.id = c.forum_id WHERE f.store = ? AND c.role = 'q' ORDER BY c.created_at DESC LIMIT 3000"
+    ).bind(o.slug).all();
+    const byF = {}; qs.forEach(q => (byF[q.forum_id] ||= []).push({ text: q.text, at: q.created_at }));
+    results.forEach(r => r.questions = byF[r.id] || []);
     return json({ ok: true, results });
   }
   if (m === "DELETE" && (mm = p.match(/^\/api\/owners\/([^/]+)\/forum\/(\d+)$/))) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
     const r = await env.DB.prepare("DELETE FROM forum WHERE id = ? AND store = ?").bind(+mm[2], o.slug).run();
+    if (r.meta?.changes) await env.DB.prepare("DELETE FROM forum_chat WHERE forum_id = ?").bind(+mm[2]).run();
     return json({ ok: true, deleted: r.meta?.changes || 0 });
+  }
+
+  // 朋友的專屬頁：基本資料（姓名、勾選主題、邀請人）＋問答紀錄
+  if (m === "GET" && (mm = p.match(/^\/api\/me\/([^/]+)$/))) {
+    const row = await meRow(env, mm[1]);
+    if (!row) return err(404, "找不到這個專屬頁");
+    const { results: chat } = await env.DB.prepare("SELECT role, text, created_at FROM forum_chat WHERE forum_id = ? ORDER BY id LIMIT 200").bind(row.id).all();
+    const J = v => { try { return JSON.parse(v || "null"); } catch (e) { return null; } };
+    return json({ ok: true, me: { name: row.name, topics: J(row.topics) || [], note: row.note || "", created_at: row.created_at },
+      host: { name: row.host_name || row.store, line: row.host_line || "", slug: row.store }, letter: J(row.ai_letter), chat, ai: !!env.MINIMAX_KEY });
+  }
+  // AI 個人信：第一次打開時寫，存起來；主題內容 version 改了才重寫
+  if (m === "POST" && (mm = p.match(/^\/api\/me\/([^/]+)\/letter$/))) {
+    const row = await meRow(env, mm[1]);
+    if (!row) return err(404, "找不到這個專屬頁");
+    const content = await forumContent(env, url.origin);
+    const old = (() => { try { return JSON.parse(row.ai_letter || "null"); } catch (e) { return null; } })();
+    if (old && old.v === (content?.version || "")) return json({ ok: true, letter: old, cached: true });
+    if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
+    try {
+      const letter = await meLetter(env, row, content);
+      await env.DB.prepare("UPDATE forum SET ai_letter = ? WHERE id = ?").bind(JSON.stringify(letter), row.id).run();
+      return json({ ok: true, letter });
+    } catch (e) { return err(502, "AI 暫時無法產生：" + String(e.message).slice(0, 300)); }
+  }
+  // 朋友在專屬頁提問：AI 依他勾選的主題內容回答；每人每天最多 20 題
+  if (m === "POST" && (mm = p.match(/^\/api\/me\/([^/]+)\/chat$/))) {
+    const row = await meRow(env, mm[1]);
+    if (!row) return err(404, "找不到這個專屬頁");
+    const b = await readJson(request, 3000);
+    const q = clip(b.q, 300);
+    if (!q) return err(400, "請輸入問題");
+    const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM forum_chat WHERE forum_id = ? AND role = 'q' AND created_at > ?").bind(row.id, Date.now() - 864e5).first();
+    if ((used?.n || 0) >= 20) return err(429, "今天的提問次數用完了，明天再來問，或直接問邀請您的顧問喔");
+    if (!env.MINIMAX_KEY) return err(503, "小幫手還在準備中，請直接問邀請您的顧問");
+    const content = await forumContent(env, url.origin);
+    const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
+    const focus = Number(b.topic) || 0;
+    const ctxTopics = [...new Set([focus, ...picks].filter(n => n >= 1 && n <= 15))];
+    const sys = CHAT_SYSTEM + `\n\n店主稱呼：${row.host_name || row.store}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
+      ctxTopics.map(n => topicBrief(T.find(t => t.no === n), n === focus || ctxTopics.length <= 3)).filter(Boolean).join("\n\n");
+    const { results: hist } = await env.DB.prepare("SELECT role, text FROM forum_chat WHERE forum_id = ? ORDER BY id DESC LIMIT 6").bind(row.id).all();
+    const msgs = hist.reverse().map(h => ({ role: h.role === "q" ? "user" : "assistant", content: h.text })).concat({ role: "user", content: q });
+    let answer;
+    try {
+      answer = await aiFirst(env, async model => {
+        const a = stripThink(await aiCall(env, model, msgs, sys, 1200)).slice(0, 600);
+        if (!a) throw new Error("空白回覆");
+        return a;
+      });
+    } catch (e) { return err(502, "小幫手暫時沒有回應，請稍後再試"); }
+    if (AI_BANNED.test(answer)) answer = CHAT_SAFE;
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO forum_chat (forum_id, role, text, created_at) VALUES (?, 'q', ?, ?)").bind(row.id, q, now),
+      env.DB.prepare("INSERT INTO forum_chat (forum_id, role, text, created_at) VALUES (?, 'a', ?, ?)").bind(row.id, answer, now + 1)
+    ]);
+    return json({ ok: true, answer, left: 19 - (used?.n || 0) });
   }
 
   // 朋友：送出專題會主題調查（主題用編號 1–15 存）
@@ -288,14 +425,15 @@ async function api(request, env, url, ctx) {
     const topics = [...new Set((Array.isArray(b.topics) ? b.topics : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= FORUM_TOPICS.length))].sort((a, c) => a - c);
     if (!topics.length) return err(400, "請至少勾選 1 個主題");
     const note = clip(b.note, 300);   // 不再收聯絡方式（Roy 2026-12-04）
-    const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now()).run();
+    const token = newMeToken();
+    const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at, token) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now(), token).run();
     const data = { _subject: `【專題會調查｜${owner.display_name || owner.slug}】${name} 想聽的主題`, _template: "table", _captcha: "false",
       "姓名": name,
       "填寫時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
       "有興趣的主題": topics.map(n => `${n}. ${FORUM_TOPICS[n - 1]}`).join("\n"), "想多聽的內容": note || "（未填）" };
     const emailed = await sendMail(owner.email, data, url.origin).catch(() => false);
-    return json({ ok: true, id: ins.meta?.last_row_id, emailed, mail: emailed ? undefined : mailJob(owner.email, data) });
+    return json({ ok: true, id: ins.meta?.last_row_id, token, emailed, mail: emailed ? undefined : mailJob(owner.email, data) });
   }
 
   // 店主：寄測試信
@@ -430,6 +568,16 @@ export default {
         if (e instanceof SyntaxError) return err(400, "資料格式不正確");
         return err(500, "伺服器發生錯誤");
       }
+    }
+    // 專題會頁面：/topics（主題總覽）、/topic/3（主題介紹）、/me/代碼（個人專屬頁）都用 public/forum.html
+    const fp = url.pathname.replace(/\/+$/, "");
+    if (/^\/(topics|topic\/\d{1,2}|me\/[A-Za-z0-9]{8,16})$/.test(fp)) {
+      const page = await env.ASSETS.fetch(new Request(url.origin + "/forum.html", { headers: request.headers }));
+      if (page.status >= 300 && page.status < 400 && page.headers.get("location")) {
+        const r2 = await env.ASSETS.fetch(new Request(new URL(page.headers.get("location"), url.origin), { headers: request.headers }));
+        return new Response(r2.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      }
+      return new Response(page.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
     const res = await env.ASSETS.fetch(request);
     const ct = res.headers.get("content-type") || "";

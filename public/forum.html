@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醫學專題論壇</title>
+<meta name="description" content="產品專題會 15 大健康主題：講師介紹與分享重點。">
+<meta property="og:title" content="醫學專題論壇｜主題分享">
+<meta property="og:description" content="健康新知 × 營養科學 × 生活應用：講師介紹與分享重點。">
+<meta property="og:image" content="https://health-quiz.wellstoryhall.com/img/og.jpg?v=2">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3ECDC">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/forum-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/forum-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/forum-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 專題會主題頁與個人專屬頁：沿用健康問卷的慕夏（新藝術）風格 */
+:root{
+  --bg:#F3ECDC; --paper:#FCF8EE; --poster:#EFE0C8; --ink:#2B2A22; --muted:#55513F; --hair:#DCCDAE;
+  --moss:#34503F; --moss-ink:#F8F3E6; --gold:#9C7A45; --gold-soft:#F2E6CF;
+  --f-serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Cormorant Garamond","Noto Serif TC",Georgia,serif;
+  --r:20px; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  --shadow:0 1px 2px rgba(74,54,20,.05),0 10px 30px -14px rgba(74,54,20,.22);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(243,236,220,.92),rgba(243,236,220,.92)),url(/img/pattern.webp);background-size:auto,340px;color:var(--ink);
+  font:400 17px/1.8 var(--f-sans);letter-spacing:.01em;-webkit-font-smoothing:antialiased;
+  padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+button,a{-webkit-tap-highlight-color:transparent}
+a{color:var(--moss)}
+p{margin:0}
+h1,h2,h3{font-family:var(--f-serif);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.02em}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.nb{white-space:nowrap}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:28px;background:url(/img/divider.webp) center bottom/min(480px,92%) auto no-repeat}
+.brand{display:flex;align-items:baseline;gap:10px;font:600 17px/1 var(--f-serif);letter-spacing:.08em;color:var(--ink);text-decoration:none}
+.brand em{font:italic 500 15px/1 var(--f-num);color:var(--gold);letter-spacing:.04em}
+.crumb{font-size:13.5px;font-weight:500;letter-spacing:.12em;color:var(--muted);text-decoration:none}
+.crumb:hover{color:var(--ink)}
+.label{font:600 12px/1 var(--f-sans);letter-spacing:.22em;color:var(--gold)}
+.muted{color:var(--muted)}
+.hero{position:relative;background:var(--poster);border-radius:28px;box-shadow:var(--shadow);padding:clamp(30px,7vw,48px) clamp(22px,6vw,48px) clamp(26px,6vw,36px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;top:10px;width:clamp(54px,14vw,84px);aspect-ratio:1;background:url(/img/corner.webp) 0 0/contain no-repeat;pointer-events:none;opacity:.9}
+.hero::before{left:10px}.hero::after{right:10px;transform:scaleX(-1)}
+.hero.art{padding-top:0}.hero.art::before,.hero.art::after{display:none}
+.hero .banner{display:block;width:calc(100% + 2*clamp(22px,6vw,48px));max-width:none;margin:0 calc(-1*clamp(22px,6vw,48px)) 6px;height:auto;aspect-ratio:1400/788;object-fit:cover;object-position:left center;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+@media (max-width:599px){.hero .banner{aspect-ratio:5/4}}
+.hero h1{font-size:clamp(28px,7.5vw,42px);line-height:1.35}
+.hero .tag{font:600 14px/1.6 var(--f-serif);letter-spacing:.3em;color:var(--gold);margin-right:-.3em}
+.hero .rule{width:min(300px,80%);height:24px;background:url(/img/divider.webp) center/contain no-repeat}
+.hero .lead{color:var(--muted);font-size:16px;font-weight:500;max-width:28em;line-height:1.85;text-wrap:balance}
+.talk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:500;letter-spacing:.18em;color:var(--gold)}
+.talk b{font:700 17px/1.6 var(--f-serif);letter-spacing:.04em;color:var(--ink);text-wrap:balance}
+.medal{width:clamp(120px,32vw,168px);height:auto;aspect-ratio:1;filter:drop-shadow(0 8px 16px rgba(74,54,20,.22));animation:pop .7s var(--spring) both}
+@keyframes pop{from{transform:scale(.7) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.no{font:italic 600 18px/1 var(--f-num);color:var(--gold);letter-spacing:.1em}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:#6E5428;border-radius:999px;padding:4px 12px;font:600 12.5px/1.5 var(--f-sans);letter-spacing:.08em}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:clamp(18px,5vw,28px)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:16px}
+.sec h2{font-size:20px}
+.sec span{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.08em}
+.ph{color:#8D8872;font-style:normal;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(156,122,69,.07) 8px 16px);border:1px dashed #CDBB95;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7}
+/* 講師 */
+.spk{display:grid;grid-template-columns:auto 1fr;gap:16px 18px;align-items:center}
+.spk .pic{width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--poster);box-shadow:0 0 0 3px var(--paper),0 0 0 4px #C9B07E}
+.spk .nm{font:700 21px/1.4 var(--f-serif)}
+.spk .tt{font-size:14.5px;color:var(--muted);font-weight:500;line-height:1.6}
+.spk .bio{grid-column:1/-1;font-size:16px;line-height:1.9}
+/* 重點 */
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:p}
+.pts li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;counter-increment:p}
+.pts li::before{content:counter(p,decimal-leading-zero);grid-row:span 2;font:italic 600 26px/1.2 var(--f-num);color:var(--gold)}
+.pts b{font:700 17.5px/1.6 var(--f-serif)}
+.pts p{font-size:16px;line-height:1.9;color:#3A382D}
+.tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tips li{position:relative;padding-left:30px;font-size:16px;line-height:1.8}
+.tips li::before{content:"";position:absolute;left:4px;top:.45em;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7FA081,var(--moss))}
+blockquote{margin:0;padding:22px 26px;background:var(--poster);border-radius:var(--r);font:600 18px/1.8 var(--f-serif);text-align:center;position:relative}
+blockquote::before{content:"“";position:absolute;left:14px;top:-6px;font:600 64px/1 var(--f-num);color:var(--gold);opacity:.6}
+blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:var(--muted);font-style:normal}
+/* 主題卡 */
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+.tcard{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;background:var(--paper);border-radius:18px;box-shadow:0 0 0 1px var(--hair);text-decoration:none;color:var(--ink);transition:transform .18s var(--ease),box-shadow .2s}
+.tcard:hover{box-shadow:0 0 0 1px #C9B07E,var(--shadow)}
+.tcard:active{transform:scale(.98)}
+.tcard img{flex:none;width:64px;height:64px;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18))}
+.tcard .tx{flex:1;min-width:0;font:600 16.5px/1.5 var(--f-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.tcard .tx small{display:block;font:400 13.5px/1.55 var(--f-sans);color:var(--muted);margin-top:2px}
+.tcard .tx .n{display:block;font:italic 600 13px/1.2 var(--f-num);color:var(--gold);letter-spacing:.08em}
+.tcard .st{flex:none;font-size:12px;color:var(--muted);font-weight:500}
+.tcard .st.ok{color:var(--moss)}
+/* 按鈕與導覽 */
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--moss);border-radius:999px;padding:14px 26px;font:700 15.5px/1 var(--f-sans);letter-spacing:.1em;background:var(--moss);color:var(--moss-ink);cursor:pointer;text-decoration:none;box-shadow:0 8px 20px -12px rgba(52,80,63,.7);transition:transform .18s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--hair);box-shadow:none}
+.btn:disabled{background:#D9D3BF;border-color:#D9D3BF;color:#8D8872;box-shadow:none;cursor:not-allowed}
+.arrow{display:inline-block;width:20px;height:1px;background:currentColor;position:relative}
+.arrow::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pager a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;background:var(--paper);box-shadow:0 0 0 1px var(--hair);text-decoration:none;color:var(--ink);font:600 15px/1.5 var(--f-serif)}
+.pager a small{font:500 12px var(--f-sans);color:var(--gold);letter-spacing:.14em}
+.pager a.next{text-align:right}
+.center{text-align:center}
+/* 個人頁 */
+.letter{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow),0 0 0 1px var(--hair);padding:clamp(22px,6vw,34px);position:relative}
+.letter .from{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.letter .av{width:40px;height:40px;border-radius:50%;background:var(--moss);color:var(--moss-ink);display:grid;place-items:center;font:700 16px var(--f-serif)}
+.letter .from b{font:700 16px/1.3 var(--f-serif)}
+.letter .from small{display:block;font-size:12.5px;color:var(--muted)}
+.letter .hello{font:700 19px/1.6 var(--f-serif);margin-bottom:6px}
+.letter .body{font-size:16.5px;line-height:2;white-space:pre-line}
+.letter .sign{text-align:right;margin-top:10px;font:600 15px var(--f-serif);color:var(--muted)}
+.skel{height:14px;border-radius:8px;background:linear-gradient(90deg,#EFE6D2,#F8F1E2,#EFE6D2);background-size:200% 100%;animation:sk 1.4s linear infinite;margin:10px 0}
+@keyframes sk{to{background-position:-200% 0}}
+.mine{display:flex;flex-direction:column;gap:14px}
+.mt{background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:18px;display:grid;grid-template-columns:72px 1fr;gap:6px 14px}
+.mt img{width:72px;height:72px;grid-row:span 4;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18))}
+.mt h3{font-size:18px;line-height:1.5}
+.mt .who{font-size:13.5px;color:var(--muted);font-weight:500}
+.mt .say{grid-column:1/-1;background:var(--gold-soft);border-radius:14px;padding:10px 14px;font-size:15.5px;line-height:1.8;margin-top:6px}
+.mt .say::before{content:"給您的一句話　";font:700 12px var(--f-sans);letter-spacing:.14em;color:#6E5428}
+.mt ul{grid-column:1/-1;margin:4px 0 0;padding-left:1.2em;font-size:15.5px;line-height:1.8}
+.mt .go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}
+.mt .go a{font-weight:700;font-size:15px;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.mt .go .rd{font-size:12.5px;color:var(--muted)}
+.mt .go .rd.on{color:var(--moss);font-weight:700}
+.prog{height:8px;border-radius:999px;background:#E4D8BC;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--moss),#5E7C5F);border-radius:999px;transition:width .6s var(--ease)}
+/* 對話 */
+.chat{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,520px);overflow:auto;padding:4px 2px 8px;scroll-behavior:smooth}
+.bub{max-width:86%;padding:11px 15px;border-radius:18px;font-size:16px;line-height:1.8;white-space:pre-line;animation:pop .35s var(--ease) both}
+.bub.a{align-self:flex-start;background:var(--poster);border-bottom-left-radius:6px}
+.bub.q{align-self:flex-end;background:var(--moss);color:var(--moss-ink);border-bottom-right-radius:6px}
+.bub.wait{color:var(--muted)}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask textarea{flex:1;min-height:48px;max-height:140px;resize:none;font:500 16px/1.6 var(--f-sans);color:var(--ink);background:#fff;border:1px solid var(--hair);border-radius:16px;padding:11px 14px}
+.ask textarea:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 4px rgba(52,80,63,.12)}
+.ask .btn{padding:0 20px;flex:none}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sugs button{appearance:none;border:1px solid var(--hair);background:var(--paper);border-radius:999px;padding:7px 14px;font:500 14px/1.4 var(--f-sans);color:var(--ink);cursor:pointer}
+.sugs button:active{transform:scale(.97)}
+.more{margin-top:4px}
+.more>summary{cursor:pointer;font-weight:700;color:var(--moss);padding:6px 0;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:" ＋"}
+.more[open]>summary::after{content:" －"}
+footer{font-size:12.5px;line-height:1.85;text-align:center;color:var(--muted);opacity:.9;max-width:42em;margin:12px auto 0;padding-top:44px;background:url(/img/divider.webp) center top/min(340px,80%) auto no-repeat}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s,transform .35s var(--spring);pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fade{animation:fade .45s var(--ease)}
+@keyframes fade{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="brand" href="/topics">醫學專題論壇 <em>Forum</em></a><a class="crumb" id="crumb" href="/topics">主題總覽</a></header>
+  <main id="app" aria-live="polite"><p class="muted center" style="padding:40px 0">載入中…</p></main>
+  <footer>專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議；身體有狀況請先請教醫師。<br>保健食品不能取代均衡飲食與規律作息。</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ARROW=`<span class="arrow" aria-hidden="true"></span>`;
+const icon=n=>`/img/topic-${pad(n)}.webp`;
+function toast(t){ const e=document.getElementById("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),2200); }
+async function api(path,opt={}){
+  let r; try{ r=await fetch(path,{...opt,headers:{"content-type":"application/json",...(opt.headers||{})}}); }catch(e){ throw {code:"net",msg:"網路不穩，請稍後再試"}; }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!j||!r.ok||!j.ok) throw {code:r.status,msg:(j&&j.error)||"讀取失敗，請稍後再試"};
+  return j;
+}
+const readKey=t=>"forum:read:"+t;
+const getRead=t=>{ try{ return JSON.parse(localStorage.getItem(readKey(t))||"[]") }catch(e){ return [] } };
+const markRead=(t,n)=>{ try{ const a=getRead(t); if(!a.includes(n)){ a.push(n); localStorage.setItem(readKey(t),JSON.stringify(a)); } }catch(e){} };
+let C=null;
+async function content(){ if(C) return C; const r=await fetch("/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
+const T=n=>C.topics.find(t=>t.no===n);
+const ptxt=x=>typeof x==="string"?{h:x,p:""}:{h:x.h||"",p:x.p||""};
+
+/* ---------- 主題總覽 /topics ---------- */
+function hub(){
+  document.title=`${C.event.name}｜主題總覽`;
+  app.innerHTML=`<section class="wrap fade" style="gap:22px">
+    <div class="hero art">
+      <img class="banner" src="/img/forum-hero.webp" alt="慕夏風格插畫：女子在桌前翻閱植物圖鑑，桌上有花草茶與藍莓" width="1400" height="788" fetchpriority="high">
+      <span class="label">PRODUCT FORUM</span>
+      <h1>${esc(C.event.name)}</h1>
+      <span class="tag">${esc(C.event.tagline)}</span>
+      <i class="rule" aria-hidden="true"></i>
+      <p class="lead">${esc(C.event.dates||"")}${C.event.place?`・${esc(C.event.place)}`:""}<br>15 個主題，<span class="nb">每一個都有講師介紹</span><span class="nb">與分享重點整理。</span></p>
+    </div>
+    <div class="sec"><h2>15 大健康主題</h2><span>點進去看重點</span></div>
+    <div class="grid">${C.topics.map(t=>tcard(t)).join("")}</div>
+  </section>`;
+}
+function tcard(t,me){
+  return `<a class="tcard" href="/topic/${t.no}${me?`?me=${encodeURIComponent(me)}`:""}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
+    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${esc(t.sub)}</small></span>
+    <span class="st${t.ready?" ok":""}">${t.ready?"重點已整理":t.speaker&&t.speaker.name?"講師已公布":"整理中"}</span></a>`;
+}
+
+/* ---------- 主題介紹 /topic/3 ---------- */
+function topic(n){
+  const t=T(n); if(!t) return notFound("找不到這個主題");
+  const me=new URLSearchParams(location.search).get("me")||"";
+  if(me){ markRead(me,n); const c=document.getElementById("crumb"); c.href=`/me/${encodeURIComponent(me)}`; c.textContent="← 回我的專屬頁"; }
+  document.title=`${pad(n)} ${t.title}｜${C.event.name}`;
+  const sp=t.speaker||{}, pts=(t.points||[]).map(ptxt).filter(x=>x.h||x.p);
+  const prev=T(n-1), next=T(n+1), q=me?`?me=${encodeURIComponent(me)}`:"";
+  app.innerHTML=`<section class="wrap fade" style="gap:22px">
+    <div class="hero">
+      <img class="medal" src="${icon(n)}" alt="" width="240" height="240">
+      <span class="no">TOPIC ${pad(n)}</span>
+      <h1>${esc(t.title)}</h1>
+      <i class="rule" aria-hidden="true"></i>
+      ${t.talk?`<p class="talk">專題會講題<b>${esc(t.talk)}</b></p>`:""}
+      <p class="lead">${esc(t.intro||t.sub)}</p>
+      ${t.ready?"":`<span class="chip">講師重點整理中，專題會後更新</span>`}
+    </div>
+    <div class="card">
+      <div class="sec"><h2>講師介紹</h2><span>SPEAKER</span></div>
+      ${sp.name?`<div class="spk"><img class="pic" src="${sp.photo?`/forum/speakers/${esc(sp.photo)}`:icon(n)}" alt="${esc(sp.name)}" width="88" height="88">
+        <div><div class="nm">${esc(sp.name)}</div>${sp.title?`<div class="tt">${esc(sp.title)}</div>`:""}</div>
+        ${sp.bio?`<p class="bio">${esc(sp.bio)}</p>`:""}</div>`
+      :`<p class="ph">講師姓名、頭銜與 2–3 句學經歷介紹會放在這裡。</p>`}
+    </div>
+    <div class="card">
+      <div class="sec"><h2>分享重點</h2><span>KEY POINTS</span></div>
+      ${pts.length?`<ol class="pts">${pts.map(x=>`<li><b>${esc(x.h)}</b>${x.p?`<p>${esc(x.p)}</p>`:"<p></p>"}</li>`).join("")}</ol>`
+      :`<p class="ph">講師分享的 3–5 個重點會整理在這裡，每個重點一句標題加一小段說明。</p>`}
+    </div>
+    ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
+      :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
+    ${t.quote?`<blockquote>${esc(t.quote)}${sp.name?`<cite>— ${esc(sp.name)}</cite>`:""}</blockquote>`:""}
+    ${me?`<div class="center"><a class="btn" href="/me/${encodeURIComponent(me)}#chat">對這個主題有問題？問問小幫手 ${ARROW}</a></div>`:""}
+    <nav class="pager" aria-label="其他主題">
+      ${prev?`<a href="/topic/${prev.no}${q}"><small>← 上一個主題</small>${esc(prev.title)}</a>`:"<span></span>"}
+      ${next?`<a class="next" href="/topic/${next.no}${q}"><small>下一個主題 →</small>${esc(next.title)}</a>`:"<span></span>"}
+    </nav>
+  </section>`;
+  window.scrollTo({top:0});
+}
+
+/* ---------- 個人專屬頁 /me/代碼 ---------- */
+async function mePage(tok){
+  let d; try{ d=await api(`/api/me/${encodeURIComponent(tok)}`); }catch(x){ return notFound(x.code===404?"這個專屬網址不存在，請跟邀請您的顧問確認連結。":x.msg); }
+  const {me,host}=d, picks=me.topics.filter(n=>T(n)), others=C.topics.filter(t=>!picks.includes(t.no));
+  document.title=`${me.name} 的專題會筆記｜${C.event.name}`;
+  const c=document.getElementById("crumb"); c.href="/topics"; c.textContent="全部主題";
+  const read=getRead(tok).filter(n=>picks.includes(n));
+  const lineUrl=!host.line?"":host.line.startsWith("@")?"https://line.me/R/ti/p/"+encodeURIComponent(host.line):"https://line.me/ti/p/~"+encodeURIComponent(host.line);
+  app.innerHTML=`<section class="wrap fade" style="gap:22px">
+    <div class="hero">
+      <span class="label">FOR ${esc(me.name).toUpperCase()}</span>
+      <h1><span class="nb">${esc(me.name)}</span> 的<br>專題會筆記</h1>
+      <i class="rule" aria-hidden="true"></i>
+      <p class="lead">您勾選了 ${picks.length} 個主題，<span class="nb">${esc(host.name)} 幫您把講師重點</span><span class="nb">整理在這一頁。</span></p>
+    </div>
+    <div class="letter" id="letter">
+      <div class="from"><span class="av">${esc((host.name||"顧")[0])}</span><span><b>${esc(host.name)}</b><small>寫給您的話</small></span></div>
+      <div id="lbody"><div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+    </div>
+    <div>
+      <div class="sec"><h2>您勾選的主題</h2><span id="rdcnt">已讀 ${read.length} / ${picks.length}</span></div>
+      <div class="prog" aria-hidden="true"><i style="width:${picks.length?Math.round(read.length/picks.length*100):0}%"></i></div>
+    </div>
+    <div class="mine" id="mine">${picks.map(n=>mcard(T(n),tok,read.includes(n),null)).join("")}</div>
+    <div class="card" id="chat">
+      <div class="sec"><h2>有問題，問問小幫手</h2><span>依您的主題回答</span></div>
+      <div class="chat" id="log"></div>
+      <div class="sugs" id="sugs"></div>
+      <form class="ask" id="askf"><label for="q" class="nb" style="position:absolute;left:-9999px">您的問題</label>
+        <textarea id="q" rows="1" maxlength="300" placeholder="輸入您的問題…"></textarea>
+        <button class="btn" id="qs" type="submit">送出</button></form>
+      <p class="muted" style="font-size:12.5px;margin-top:10px;line-height:1.7">小幫手由 AI 依專題會重點回答，只提供一般保養觀念；您問的問題 ${esc(host.name)} 也看得到，方便之後跟您聊。</p>
+    </div>
+    ${lineUrl?`<div class="center"><a class="btn ghost" href="${lineUrl}" target="_blank" rel="noopener">想直接聊聊？用 LINE 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
+    ${others.length?`<details class="more card"><summary>其他 ${others.length} 個主題也可以看看</summary><div class="grid" style="margin-top:12px">${others.map(t=>tcard(t,tok)).join("")}</div></details>`:""}
+  </section>`;
+  // AI 個人信
+  const L=d.letter;
+  const fallback=()=>({hello:`${me.name}，您好：`,letter:`謝謝您願意抽空參加這次的${C.event.name}，也謝謝您告訴我想聽哪些主題。我把您勾選的${picks.length}個主題，講師的介紹和分享重點都整理在下面，有空的時候慢慢看就好。${me.note?`\n\n您提到「${me.note}」，我也記下來了，之後有相關的資料再跟您分享。`:""}\n\n看完如果有想法或疑問，可以在下面直接問小幫手，或是隨時傳訊息給我。`,topics:[],ask:""});
+  const showLetter=l=>{
+    document.getElementById("lbody").innerHTML=`<p class="hello">${esc(l.hello||`${me.name}，您好：`)}</p><p class="body">${esc(l.letter)}</p><p class="sign">${esc(host.name)}</p>`;
+    (l.topics||[]).forEach(x=>{ const el=document.querySelector(`.mt[data-n="${x.no}"] .say`); if(el){ el.textContent=x.line; el.hidden=false; } });
+    if(l.ask && !d.chat.length) bubble("a",l.ask);
+  };
+  if(L && L.letter) showLetter(L);
+  else if(d.ai) api(`/api/me/${encodeURIComponent(tok)}/letter`,{method:"POST"}).then(j=>showLetter(j.letter)).catch(()=>showLetter(fallback()));
+  else showLetter(fallback());
+  // 對話
+  const log=document.getElementById("log");
+  function bubble(role,text,wait){ const b=document.createElement("div"); b.className=`bub ${role}${wait?" wait":""}`; b.textContent=text; log.appendChild(b); log.scrollTop=log.scrollHeight; return b; }
+  window.bubble=bubble;
+  if(!d.chat.length) bubble("a",`${me.name}您好，我是專題會小幫手。關於您勾選的主題，有什麼想多了解的都可以問我。`);
+  d.chat.forEach(m=>bubble(m.role,m.text));
+  const sug=picks.slice(0,3).map(n=>T(n)).map(t=>`「${t.title.replace(/[？?]$/,"")}」這個主題，我平常可以先從哪裡開始？`);
+  const sg=document.getElementById("sugs");
+  if(d.ai) sg.innerHTML=sug.map(s=>`<button type="button">${esc(s)}</button>`).join("");
+  sg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; qi.value=b.textContent; send(); };
+  const qi=document.getElementById("q"), qs=document.getElementById("qs");
+  qi.oninput=()=>{ qi.style.height="auto"; qi.style.height=Math.min(qi.scrollHeight,140)+"px"; };
+  qi.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); send(); } };
+  document.getElementById("askf").onsubmit=e=>{ e.preventDefault(); send(); };
+  async function send(){
+    const q=qi.value.trim(); if(!q||qs.disabled) return;
+    if(!d.ai){ toast(`小幫手還在準備中，請直接問 ${host.name}`); return; }
+    bubble("q",q); qi.value=""; qi.oninput(); qs.disabled=true; sg.innerHTML="";
+    const w=bubble("a","小幫手想一下…",true);
+    try{ const j=await api(`/api/me/${encodeURIComponent(tok)}/chat`,{method:"POST",body:JSON.stringify({q})}); w.classList.remove("wait"); w.textContent=j.answer; }
+    catch(x){ w.classList.remove("wait"); w.textContent=x.msg||"小幫手暫時沒有回應，請稍後再試"; }
+    qs.disabled=false; log.scrollTop=log.scrollHeight;
+  }
+  if(location.hash==="#chat") setTimeout(()=>document.getElementById("chat").scrollIntoView({behavior:"smooth"}),200);
+}
+function mcard(t,tok,isRead){
+  const sp=t.speaker||{}, pts=(t.points||[]).map(ptxt).filter(x=>x.h).slice(0,3);
+  return `<article class="mt" data-n="${t.no}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
+    <span class="no" style="font-size:14px">TOPIC ${pad(t.no)}</span>
+    <h3>${esc(t.title)}</h3>
+    ${t.talk?`<span class="who" style="color:var(--gold)">講題：${esc(t.talk)}</span>`:""}
+    <span class="who">${sp.name?`講師：${esc(sp.name)}${sp.title?`・${esc(sp.title)}`:""}`:"講師介紹整理中"}</span>
+    <p class="say" hidden></p>
+    ${pts.length?`<ul>${pts.map(x=>`<li>${esc(x.h)}</li>`).join("")}</ul>`:`<p class="ph" style="grid-column:1/-1;margin-top:6px">講師重點整理中，專題會後會更新在這裡。</p>`}
+    <div class="go"><span class="rd${isRead?" on":""}">${isRead?"✓ 已讀":"還沒看"}</span><a href="/topic/${t.no}?me=${encodeURIComponent(tok)}">看完整重點 ${ARROW}</a></div>
+  </article>`;
+}
+function notFound(msg){
+  app.innerHTML=`<section class="hero fade"><span class="label">NOT FOUND</span><h1>找不到頁面</h1><i class="rule"></i><p class="lead">${esc(msg)}</p><a class="btn" href="/topics">看全部主題 ${ARROW}</a></section>`;
+}
+
+(async()=>{
+  try{ await content(); }catch(e){ app.innerHTML=`<p class="muted center">內容讀取失敗，請重新整理。</p>`; return; }
+  const p=location.pathname.replace(/\/+$/,"");
+  let m;
+  if((m=p.match(/^\/topic\/(\d{1,2})$/))) topic(+m[1]);
+  else if((m=p.match(/^\/me\/([A-Za-z0-9]{8,16})$/))) mePage(m[1]);
+  else { const q=new URLSearchParams(location.search); if(q.get("t")) topic(+q.get("t")); else if(q.get("me")) mePage(q.get("me")); else hub(); }
+})();
+</script>
+</body>
+</html>
