@@ -482,6 +482,37 @@ footer.note .textlink{font-size:13px}
 .cload{text-align:center}
 .cnote{font-size:12.5px;text-align:center;margin-top:-6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 店主專區：圖示卡切換四區 */
+.odash{gap:18px}
+.ohead{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;background:var(--poster) url(img/corner.webp) right -10px top -10px/84px no-repeat;border-radius:var(--r);padding:16px 64px 16px 18px;box-shadow:var(--shadow)}
+.ohead .oart{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 6px 16px -8px rgba(74,54,20,.45)}
+.ohead .otext{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ohead h2{font-size:clamp(21px,5vw,26px);line-height:1.3;overflow-wrap:anywhere}
+.onav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.otile{appearance:none;position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:10px 12px;border:0;border-radius:18px;background:var(--paper);box-shadow:0 0 0 1px var(--hair);color:var(--ink);cursor:pointer;font:inherit;transition:box-shadow .2s,background .2s,transform .18s var(--ease)}
+.otile:active{transform:scale(.97)}
+.otile img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 2px 8px -3px rgba(74,54,20,.35)}
+.otile .ot{display:flex;flex-direction:column;gap:2px;min-width:0}
+.otile b{font:600 16px/1.3 var(--f-serif);white-space:nowrap}
+.otile small{font-size:12.5px;line-height:1.4;color:var(--muted)}
+.otile[aria-selected="true"]{background:var(--moss);color:var(--moss-ink);box-shadow:0 0 0 1px var(--moss),var(--shadow)}
+.otile[aria-selected="true"] small{color:#DCE3D3}
+.otile[aria-selected="true"] img{box-shadow:0 0 0 2px #E9D3A6}
+.obadge{position:absolute;top:-6px;right:-4px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--gold);color:#FFF9EC;font:600 13px/24px var(--f-num);text-align:center;font-variant-numeric:lining-nums tabular-nums}
+.obadge[hidden]{display:none}
+.opanel{display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px;animation:rise .35s var(--ease) both}
+.opanel[hidden]{display:none}
+.onav{scroll-margin-top:12px}
+.ohd{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+.ohd h3{font-size:19px;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--hair);background:url(img/divider.webp) right bottom 6px/120px auto no-repeat}
+.ostep{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold-soft);box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:600 14px/26px var(--f-num);text-align:center}
+.opanel .note .textlink{font-size:inherit;letter-spacing:0;color:var(--moss)}
+.otopics{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-radius:var(--r);background:var(--gold-soft);box-shadow:0 0 0 1px var(--hair);color:var(--ink);text-decoration:none}
+.otopics img{width:72px;height:52px;border-radius:12px;object-fit:cover;object-position:20% 30%}
+.otopics span{display:flex;flex-direction:column;gap:2px}
+.otopics b{font:600 16px/1.35 var(--f-serif)}
+.otopics small{font-size:13px;color:var(--muted);line-height:1.45}
+@media (min-width:640px){.onav{grid-template-columns:repeat(4,minmax(0,1fr))}.otile{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 10px}.otile img{width:72px;height:72px}.otile .ot{align-items:center}.odash{max-width:720px}}
 </style>
 
 <div class="wrap">
@@ -1083,6 +1114,23 @@ function cloudHome(view, prefill){
   app.querySelector("h2").focus({preventScroll:true});
 }
 
+/* 店主專區分成四區：問卷 QR、專題會調查、顧客紀錄、店主設定。上方四張圖示卡切換，記住上次看的那一區 */
+const OTABS=[
+  ["quiz","顧客問卷","QR Code"],
+  ["forum","專題會調查","統計・專屬頁"],
+  ["records","顧客紀錄","圖卡・跟進"],
+  ["settings","店主設定","資料・登出"]];
+/* 四區的圓章插圖（Roy 做的慕夏圓章，256×256） */
+const OART={quiz:"img/owner-quiz.webp",forum:"img/owner-forum.webp",records:"img/owner-records.webp",settings:"img/owner-settings.webp"};
+const otabGet=()=>{ try{ const t=sessionStorage.getItem("hq:otab"); return OTABS.some(x=>x[0]===t)?t:"quiz"; }catch(e){ return "quiz"; } };
+function otab(t, scroll){
+  try{ sessionStorage.setItem("hq:otab",t); }catch(e){}
+  app.querySelectorAll(".otile").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.p===t)));
+  app.querySelectorAll(".opanel").forEach(p=>p.hidden=p.dataset.p!==t);
+  if(scroll){ const n=document.getElementById("onav"); if(n && n.getBoundingClientRect().top<0) n.scrollIntoView({behavior:"smooth",block:"start"}); }
+}
+const obadge=(k,n)=>{ const e=app.querySelector(`.otile[data-p="${k}"] .obadge`); if(e){ e.textContent=n; e.hidden=!n; } };
+
 async function dashboard(sess, owner){
   i=-1; setTimer("店主專區");
   if(!owner){
@@ -1093,25 +1141,50 @@ async function dashboard(sess, owner){
   nameSession(owner.slug, owner.name);
   const link=storeLink(owner.slug);
   let svg=""; try{ if(window.qrcode){ const q=qrcode(0,"M"); q.addData(link); q.make(); svg=q.createSvgTag({cellSize:8,margin:2,scalable:true}); } }catch(e){}
-  app.innerHTML=`<section class="setup fade">
-    <span class="label">STORE · ${esc(ownerLabel(owner))}</span>
-    <h2 tabindex="-1">${esc(ownerLabel(owner))} 的店主專區</h2>
-    <div class="qrv" style="padding:0">
-      <div class="qrbox">${svg||`<p class="note">QR Code 載入失敗，請重新整理，或直接複製下方連結。</p>`}</div>
-      <p class="note">請顧客用手機相機掃描，就能在自己的手機上作答。</p>
+  const tab=otabGet();
+  app.innerHTML=`<section class="setup odash fade">
+    <div class="ohead">
+      <img class="oart" src="img/owner-host.webp" alt="" aria-hidden="true">
+      <div class="otext">
+        <span class="label" id="olabel">STORE · ${esc(ownerLabel(owner))}</span>
+        <h2 tabindex="-1" id="oh2">${esc(ownerLabel(owner))} 的店主專區</h2>
+        <p class="note">點下面的圖示，切換要做的事。</p>
+      </div>
     </div>
-    <div class="out"><code id="lk"></code>
-      <div class="actions"><button class="btn" id="cl">複製連結</button><a class="link" id="ol" target="_blank" rel="noopener">開啟問卷 ${ARROW}</a></div>
-      <p class="note">第一次使用請先寄一封測試信，再到 ${esc(owner.email)} 點確認信裡的「Activate」，之後顧客的結果才會寄到信箱。沒有收到信也沒關係，所有紀錄都會存在下面。</p>
+    <nav class="onav" id="onav" role="tablist" aria-label="店主專區">
+      ${OTABS.map(([k,t,sub])=>`<button class="otile" role="tab" data-p="${k}" aria-selected="${k===tab}">
+        <img src="${OART[k]}" alt="" aria-hidden="true" loading="lazy"><span class="ot"><b>${t}</b><small>${sub}</small></span><span class="obadge" hidden></span></button>`).join("")}
+    </nav>
+
+    <div class="opanel" data-p="quiz" role="tabpanel">
+      <div class="ohd"><h3>顧客問卷</h3><p class="note">請顧客用手機相機掃描，就能在自己的手機上作答，約 60 秒看到推薦。</p></div>
+      <div class="qrv" style="padding:0"><div class="qrbox">${svg||`<p class="note">QR Code 載入失敗，請重新整理，或直接複製下方連結。</p>`}</div></div>
+      <div class="out"><span class="hl">問卷連結（也可以貼到 LINE 給顧客）</span><code id="lk"></code>
+        <div class="actions"><button class="btn" id="cl">複製連結</button><a class="link" id="ol" target="_blank" rel="noopener">開啟問卷 ${ARROW}</a></div></div>
+      <p class="note">顧客作答後，結果會出現在「<button class="textlink" data-go="records">顧客紀錄</button>」，也會寄到您的 Email。第一次使用請先到「<button class="textlink" data-go="settings">店主設定</button>」寄一封測試信啟用。</p>
+    </div>
+
+    <div class="opanel" data-p="forum" role="tabpanel" id="fpanel"></div>
+
+    <div class="opanel" data-p="records" role="tabpanel">
+      <div class="ohd"><h3>顧客測驗紀錄</h3></div>
+      <div id="rlist"><p class="hint">載入中…</p></div>
+    </div>
+
+    <div class="opanel" data-p="settings" role="tabpanel">
+      <div class="ohd"><h3>Email 通知</h3>
+        <p class="note">第一次使用請先寄一封測試信，再到 ${esc(owner.email)} 點確認信裡的「Activate」，之後顧客的結果才會寄到信箱。沒有收到信也沒關係，所有紀錄都會存在「顧客紀錄」。</p></div>
       <div class="actions"><button class="btn ghost" id="tm">寄送測試信</button><span class="status" id="ts"></span></div>
+      <div class="ohd"><h3>店主資料</h3></div>
+      <form id="ef" class="sform" novalidate>${ownerFields(owner,false)}<span class="err" id="e-edit"></span>
+        <div class="actions"><button class="btn" type="submit">儲存</button><span class="status" id="es"></span></div></form>
+      <div class="ohd"><h3>這台裝置</h3></div>
+      <div class="actions"><button class="btn ghost" id="qb">切換其他店主</button><button class="textlink" id="lo">登出這台裝置</button></div>
     </div>
-    <div class="olist" id="fpanel"></div>
-    <div class="olist"><h3>顧客測驗紀錄</h3><div id="rlist"><p class="hint" style="padding-top:12px">載入中…</p></div></div>
-    <details class="edit"><summary>修改店主資料</summary>
-      <form id="ef" class="sform" novalidate style="padding-top:14px">${ownerFields(owner,false)}<span class="err" id="e-edit"></span>
-      <div class="actions"><button class="btn" type="submit">儲存</button><span class="status" id="es"></span></div></form></details>
-    <div class="actions"><button class="back" id="qb">← 店主專區</button><button class="textlink" id="lo">登出這台裝置</button></div>
   </section>`;
+  app.querySelectorAll(".otile").forEach(b=>b.onclick=()=>otab(b.dataset.p));
+  app.querySelector(".odash").addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(g) otab(g.dataset.go,true); });
+  otab(tab);
   document.getElementById("lk").textContent=link; document.getElementById("ol").href=link;
   document.getElementById("cl").onclick=()=>copyText(link,"已複製連結");
   document.getElementById("qb").onclick=()=>cloudHome();
@@ -1126,21 +1199,21 @@ async function dashboard(sess, owner){
   document.getElementById("ef").onsubmit=async e=>{ e.preventDefault(); const f=readOwnerFields(false); if(!f) return;
     const es=document.getElementById("es"); es.className="status"; es.textContent="儲存中…";
     try{ owner=(await api("/api/owners/"+encodeURIComponent(owner.slug),{method:"PUT",headers:authH(sess.token),body:JSON.stringify(f)})).owner; es.className="status ok"; es.textContent="已儲存"; document.getElementById("pw").value=""; nameSession(owner.slug, owner.name);
-      app.querySelector("h2").textContent=`${ownerLabel(owner)} 的店主專區`; app.querySelector(".setup .label").textContent=`STORE · ${ownerLabel(owner)}`; }
+      document.getElementById("oh2").textContent=`${ownerLabel(owner)} 的店主專區`; document.getElementById("olabel").textContent=`STORE · ${ownerLabel(owner)}`; }
     catch(x){ es.textContent=x.msg||"儲存失敗"; } };
   forumPanel(owner, sess);
   try{
     const {results}=await api(`/api/owners/${encodeURIComponent(owner.slug)}/results`,{headers:authH(sess.token)});
-    const box=document.getElementById("rlist");
+    const box=document.getElementById("rlist"); obadge("records",results.length);
     CARD_HOST=ownerLabel(owner); CARD_AUTH={slug:owner.slug,token:sess.token}; if(!box._wired){ cardsWire(box); box._wired=1; }
-    if(!results.length){ box.innerHTML=`<p class="hint" style="padding-top:12px">還沒有顧客做測驗。把 QR Code 給顧客掃描後，紀錄會出現在這裡。</p>`; }
-    else box.innerHTML=`<p class="note" style="padding-top:10px">共 ${results.length} 筆，點一下顧客就能看三張圖卡：問卷紀錄、推薦產品、跟進建議。</p><div class="rcards">${results.map(r=>recCard(r,"del")).join("")}</div>`;
+    if(!results.length){ box.innerHTML=`<p class="hint">還沒有顧客做測驗。把「顧客問卷」的 QR Code 給顧客掃描後，紀錄會出現在這裡。</p>`; }
+    else box.innerHTML=`<p class="note">共 ${results.length} 筆，點一下顧客就能看三張圖卡：問卷紀錄、推薦產品、跟進建議。</p><div class="rcards">${results.map(r=>recCard(r,"del")).join("")}</div>`;
     box.onclick=async e=>{ const b=e.target.closest("[data-del]"); if(!b) return;
       if(!confirm(`確定要刪除「${b.dataset.name}」這筆測驗紀錄嗎？刪除後無法復原。`)) return;
       try{ await api(`/api/owners/${encodeURIComponent(owner.slug)}/results/${b.dataset.del}`,{method:"DELETE",headers:authH(sess.token)}); toast("已刪除"); dashboard(sess, owner); }
       catch(x){ toast(x.msg||"刪除失敗"); } };
-  }catch(x){ document.getElementById("rlist").innerHTML=`<p class="hint" style="padding-top:12px">紀錄讀取失敗，請重新整理。</p>`; }
-  window.scrollTo({top:0}); app.querySelector("h2").focus({preventScroll:true});
+  }catch(x){ document.getElementById("rlist").innerHTML=`<p class="hint">紀錄讀取失敗，請重新整理。</p>`; }
+  window.scrollTo({top:0}); document.getElementById("oh2").focus({preventScroll:true});
 }
 
 /* ---------- 專題會主題調查：朋友用 ?s=店舖&v=forum 填寫 ---------- */
@@ -1268,21 +1341,22 @@ async function forumPanel(owner, sess){
   const box=document.getElementById("fpanel"); if(!box) return;
   const link=forumLink(owner.slug);
   let svg=""; try{ if(window.qrcode){ const q=qrcode(0,"M"); q.addData(link); q.make(); svg=q.createSvgTag({cellSize:8,margin:2,scalable:true}); } }catch(e){}
-  box.innerHTML=`<h3>專題會主題調查</h3>
-    <p class="note" style="padding-top:10px">把這個連結傳給朋友，請他們勾選下週專題會想聽的主題（15 大健康主題，可複選）。回覆會存在這裡，也會寄一份到您的信箱。</p>
-    <div class="out" style="margin-top:12px"><code id="fk"></code>
+  box.innerHTML=`<div class="ohd"><h3><span class="ostep">1</span>分享調查連結</h3>
+      <p class="note">把連結傳給朋友，請他們勾選專題會想聽的主題（15 大健康主題，可複選）。回覆會存在這裡，也會寄一份到您的信箱。</p></div>
+    <div class="out"><code id="fk"></code>
       <div class="actions"><button class="btn" id="fc">複製調查連結</button><a class="link" id="fo" target="_blank" rel="noopener">開啟調查 ${ARROW}</a></div>
       ${svg?`<details class="fmore" style="margin-top:0"><summary>顯示調查的 QR Code</summary><div class="qrv" style="padding:10px 0 0"><div class="qrbox">${svg}</div></div></details>`:""}
     </div>
-    <p class="note" style="padding-top:14px">專題會的 15 個主題介紹頁（講師＋分享重點）：<a class="link" href="/topics" target="_blank" rel="noopener">開啟主題總覽 ${ARROW}</a></p>
-    <div id="fres"><p class="hint" style="padding-top:12px">載入中…</p></div>`;
+    <a class="otopics" href="/topics" target="_blank" rel="noopener"><img src="img/forum-hero.webp" alt="" aria-hidden="true" loading="lazy"><span><b>15 個主題介紹頁</b><small>講師介紹＋分享重點，可以直接傳給朋友</small></span>${ARROW}</a>
+    <div id="fres"><p class="hint">載入中…</p></div>`;
   document.getElementById("fk").textContent=link; document.getElementById("fo").href=link;
   document.getElementById("fc").onclick=()=>copyText(link,"已複製調查連結");
   const res=document.getElementById("fres");
   let rows;
   try{ rows=(await api(`/api/owners/${encodeURIComponent(owner.slug)}/forum`,{headers:authH(sess.token)})).results; }
   catch(x){ res.innerHTML=`<p class="hint" style="padding-top:12px">調查回覆讀取失敗，請重新整理。</p>`; return; }
-  if(!rows.length){ res.innerHTML=`<p class="hint" style="padding-top:12px">還沒有人填寫。把連結傳給朋友後，統計會出現在這裡。</p>`; return; }
+  obadge("forum",rows.length);
+  if(!rows.length){ res.innerHTML=`<p class="hint">還沒有人填寫。把連結傳給朋友後，統計會出現在這裡。</p>`; return; }
   const J=v=>{ try{ const a=JSON.parse(v||"[]"); return Array.isArray(a)?a:[] }catch(e){ return [] } };
   const cnt=FORUM_TOPICS.map(()=>0); rows.forEach(r=>J(r.topics).forEach(n=>{ if(cnt[n-1]!=null) cnt[n-1]++; }));
   const order=cnt.map((c,k)=>[c,k]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
@@ -1291,11 +1365,13 @@ async function forumPanel(owner, sess){
   const meMsg=r=>`${r.name}您好，謝謝您參加${"醫學專題論壇"}！我把您勾選的主題、講師介紹和分享重點整理在您的專屬頁，有問題也可以直接在頁面上問：\n${meLink(r)}`;
   const allLinks=()=>rows.filter(r=>r.token).map(r=>`${r.name}：${meLink(r)}`).join("\n");
   const summary=()=>`專題會主題調查（共 ${total} 人填寫）\n`+order.filter(([c])=>c).map(([c,k],x)=>`${x+1}. ${FORUM_TOPICS[k][0]}：${c} 人（${pct(c)}%）`).join("\n");
-  res.innerHTML=`<p class="note" style="padding-top:12px">共 ${total} 人填寫，依勾選人數排序：</p>
+  res.innerHTML=`<div class="ohd"><h3><span class="ostep">2</span>大家想聽什麼</h3><p class="note">共 ${total} 人填寫，依勾選人數排序：</p></div>
     <div class="fstat">${order.map(([c,k])=>`<div class="fbar${c?"":" zero"}"><b>${k+1}. ${esc(FORUM_TOPICS[k][0])}</b><span class="c">${c}<small>人${c?`・${pct(c)}%`:""}</small></span><span class="t"><i style="width:${pct(c)}%"></i></span></div>`).join("")}</div>
-    <div class="actions" style="margin-top:14px"><button class="btn ghost" id="fcs">複製統計結果</button><button class="btn ghost" id="fca">複製全部專屬連結</button></div>
-    <p class="note" style="padding-top:8px">每位填寫的人都有自己的專屬頁（姓名＋他勾選的主題重點＋AI 小幫手問答），打開下方個別回覆可以複製連結或整段訊息傳給他。</p>
-    <details class="fmore"><summary>看每個人的回覆（${total}）</summary><div class="rcards">${rows.map(r=>{ const t=J(r.topics);
+    <div class="actions" style="margin-top:14px"><button class="btn ghost" id="fcs">複製統計結果</button></div>
+    <div class="ohd"><h3><span class="ostep">3</span>每個人的專屬頁（${total}）</h3>
+      <p class="note">每位填寫的人都有自己的專屬頁（姓名＋他勾選的主題重點＋AI 小幫手問答）。點一下名字，就能複製連結或整段邀請訊息傳給他。</p></div>
+    <div class="actions"><button class="btn ghost" id="fca">複製全部專屬連結</button></div>
+    <div class="rcards">${rows.map(r=>{ const t=J(r.topics);
       return `<details class="rcard"><summary><span class="rc-main"><b>${esc(r.name)}</b><span class="rc-sub">${fmtTime(r.created_at)}</span></span>
         <span class="rc-top">勾選 ${t.length} 個主題</span><i class="chev" aria-hidden="true"></i></summary>
         <div class="rc-body">
@@ -1305,7 +1381,7 @@ async function forumPanel(owner, sess){
             <div class="actions" style="margin-top:8px"><button class="btn ghost" data-mecopy="${r.id}">複製連結</button><button class="btn ghost" data-memsg="${r.id}">複製邀請訊息</button></div></div>`:""}
           ${(r.questions||[]).length?`<div><span class="hl">在專屬頁問過的問題（${r.questions.length}）</span><ol class="rc-recs">${r.questions.map(q=>`<li>${esc(q.text)}<small class="rc-sub">　${fmtTime(q.at)}</small></li>`).join("")}</ol></div>`:""}
           <div class="actions"><button class="textlink" data-fdel="${r.id}" data-name="${esc(r.name)}">刪除這筆回覆</button></div>
-        </div></details>`; }).join("")}</div></details>`;
+        </div></details>`; }).join("")}</div>`;
   document.getElementById("fcs").onclick=()=>copyText(summary(),"已複製統計結果");
   document.getElementById("fca").onclick=()=>copyText(allLinks(),"已複製全部專屬連結");
   res.onclick=async e=>{
