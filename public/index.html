@@ -1274,6 +1274,7 @@ async function forumPanel(owner, sess){
       <div class="actions"><button class="btn" id="fc">複製調查連結</button><a class="link" id="fo" target="_blank" rel="noopener">開啟調查 ${ARROW}</a></div>
       ${svg?`<details class="fmore" style="margin-top:0"><summary>顯示調查的 QR Code</summary><div class="qrv" style="padding:10px 0 0"><div class="qrbox">${svg}</div></div></details>`:""}
     </div>
+    <p class="note" style="padding-top:14px">專題會的 15 個主題介紹頁（講師＋分享重點）：<a class="link" href="/topics" target="_blank" rel="noopener">開啟主題總覽 ${ARROW}</a></p>
     <div id="fres"><p class="hint" style="padding-top:12px">載入中…</p></div>`;
   document.getElementById("fk").textContent=link; document.getElementById("fo").href=link;
   document.getElementById("fc").onclick=()=>copyText(link,"已複製調查連結");
@@ -1286,20 +1287,31 @@ async function forumPanel(owner, sess){
   const cnt=FORUM_TOPICS.map(()=>0); rows.forEach(r=>J(r.topics).forEach(n=>{ if(cnt[n-1]!=null) cnt[n-1]++; }));
   const order=cnt.map((c,k)=>[c,k]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
   const total=rows.length, pct=c=>Math.round(c/total*100);
+  const meLink=r=>r.token?location.origin+"/me/"+r.token:"";
+  const meMsg=r=>`${r.name}您好，謝謝您參加${"醫學專題論壇"}！我把您勾選的主題、講師介紹和分享重點整理在您的專屬頁，有問題也可以直接在頁面上問：\n${meLink(r)}`;
+  const allLinks=()=>rows.filter(r=>r.token).map(r=>`${r.name}：${meLink(r)}`).join("\n");
   const summary=()=>`專題會主題調查（共 ${total} 人填寫）\n`+order.filter(([c])=>c).map(([c,k],x)=>`${x+1}. ${FORUM_TOPICS[k][0]}：${c} 人（${pct(c)}%）`).join("\n");
   res.innerHTML=`<p class="note" style="padding-top:12px">共 ${total} 人填寫，依勾選人數排序：</p>
     <div class="fstat">${order.map(([c,k])=>`<div class="fbar${c?"":" zero"}"><b>${k+1}. ${esc(FORUM_TOPICS[k][0])}</b><span class="c">${c}<small>人${c?`・${pct(c)}%`:""}</small></span><span class="t"><i style="width:${pct(c)}%"></i></span></div>`).join("")}</div>
-    <div class="actions" style="margin-top:14px"><button class="btn ghost" id="fcs">複製統計結果</button></div>
+    <div class="actions" style="margin-top:14px"><button class="btn ghost" id="fcs">複製統計結果</button><button class="btn ghost" id="fca">複製全部專屬連結</button></div>
+    <p class="note" style="padding-top:8px">每位填寫的人都有自己的專屬頁（姓名＋他勾選的主題重點＋AI 小幫手問答），打開下方個別回覆可以複製連結或整段訊息傳給他。</p>
     <details class="fmore"><summary>看每個人的回覆（${total}）</summary><div class="rcards">${rows.map(r=>{ const t=J(r.topics);
       return `<details class="rcard"><summary><span class="rc-main"><b>${esc(r.name)}</b><span class="rc-sub">${fmtTime(r.created_at)}</span></span>
         <span class="rc-top">勾選 ${t.length} 個主題</span><i class="chev" aria-hidden="true"></i></summary>
         <div class="rc-body">
           <div><span class="hl">有興趣的主題</span><ol class="rc-recs">${t.map(n=>`<li value="${n}">${esc(FORUM_TOPICS[n-1]?.[0]||"")}</li>`).join("")}</ol></div>
           ${r.note?`<div><span class="hl">還想多聽</span>${esc(r.note)}</div>`:""}
+          ${r.token?`<div><span class="hl">專屬頁</span><a class="link" href="${esc(meLink(r))}" target="_blank" rel="noopener" style="word-break:break-all">${esc(meLink(r))}</a>
+            <div class="actions" style="margin-top:8px"><button class="btn ghost" data-mecopy="${r.id}">複製連結</button><button class="btn ghost" data-memsg="${r.id}">複製邀請訊息</button></div></div>`:""}
+          ${(r.questions||[]).length?`<div><span class="hl">在專屬頁問過的問題（${r.questions.length}）</span><ol class="rc-recs">${r.questions.map(q=>`<li>${esc(q.text)}<small class="rc-sub">　${fmtTime(q.at)}</small></li>`).join("")}</ol></div>`:""}
           <div class="actions"><button class="textlink" data-fdel="${r.id}" data-name="${esc(r.name)}">刪除這筆回覆</button></div>
         </div></details>`; }).join("")}</div></details>`;
   document.getElementById("fcs").onclick=()=>copyText(summary(),"已複製統計結果");
-  res.onclick=async e=>{ const b=e.target.closest("[data-fdel]"); if(!b) return;
+  document.getElementById("fca").onclick=()=>copyText(allLinks(),"已複製全部專屬連結");
+  res.onclick=async e=>{
+    const mc=e.target.closest("[data-mecopy],[data-memsg]");
+    if(mc){ const r=rows.find(x=>String(x.id)===(mc.dataset.mecopy||mc.dataset.memsg)); if(r) copyText(mc.dataset.mecopy?meLink(r):meMsg(r), mc.dataset.mecopy?"已複製專屬連結":"已複製邀請訊息"); return; }
+    const b=e.target.closest("[data-fdel]"); if(!b) return;
     if(!confirm(`確定要刪除「${b.dataset.name}」的調查回覆嗎？刪除後無法復原。`)) return;
     try{ await api(`/api/owners/${encodeURIComponent(owner.slug)}/forum/${b.dataset.fdel}`,{method:"DELETE",headers:authH(sess.token)}); toast("已刪除"); forumPanel(owner, sess); }
     catch(x){ toast(x.msg||"刪除失敗"); } };

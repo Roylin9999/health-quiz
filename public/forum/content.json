@@ -1,0 +1,252 @@
+{
+  "_說明": "專題會主題內容。no 是主題編號（1–15，不要改順序）。ready 改成 true 才會拿掉「內容整理中」標示。speaker.photo 放講師照片檔名，照片放在 public/forum/speakers/。改完 version 換成新的日期，個人頁的 AI 信件才會依新內容重寫。",
+  "version": "2026-12-05-draft",
+  "event": {
+    "name": "醫學專題論壇",
+    "tagline": "健康新知 × 營養科學 × 生活應用",
+    "dates": "2026 年 12 月 5–6 日",
+    "place": ""
+  },
+  "topics": [
+    {
+      "no": 1,
+      "title": "年紀漸長，怎麼保有體力？",
+      "sub": "聊聊吃飯、走路和作息的小習慣",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 2,
+      "title": "常忘東忘西、容易分心？",
+      "sub": "認識記憶力，聊聊怎麼照顧大腦",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 3,
+      "title": "保健食品怎麼挑？",
+      "sub": "學看成分、用量和包裝上的提醒",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 4,
+      "title": "上下樓梯，膝蓋卡卡？",
+      "sub": "聊聊怎麼照顧骨頭和關節",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 5,
+      "title": "排便總是不順？",
+      "sub": "從每天怎麼吃，談腸道和肝臟保養",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 6,
+      "title": "常聽到的「抗氧化」是什麼？",
+      "sub": "從一盤彩色蔬果認識抗氧化",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 7,
+      "title": "瘦下來，怎麼維持？",
+      "sub": "聊聊怎麼吃、怎麼動，留住肌肉",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 8,
+      "title": "平常怎麼照顧心臟？",
+      "sub": "從飲食和活動習慣談血管保養",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 9,
+      "title": "吃飽了，營養就夠嗎？",
+      "sub": "看看便當裡少了哪一類食物",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 10,
+      "title": "看手機看到眼睛累？",
+      "sub": "聊聊看螢幕時怎麼讓眼睛休息",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 11,
+      "title": "什麼是慢性發炎？",
+      "sub": "一起弄懂身體的發炎反應",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 12,
+      "title": "更年期會有什麼變化？",
+      "sub": "聊聊男女到了中年常有的感受",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 13,
+      "title": "壓力大，晚上睡不好？",
+      "sub": "從睡前習慣談怎麼放鬆、好好休息",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 14,
+      "title": "年紀變了，皮膚怎麼顧？",
+      "sub": "依自己的膚況調整清潔和保濕",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    },
+    {
+      "no": 15,
+      "title": "我需要補充營養品嗎？",
+      "sub": "先看看平常吃什麼，再談要補什麼",
+      "ready": false,
+      "speaker": {
+        "name": "",
+        "title": "",
+        "bio": "",
+        "photo": ""
+      },
+      "intro": "",
+      "points": [],
+      "tips": [],
+      "quote": ""
+    }
+  ]
+}
