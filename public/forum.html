@@ -73,6 +73,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .spk .nm{font:700 21px/1.4 var(--f-serif)}
 .spk .tt{font-size:14.5px;color:var(--muted);font-weight:500;line-height:1.6}
 .spk .bio{grid-column:1/-1;font-size:16px;line-height:1.9}
+ul.bio{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.bio li{position:relative;padding-left:20px;line-height:1.75}
+ul.bio li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
 /* 重點 */
 .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:p}
 .pts li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;counter-increment:p}
@@ -236,7 +239,7 @@ function topic(n){
       <div class="sec"><h2>講師介紹</h2><span>SPEAKER</span></div>
       ${sp.name?`<div class="spk"><img class="pic" src="${sp.photo?`/forum/speakers/${esc(sp.photo)}`:icon(n)}" alt="${esc(sp.name)}" width="88" height="88">
         <div><div class="nm">${esc(sp.name)}</div>${sp.title?`<div class="tt">${esc(sp.title)}</div>`:""}</div>
-        ${sp.bio?`<p class="bio">${esc(sp.bio)}</p>`:""}</div>`
+        ${Array.isArray(sp.bio)?`<ul class="bio">${sp.bio.map(x=>`<li>${hl(x)}</li>`).join("")}</ul>`:sp.bio?`<p class="bio">${esc(sp.bio)}</p>`:""}</div>`
       :`<p class="ph">講師姓名、頭銜與 2–3 句學經歷介紹會放在這裡。</p>`}
     </div>
     <div class="card">
