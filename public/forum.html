@@ -387,7 +387,7 @@ function topic(n){
       <div class="sec"><h2>分享重點</h2><span>KEY POINTS</span></div>
       ${pts.length?`<ol class="pts">${pts.map(x=>`<li class="rv"><b>${esc(x.h)}</b>${x.p?`<p>${hl(x.p)}</p>`:"<p></p>"}${viz(x.v)}</li>`).join("")}</ol>`
       :`<p class="ph">講師分享的 3–5 個重點會整理在這裡，每個重點一句標題加一小段說明。</p>`}
-      ${pts.length?`<div class="mk" id="mk"><button class="btn" type="button" id="mkBtn">生成重點圖卡 ${ARROW}</button><p class="hint">把這個主題的重點做成 ${cardGroups(pts).length} 張圖卡，可以下載分享給朋友</p></div>`:""}
+      ${pts.length?`<div class="mk" id="mk"><button class="btn" type="button" id="mkBtn">生成重點圖卡 ${ARROW}</button><p class="hint">把這個主題的重點做成 ${cardGroups(pts).length+(sp.name?1:0)} 張圖卡（第 1 張是講師介紹），可以下載分享給朋友</p></div>`:""}
     </div>
     ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
       :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
@@ -440,6 +440,26 @@ async function drawTopicCard(t,group,k,total,medal){
   c.fillStyle="#8A7F63"; c.font=`500 22px ${SANS}`; c.textAlign="center"; c.fillText("講座重點筆記，供日常保養參考",W/2,fy-22); c.textAlign="left";
   /* 重點區：自動縮放到放得下 */
   const bx=M, bw=W-2*M, y0=top+40, y1=fy-64, numW=96;
+  if(group.intro){ const sp=t.speaker||{}, bio=Array.isArray(sp.bio)?sp.bio:(sp.bio?[sp.bio]:[]);
+    const layI=sc=>{ const ns=Math.round(64*sc), ts=Math.round(34*sc), bs=Math.round(33*sc), lh=Math.round(bs*1.6), gap=Math.round(14*sc);
+      c.font=`500 ${bs}px ${SANS}`; const items=bio.map(x=>wrapTxt(c,segsOf(x),bw-56));
+      c.font=`700 ${ts}px ${SANS}`; const talk=t.talk?wrapTxt(c,[{t:t.talk}],bw-48):[];
+      const h=Math.round(30*sc)+ns*1.25+(sp.title?ts*1.7:0)+Math.round(36*sc)+items.reduce((a,l)=>a+l.length*lh+gap,0)+(talk.length?Math.round(40*sc)+ts*1.5+talk.length*ts*1.5+Math.round(40*sc):0);
+      return {ns,ts,bs,lh,gap,items,talk,h,sc}; };
+    let sc=1.5, L; do{ L=layI(sc); sc-=.04; }while(L.h>y1-y0&&sc>.5);
+    let y=y0+Math.max(0,(y1-y0-L.h)/2)*.4;
+    c.fillStyle=GOLD; c.font=`700 ${Math.round(26*L.sc)}px ${SANS}`; c.fillText("講 師 介 紹",bx,y+Math.round(24*L.sc)); y+=Math.round(30*L.sc);
+    c.fillStyle=INK; c.font=`900 ${L.ns}px ${SERIF}`; c.fillText(sp.name||"",bx,y+L.ns*1.05); y+=L.ns*1.25;
+    if(sp.title){ c.fillStyle=MOSS; c.font=`700 ${L.ts}px ${SANS}`; c.fillText(sp.title,bx,y+L.ts*1.15); y+=L.ts*1.7; }
+    y+=Math.round(36*L.sc);
+    for(const lines of L.items){ c.fillStyle=GOLD; c.save(); c.translate(bx+14,y+L.lh*.5); c.rotate(Math.PI/4); c.fillRect(-7,-7,14,14); c.restore();
+      for(const ln of lines){ let x=bx+56; for(const sgm of ln){ c.font=`${sgm.key?700:500} ${L.bs}px ${SANS}`; const w=c.measureText(sgm.t).width;
+          if(sgm.key){ c.fillStyle="rgba(214,178,94,.42)"; c.fillRect(x-2,y+L.lh*.52,w+4,L.lh*.34); }
+          c.fillStyle=sgm.key?"#22301F":"#3A382D"; c.fillText(sgm.t,x,y+L.lh*.74); x+=w; } y+=L.lh; } y+=L.gap; }
+    if(L.talk.length){ y+=Math.round(26*L.sc); const th=L.ts*1.5+L.talk.length*L.ts*1.5+Math.round(34*L.sc); c.fillStyle="rgba(156,122,69,.12)"; rr(bx,y,bw,th,20); c.fill(); c.strokeStyle="#D9C49B"; c.lineWidth=1.5; rr(bx,y,bw,th,20); c.stroke();
+      c.fillStyle=GOLD; c.font=`700 ${Math.round(L.ts*.74)}px ${SANS}`; c.fillText("專題會講題"+(t.when?"　"+t.when:""),bx+24,y+L.ts*1.25);
+      c.fillStyle=INK; c.font=`700 ${L.ts}px ${SANS}`; L.talk.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),bx+24,y+L.ts*1.5+L.ts*1.25+i*L.ts*1.5)); }
+    return cv; }
   const lay=sc=>{ const hs=Math.round(46*sc), ps=Math.round(35*sc), lh=Math.round(ps*1.66), out=[]; let h=0;
     for(const pt of group){ c.font=`900 ${hs}px ${SERIF}`; const hl=wrapTxt(c,[{t:pt.h}],bw-numW);
       const sg=segsOf(pt.p), keyOnly=sg.filter(x=>x.key), use=(group.length===1||!keyOnly.length)?sg:keyOnly;
@@ -461,7 +481,7 @@ async function drawTopicCard(t,group,k,total,medal){
 async function makeCards(t,pts){
   const box=document.getElementById("mk"), btn=document.getElementById("mkBtn"); if(box._busy) return; box._busy=1; btn.disabled=true; btn.textContent="圖卡製作中…";
   try{
-    const groups=cardGroups(pts), all=t.title+pts.map(x=>x.h+x.p).join("")+"專題會重點整理第張共講座筆記供日常保養參考"+((t.speaker||{}).name||"");
+    const groups=cardGroups(pts); if((t.speaker||{}).name) groups.unshift({intro:1}); const all=t.title+pts.map(x=>x.h+x.p).join("")+"專題會重點整理第張共講座筆記供日常保養參考講師介紹題"+((t.speaker||{}).name||"")+((t.speaker||{}).title||"")+[].concat((t.speaker||{}).bio||[]).join("")+(t.talk||"")+(t.when||"");
     await Promise.race([Promise.all([document.fonts.load('900 40px "Noto Serif TC"',all),document.fonts.load('500 30px "Noto Sans TC"',all),document.fonts.load('700 30px "Noto Sans TC"',all),document.fonts.load('italic 600 40px "Cormorant Garamond"',"0123456789")]),new Promise(r=>setTimeout(r,6000))]).catch(()=>{});
     const medal=await loadImg(icon(t.no)), cards=[];
     for(let i=0;i<groups.length;i++){ const cv=await drawTopicCard(t,groups[i],i+1,groups.length,medal);
