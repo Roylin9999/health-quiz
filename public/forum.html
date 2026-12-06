@@ -77,6 +77,35 @@ ul.bio{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 ul.bio li{position:relative;padding-left:20px;line-height:1.75}
 ul.bio li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
 /* 重點 */
+/* 重點圖解（points[].v）：數字、對比長條、流程，捲動到才播放 */
+.pts li.rv{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.pts li.rv.on{opacity:1;transform:none}
+.viz{grid-column:2;margin-top:10px;background:var(--gold-soft);border-radius:14px;padding:14px 16px}
+.viz .cap{font-size:13.5px;color:var(--muted);font-weight:500;line-height:1.6;margin-top:6px}
+.viz.stat{display:flex;align-items:center;gap:16px}
+.viz.stat svg{flex:none;width:76px;height:76px;transform:rotate(-90deg)}
+.viz.stat circle{fill:none;stroke-width:9}
+.viz.stat .bg{stroke:#E6D5B2}.viz.stat .fg{stroke:var(--moss);stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.4s var(--ease) .15s}
+.on .viz.stat .fg{stroke-dashoffset:var(--o)}
+.viz.stat .num{font:600 40px/1 var(--f-num);color:var(--moss);white-space:nowrap}
+.viz.stat .num small{font:600 17px/1 var(--f-sans);margin-left:3px;color:var(--gold)}
+.viz.stat .lb{font-size:14.5px;font-weight:600;line-height:1.6;color:var(--ink)}
+.viz.bars .row{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:4px 10px;margin:8px 0}
+.viz.bars .l{font-size:14px;font-weight:600;line-height:1.4}
+.viz.bars .tr{position:relative;height:26px;background:#E9DBBE;border-radius:8px;overflow:hidden}
+.viz.bars .b{position:absolute;inset:0 auto 0 0;width:0;background:#D6BC8C;border-radius:8px;transition:width 1.2s var(--ease)}
+.viz.bars .row.hi .b{background:#A9C2A8}
+.viz.bars .s{position:absolute;left:10px;top:0;line-height:26px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.viz.bars .row.hi .s{color:#1F3A2A}
+.on .viz.bars .b{width:var(--w)}
+.viz.bars .row:nth-child(2) .b{transition-delay:.25s}.viz.bars .row:nth-child(3) .b{transition-delay:.5s}.viz.bars .row:nth-child(4) .b{transition-delay:.75s}
+.viz.flow ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px}
+.viz.flow li{display:flex;align-items:center;gap:4px;opacity:0;transform:scale(.85);transition:opacity .4s var(--ease),transform .4s var(--spring);transition-delay:calc(var(--i)*.28s + .1s)}
+.viz.flow li span{background:var(--paper);border:1px solid #D9C49B;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;line-height:1.5}
+.viz.flow li:last-child span{background:var(--moss);color:var(--moss-ink);border-color:var(--moss)}
+.viz.flow li+li::before{content:"→";color:var(--gold);font-weight:700;margin-right:2px}
+.on .viz.flow li{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.pts li.rv,.viz *{transition:none!important}.pts li.rv{opacity:1;transform:none}}
 .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:p}
 .pts li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;counter-increment:p}
 .pts li::before{content:counter(p,decimal-leading-zero);grid-row:span 2;font:italic 600 26px/1.2 var(--f-num);color:var(--gold)}
@@ -192,7 +221,28 @@ let C=null;
 async function content(){ if(C) return C; const r=await fetch("/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
 const T=n=>C.topics.find(t=>t.no===n);
 const hl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<mark class="key">$1</mark>');   /* **重點句** → 粗體螢光標示 */
-const ptxt=x=>typeof x==="string"?{h:x,p:""}:{h:x.h||"",p:x.p||""};
+const ptxt=x=>typeof x==="string"?{h:x,p:"",v:null}:{h:x.h||"",p:x.p||"",v:x.v||null};
+/* 圖解：stat（數字＋圓環）、bars（對比長條）、flow（流程） */
+function viz(v){
+  if(!v||!v.t) return "";
+  const cap=v.cap?`<p class="cap">${esc(v.cap)}</p>`:"";
+  if(v.t==="stat"){ const r=32,c=2*Math.PI*r, pct=Math.max(0,Math.min(100,v.pct!=null?v.pct:(v.u==="%"?+v.n:100)));
+    return `<div class="viz stat"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bg" cx="38" cy="38" r="${r}"/><circle class="fg" cx="38" cy="38" r="${r}" style="--c:${c.toFixed(1)};--o:${(c*(1-pct/100)).toFixed(1)}"/></svg>
+      <div><div class="num"><span data-n="${esc(String(v.n))}">${esc(String(v.n))}</span>${v.u?`<small>${esc(v.u)}</small>`:""}</div><div class="lb">${esc(v.l||"")}</div>${cap}</div></div>`; }
+  if(v.t==="bars"){ const mx=Math.max(...v.items.map(i=>+i.n||0))||1;
+    return `<div class="viz bars">${v.items.map(i=>`<div class="row${i.hi?" hi":""}"><span class="l">${esc(i.l)}</span><span class="tr"><i class="b" style="--w:${Math.max(8,(+i.n||0)/mx*100).toFixed(1)}%"></i><span class="s">${esc(i.s||String(i.n))}</span></span></div>`).join("")}${cap}</div>`; }
+  if(v.t==="flow") return `<div class="viz flow"><ol>${v.items.map((x,i)=>`<li style="--i:${i}"><span>${esc(x)}</span></li>`).join("")}</ol>${cap}</div>`;
+  return "";
+}
+function countUp(el){ const raw=el.dataset.n, m=raw.match(/^([\d.,]+)/); if(!m) return; const end=parseFloat(m[1].replace(/,/g,"")), dec=(m[1].split(".")[1]||"").length, rest=raw.slice(m[1].length), t0=performance.now(), D=1200;
+  const f=t=>{ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.textContent=(end*e).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g,",")+rest; if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function reveal(){
+  const items=document.querySelectorAll(".pts li.rv"); if(!items.length) return;
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(still||!("IntersectionObserver" in window)){ items.forEach(li=>li.classList.add("on")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const li=e.target; li.classList.add("on"); li.querySelectorAll("[data-n]").forEach(countUp); io.unobserve(li); }),{threshold:.25});
+  items.forEach(li=>io.observe(li));
+}
 
 /* ---------- 主題總覽 /topics ---------- */
 function hub(){
@@ -244,7 +294,7 @@ function topic(n){
     </div>
     <div class="card">
       <div class="sec"><h2>分享重點</h2><span>KEY POINTS</span></div>
-      ${pts.length?`<ol class="pts">${pts.map(x=>`<li><b>${esc(x.h)}</b>${x.p?`<p>${hl(x.p)}</p>`:"<p></p>"}</li>`).join("")}</ol>`
+      ${pts.length?`<ol class="pts">${pts.map(x=>`<li class="rv"><b>${esc(x.h)}</b>${x.p?`<p>${hl(x.p)}</p>`:"<p></p>"}${viz(x.v)}</li>`).join("")}</ol>`
       :`<p class="ph">講師分享的 3–5 個重點會整理在這裡，每個重點一句標題加一小段說明。</p>`}
     </div>
     ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
@@ -257,6 +307,7 @@ function topic(n){
     </nav>
   </section>`;
   window.scrollTo({top:0});
+  reveal();
 }
 
 /* ---------- 個人專屬頁 /me/代碼 ---------- */
