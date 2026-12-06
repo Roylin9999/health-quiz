@@ -1,0 +1,7 @@
+{
+  // 免帳號版專題會主題調查：純靜態網站，不連資料庫、不需要任何帳號或密碼。
+  // Cloudflare 建立 Worker 時，「根目錄（Root directory）」填 forum-survey。
+  "name": "forum-survey",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public" }
+}
