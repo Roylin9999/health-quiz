@@ -79,6 +79,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .pts li::before{content:counter(p,decimal-leading-zero);grid-row:span 2;font:italic 600 26px/1.2 var(--f-num);color:var(--gold)}
 .pts b{font:700 17.5px/1.6 var(--f-serif)}
 .pts p{font-size:16px;line-height:1.9;color:#3A382D}
+mark.key{font-weight:700;color:#23331F;background:linear-gradient(transparent 52%,rgba(214,178,94,.5) 52%,rgba(214,178,94,.5) 92%,transparent 92%);padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .tips li{position:relative;padding-left:30px;font-size:16px;line-height:1.8}
 .tips li::before{content:"";position:absolute;left:4px;top:.45em;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7FA081,var(--moss))}
@@ -187,6 +188,7 @@ const markRead=(t,n)=>{ try{ const a=getRead(t); if(!a.includes(n)){ a.push(n); 
 let C=null;
 async function content(){ if(C) return C; const r=await fetch("/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
 const T=n=>C.topics.find(t=>t.no===n);
+const hl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<mark class="key">$1</mark>');   /* **重點句** → 粗體螢光標示 */
 const ptxt=x=>typeof x==="string"?{h:x,p:""}:{h:x.h||"",p:x.p||""};
 
 /* ---------- 主題總覽 /topics ---------- */
@@ -239,7 +241,7 @@ function topic(n){
     </div>
     <div class="card">
       <div class="sec"><h2>分享重點</h2><span>KEY POINTS</span></div>
-      ${pts.length?`<ol class="pts">${pts.map(x=>`<li><b>${esc(x.h)}</b>${x.p?`<p>${esc(x.p)}</p>`:"<p></p>"}</li>`).join("")}</ol>`
+      ${pts.length?`<ol class="pts">${pts.map(x=>`<li><b>${esc(x.h)}</b>${x.p?`<p>${hl(x.p)}</p>`:"<p></p>"}</li>`).join("")}</ol>`
       :`<p class="ph">講師分享的 3–5 個重點會整理在這裡，每個重點一句標題加一小段說明。</p>`}
     </div>
     ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
