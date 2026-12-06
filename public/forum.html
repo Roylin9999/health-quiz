@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/forum-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* 專題會主題頁與個人專屬頁：沿用健康問卷的慕夏（新藝術）風格 */
 :root{
@@ -149,8 +149,8 @@ ul.bio li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;heig
 @media (prefers-reduced-motion:reduce){.pts li.rv,.viz *{transition:none!important}.pts li.rv{opacity:1;transform:none}}
 .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:p}
 .pts>li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;counter-increment:p}
-.pts>li::before{content:counter(p,decimal-leading-zero);grid-row:span 2;font:italic 600 26px/1.2 var(--f-num);color:var(--gold)}
-.pts b{font:700 17.5px/1.6 var(--f-serif)}
+.pts>li::before{content:counter(p,decimal-leading-zero);grid-row:span 2;font:italic 600 30px/1.15 var(--f-num);color:var(--gold)}
+.pts b{font:900 clamp(20px,5.4vw,23px)/1.5 var(--f-serif);color:var(--ink);letter-spacing:.01em}
 .pts p{font-size:16px;line-height:1.9;color:#3A382D}
 mark.key{font-weight:700;color:#23331F;background:linear-gradient(transparent 52%,rgba(214,178,94,.5) 52%,rgba(214,178,94,.5) 92%,transparent 92%);padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
