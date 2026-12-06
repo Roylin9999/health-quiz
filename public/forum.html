@@ -295,13 +295,15 @@ const SC={
   hidden:[["a2-hidden-p0",23,38,27,"fa",{dur:"7s",ad:"1s"}],["a2-hidden-p1",23,38,27,"fb",{dur:"7s",ad:"1s",d:0}],["a2-hidden-v0",70,38,30,"fa",{dur:"7s",ad:"1s"}],["a2-hidden-v1",70,38,30,"fb",{dur:"7s",ad:"1s",d:0}],["T",23,80,"吃得飽，但只有澱粉",{an:"fa",dur:"7s"}],["T",23,80,"多樣又彩色的一餐",{an:"fb",dur:"7s",k:"hi"}],["T",70,80,"營養素卻不夠",{an:"fa",dur:"7s"}],["T",70,80,"營養素補滿",{an:"fb",dur:"7s",k:"hi"}]],
   seven:[["a2-seven-stars",28,22,44,"wipe",{dur:"7s"}],["a2-seven-moon",28,46,6,"float",{dur:"7s"}],["a2-seven-sunrise",28,66,22,"",{}],["a2-seven-wake",74,58,38,"breathe",{dur:"5s"}],["T",30,89,"七顆星 ＝ 睡滿 7 小時",{k:"hi"}]]
 };
+/* 圖片偶爾載入失敗（例如剛好遇到網站更新）時，自動重試兩次 */
+function imgRetry(el){ const n=+(el.dataset.r||0); if(n>=2) return; el.dataset.r=n+1; setTimeout(()=>{ el.src=el.src.split("?")[0]+"?r="+(n+1); },900*(n+1)); }
 function stage(k){ const L=SC[k]; if(!L) return "";
   return `<div class="stage" aria-hidden="true">${L.map((l,i)=>{ const [im,x,y,w,an,o={}]=l;
     if(im==="H") return `<i class="halo" style="--x:${x}%;--y:${y}%;--w:${w}%"></i>`;
     if(im==="T"){ const t=l[3], q=l[4]||{}; return `<b class="tg${q.k?" "+q.k:""}" style="--x:${x}%;--y:${y}%;--d:${q.d!=null?q.d:.5+i*.12}s${q.an?`;--an:a-${q.an};--dur:${q.dur||"6s"}`:""}">${esc(t)}</b>`; }
     const st=[`--x:${x}%`,`--y:${y}%`,`--w:${w}%`,`--d:${o.d!=null?o.d:i*.14}s`]; if(an) st.push(`--an:a-${an}`);
     for(const [a,b] of [["dur","dur"],["fx","fx"],["fy","fy"],["fs","fs"],["tx","tx"],["ty","ty"],["to","to"],["o","o"],["ad","ad"]]) if(o[a]!=null) st.push(`--${b}:${o[a]}`);
-    return `<span class="ly${o.flip?" flip":""}" style="${st.join(";")}"><img src="/forum/anim/${im}.webp" alt="" loading="lazy" decoding="async"></span>`; }).join("")}</div>`; }
+    return `<span class="ly${o.flip?" flip":""}" style="${st.join(";")}"><img src="/forum/anim/${im}.webp" alt="" loading="lazy" decoding="async" onerror="imgRetry(this)"></span>`; }).join("")}</div>`; }
 function viz(v){
   if(!v||!v.t) return "";
   const sc=v.s?stage(v.s):"", hs=sc?" has-s":"";
