@@ -105,6 +105,42 @@ ul.bio li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;heig
 .viz.flow li:last-child span{background:var(--moss);color:var(--moss-ink);border-color:var(--moss)}
 .viz.flow li+li::before{content:"→";color:var(--gold);font-weight:700;margin-right:2px}
 .on .viz.flow li{opacity:1;transform:none}
+/* 慕夏插圖動畫場景（v.s）：元件分層進場＋循環動作 */
+.stage{position:relative;container-type:inline-size;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin-bottom:12px;
+  background:radial-gradient(120% 90% at 50% 40%,#FFFBF0 0%,#F6EBD3 55%,#EBDCBC 100%);box-shadow:inset 0 0 0 1px #D9C49B,inset 0 0 0 4px #FCF8EE,inset 0 0 0 5px #D9C49B}
+.stage .ly{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%) translate(var(--fx,0),var(--fy,3cqw)) scale(var(--fs,.86));opacity:0;
+  transition:opacity .9s var(--ease) var(--d,0s),transform 1.1s var(--ease) var(--d,0s)}
+.on .stage .ly{opacity:var(--o,1);transform:translate(-50%,-50%)}
+.stage .ly img{display:block;width:100%;height:auto;animation:var(--an,none) var(--dur,6s) ease-in-out var(--d,0s) infinite;animation-play-state:paused;transform-origin:var(--to,50% 50%);filter:drop-shadow(0 .6cqw .8cqw rgba(74,54,20,.16))}
+.stage .ly.flip img{scale:-1 1}
+.on .stage .ly img{animation-play-state:running}
+.stage .halo{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:.5cqw solid rgba(201,160,84,.75);box-shadow:0 0 3cqw rgba(214,178,94,.7),inset 0 0 3cqw rgba(214,178,94,.45);opacity:0;animation:a-halo 3.2s ease-in-out infinite;animation-play-state:paused}
+.on .stage .halo{animation-play-state:running}
+@keyframes a-halo{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes a-float{0%,100%{transform:translateY(-1.4cqw)}50%{transform:translateY(1.4cqw)}}
+@keyframes a-sway{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+@keyframes a-twinkle{0%,100%{opacity:.35;transform:scale(.82) rotate(-6deg)}50%{opacity:1;transform:scale(1.08) rotate(6deg)}}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@keyframes a-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes a-breathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.035) translateY(-.6cqw)}}
+@keyframes a-beat{0%,30%,60%,100%{transform:scale(1)}15%{transform:scale(1.09)}45%{transform:scale(1.05)}}
+@keyframes a-ring{0%,60%,100%{transform:rotate(0)}6%,18%,30%,42%{transform:rotate(13deg)}12%,24%,36%,48%{transform:rotate(-13deg)}}
+@keyframes a-glow{0%,100%{filter:drop-shadow(0 0 .6cqw rgba(230,180,80,.25)) brightness(.96)}50%{filter:drop-shadow(0 0 3.2cqw rgba(240,190,90,.95)) brightness(1.1)}}
+@keyframes a-blink{0%,42%,50%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+@keyframes a-drift{0%,100%{transform:translateX(-3cqw) skewX(-3deg)}50%{transform:translateX(3cqw) skewX(3deg)}}
+@keyframes a-dart{0%{transform:translate(0,0);opacity:0}15%{opacity:1}50%{transform:translate(var(--tx),var(--ty)) rotate(25deg);opacity:1}62%{transform:translate(calc(var(--tx)*.82),calc(var(--ty)*.82)) rotate(-20deg)}100%{transform:translate(calc(var(--tx)*-.2),calc(var(--ty)*-.2)) rotate(-60deg);opacity:0}}
+@keyframes a-go{0%{transform:translateX(0);opacity:0}8%{opacity:1}80%{transform:translateX(var(--tx));opacity:1}92%,100%{transform:translateX(var(--tx));opacity:0}}
+@keyframes a-fall{0%{transform:translateY(-9cqw) scale(.7);opacity:0}20%{opacity:1}70%{transform:translateY(var(--ty,10cqw)) scale(1);opacity:1}85%,100%{transform:translateY(var(--ty,10cqw)) scale(1.5,.4);opacity:0}}
+@keyframes a-dim{0%,45%{opacity:1;filter:brightness(1.08)}55%,90%{opacity:.35;filter:brightness(.8) saturate(.6)}100%{opacity:1}}
+@keyframes a-lit{0%,45%{opacity:.4;filter:saturate(.5)}55%,90%{opacity:1;filter:brightness(1.1) drop-shadow(0 0 2.4cqw rgba(214,178,94,.9))}100%{opacity:.4}}
+@keyframes a-lift{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(-.8cqw)}}
+.viz .stage+.cap{margin-top:0}
+.viz.scene{padding:10px}
+.viz.scene .cap{padding:0 6px 4px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.viz.stat.has-s,.viz.bars.has-s,.viz.flow.has-s{display:block;padding:10px}
+.viz.has-s .body{padding:2px 6px 6px}
+.viz.stat.has-s .body{display:flex;align-items:center;gap:16px}
+@media (prefers-reduced-motion:reduce){.stage .ly{opacity:var(--o,1);transform:translate(-50%,-50%)}.stage .ly img,.stage .halo{animation:none!important}.stage .halo{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.pts li.rv,.viz *{transition:none!important}.pts li.rv{opacity:1;transform:none}}
 .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:p}
 .pts li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;counter-increment:p}
@@ -223,15 +259,44 @@ const T=n=>C.topics.find(t=>t.no===n);
 const hl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<mark class="key">$1</mark>');   /* **重點句** → 粗體螢光標示 */
 const ptxt=x=>typeof x==="string"?{h:x,p:"",v:null}:{h:x.h||"",p:x.p||"",v:x.v||null};
 /* 圖解：stat（數字＋圓環）、bars（對比長條）、flow（流程） */
+/* 場景：[圖, x%, y%, 寬%, 動作, 選項] */
+const SC={
+  night:[["sleep-moon",20,30,20,"float",{fy:"14cqw",dur:"7s"}],["sleep-stars",45,18,12,"twinkle",{dur:"3s"}],["sleep-stars",80,24,9,"twinkle",{dur:"3.6s",d:.9,flip:1}],["sleep-sleeper",50,66,46,"breathe",{dur:"5s"}],["sleep-lamp",88,68,11,"",{o:.75}]],
+  clock7:[["sleep-clock",22,50,30,"sway",{dur:"4s",to:"50% 0"}],["sleep-sleeper",66,60,48,"breathe",{dur:"5s"}],["sleep-stars",48,16,10,"twinkle",{dur:"3s"}],["sleep-moon",88,22,13,"float",{dur:"7s"}]],
+  breath:[["sleep-moon",13,26,15,"float",{dur:"7s"}],["sleep-sleeper",50,58,56,"breathe",{dur:"6s"}],["sleep-stars",86,22,11,"twinkle",{dur:"3s"}]],
+  garden:[["gut-vine",12,50,12,"sway",{to:"50% 100%",dur:"6s"}],["gut-vine",88,50,12,"sway",{to:"50% 100%",dur:"6s",flip:1,d:.3}],["H",50,50,36],["gut-shield",50,50,30,"pulse",{dur:"3.2s"}],["gut-blossom",29,26,11,"pulse",{d:.5,dur:"3s"}],["gut-blossom",71,28,10,"pulse",{d:.8,dur:"3.4s"}],["gut-blossom",28,76,10,"pulse",{d:1.1,dur:"3.2s"}],["gut-blossom",72,74,11,"pulse",{d:1.4,dur:"3.6s"}]],
+  bowls:[0,1,2,3,4,5,6,7,8,9].map(i=>["gut-bowl",12+19*(i%5),i<5?30:72,17,"float",{d:i*.16,fy:"-8cqw",dur:"5s"}]),
+  calcium:[["bone-sun",17,28,24,"spin",{dur:"40s"}],["bone-bone",50,50,8.5,"glow",{dur:"3.6s"}],["bone-compass",80,36,21,"sway",{dur:"3.4s"}],["bone-milk",26,76,20,"float",{dur:"6s"}],["flow-drops",66,74,8,"float",{dur:"4s",d:.6}]],
+  legup:[["bone-sun",86,22,16,"spin",{dur:"40s"}],["bone-legup",48,54,46,"lift",{dur:"3.4s",to:"30% 80%"}]],
+  interrupt:[["brain-thinker",22,52,30,"breathe",{dur:"5s"}],["brain-bell",54,38,20,"ring",{dur:"2.6s",to:"40% 10%"}],["brain-hourglass",83,52,16,"float",{dur:"6s"}]],
+  energy:[["brain-thinker",32,52,36,"breathe",{dur:"5s"}],["brain-lantern",74,50,20,"glow",{dur:"3s"}]],
+  shield:[["H",50,50,40],["antiox-cell",50,50,32,"pulse",{dur:"3.2s"}],["antiox-spark",9,20,12,"dart",{tx:"22cqw",ty:"11cqw",dur:"3.6s"}],["antiox-spark",91,22,12,"dart",{tx:"-22cqw",ty:"10cqw",dur:"3.6s",d:.9,flip:1}],["antiox-spark",11,82,11,"dart",{tx:"21cqw",ty:"-12cqw",dur:"3.6s",d:1.8}],["antiox-spark",90,80,11,"dart",{tx:"-21cqw",ty:"-11cqw",dur:"3.6s",d:2.7,flip:1}]],
+  pine:[["antiox-pine",26,52,42,"sway",{to:"50% 100%",dur:"7s"}],["antiox-bark",60,36,14,"float",{dur:"5s"}],["antiox-drop",84,56,18,"glow",{dur:"3s"}]],
+  flow:[["flow-ribbon",50,17,104,"drift",{dur:"6s"}],["flow-globe",17,62,21,"float",{dur:"6s"}],["flow-heart",48,64,26,"beat",{dur:"1.6s"}],["flow-wheel",80,64,25,"",{}],["flow-drops",63,40,6,"fall",{dur:"2.6s",ty:"6cqw"}]],
+  look:[["eye-screen",15,54,19,"dim",{dur:"6s"}],["eye-eye",50,50,32,"blink",{dur:"6s"}],["eye-window",85,52,18,"lit",{dur:"6s"}]],
+  lutein:[["eye-spinach",22,56,26,"float",{dur:"6s"}],["eye-eye",50,34,24,"blink",{dur:"5s"}],["eye-marigold",79,56,24,"sway",{to:"50% 100%",dur:"5s"}]],
+  race:[["absorb-drink",10,29,11,"",{}],["absorb-swallow",27,27,15,"go",{tx:"50cqw",dur:"2.6s"}],["absorb-gate",91,29,13,"",{}],["absorb-jar",10,75,14,"",{}],["absorb-pebble",27,76,10,"go",{tx:"50cqw",dur:"9s"}],["absorb-gate",91,75,13,"",{}]],
+  plate:[["plate-plate",50,54,44,"",{}],["plate-salmon",43,48,22,"",{d:.5,fx:"-40cqw",fy:"-20cqw"}],["plate-veg",61,44,17,"",{d:.9,fx:"40cqw",fy:"-20cqw"}],["plate-nuts",49,68,15,"",{d:1.3,fx:"-40cqw",fy:"20cqw"}],["plate-oil",88,60,15,"float",{d:1.7,fx:"20cqw",dur:"6s"}]],
+  parasol:[["bone-sun",86,17,16,"spin",{dur:"40s"}],["skin-face",28,58,32,"breathe",{dur:"5s"}],["skin-parasol",60,40,40,"sway",{to:"60% 100%",dur:"5s",d:.5,fs:.3}],["skin-creamjar",88,74,15,"float",{dur:"6s"}]],
+  dew:[["skin-face",24,56,32,"breathe",{dur:"5s"}],["skin-droplet",62,22,8,"fall",{dur:"2.8s",ty:"14cqw"}],["skin-peony",64,66,28,"pulse",{dur:"2.8s"}],["skin-creamjar",90,62,15,"float",{dur:"6s"}]]
+};
+function stage(k){ const L=SC[k]; if(!L) return "";
+  return `<div class="stage" aria-hidden="true">${L.map((l,i)=>{ const [im,x,y,w,an,o={}]=l;
+    if(im==="H") return `<i class="halo" style="--x:${x}%;--y:${y}%;--w:${w}%"></i>`;
+    const st=[`--x:${x}%`,`--y:${y}%`,`--w:${w}%`,`--d:${o.d!=null?o.d:i*.14}s`]; if(an) st.push(`--an:a-${an}`);
+    for(const [a,b] of [["dur","dur"],["fx","fx"],["fy","fy"],["fs","fs"],["tx","tx"],["ty","ty"],["to","to"],["o","o"]]) if(o[a]!=null) st.push(`--${b}:${o[a]}`);
+    return `<span class="ly${o.flip?" flip":""}" style="${st.join(";")}"><img src="/forum/anim/${im}.webp" alt="" loading="lazy" decoding="async"></span>`; }).join("")}</div>`; }
 function viz(v){
   if(!v||!v.t) return "";
+  const sc=v.s?stage(v.s):"", hs=sc?" has-s":"";
   const cap=v.cap?`<p class="cap">${esc(v.cap)}</p>`:"";
+  if(v.t==="scene") return sc?`<div class="viz scene">${sc}${cap}</div>`:"";
   if(v.t==="stat"){ const r=32,c=2*Math.PI*r, pct=Math.max(0,Math.min(100,v.pct!=null?v.pct:(v.u==="%"?+v.n:100)));
-    return `<div class="viz stat"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bg" cx="38" cy="38" r="${r}"/><circle class="fg" cx="38" cy="38" r="${r}" style="--c:${c.toFixed(1)};--o:${(c*(1-pct/100)).toFixed(1)}"/></svg>
-      <div><div class="num"><span data-n="${esc(String(v.n))}">${esc(String(v.n))}</span>${v.u?`<small>${esc(v.u)}</small>`:""}</div><div class="lb">${esc(v.l||"")}</div>${cap}</div></div>`; }
+    return `<div class="viz stat${hs}">${sc}${sc?`<div class="body">`:""}<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bg" cx="38" cy="38" r="${r}"/><circle class="fg" cx="38" cy="38" r="${r}" style="--c:${c.toFixed(1)};--o:${(c*(1-pct/100)).toFixed(1)}"/></svg>
+      <div><div class="num"><span data-n="${esc(String(v.n))}">${esc(String(v.n))}</span>${v.u?`<small>${esc(v.u)}</small>`:""}</div><div class="lb">${esc(v.l||"")}</div>${cap}</div>${sc?"</div>":""}</div>`; }
   if(v.t==="bars"){ const mx=Math.max(...v.items.map(i=>+i.n||0))||1;
-    return `<div class="viz bars">${v.items.map(i=>`<div class="row${i.hi?" hi":""}"><span class="l">${esc(i.l)}</span><span class="tr"><i class="b" style="--w:${Math.max(8,(+i.n||0)/mx*100).toFixed(1)}%"></i><span class="s">${esc(i.s||String(i.n))}</span></span></div>`).join("")}${cap}</div>`; }
-  if(v.t==="flow") return `<div class="viz flow"><ol>${v.items.map((x,i)=>`<li style="--i:${i}"><span>${esc(x)}</span></li>`).join("")}</ol>${cap}</div>`;
+    return `<div class="viz bars${hs}">${sc}${sc?`<div class="body">`:""}${v.items.map(i=>`<div class="row${i.hi?" hi":""}"><span class="l">${esc(i.l)}</span><span class="tr"><i class="b" style="--w:${Math.max(8,(+i.n||0)/mx*100).toFixed(1)}%"></i><span class="s">${esc(i.s||String(i.n))}</span></span></div>`).join("")}${cap}${sc?"</div>":""}</div>`; }
+  if(v.t==="flow") return `<div class="viz flow${hs}">${sc}${sc?`<div class="body">`:""}<ol>${v.items.map((x,i)=>`<li style="--i:${i}"><span>${esc(x)}</span></li>`).join("")}</ol>${cap}${sc?"</div>":""}</div>`;
   return "";
 }
 function countUp(el){ const raw=el.dataset.n, m=raw.match(/^([\d.,]+)/); if(!m) return; const end=parseFloat(m[1].replace(/,/g,"")), dec=(m[1].split(".")[1]||"").length, rest=raw.slice(m[1].length), t0=performance.now(), D=1200;
