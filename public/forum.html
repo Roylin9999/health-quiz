@@ -134,13 +134,18 @@ ul.bio li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;heig
 @keyframes a-dim{0%,45%{opacity:1;filter:brightness(1.08)}55%,90%{opacity:.35;filter:brightness(.8) saturate(.6)}100%{opacity:1}}
 @keyframes a-lit{0%,45%{opacity:.4;filter:saturate(.5)}55%,90%{opacity:1;filter:brightness(1.1) drop-shadow(0 0 2.4cqw rgba(214,178,94,.9))}100%{opacity:.4}}
 @keyframes a-lift{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(-.8cqw)}}
+.stage .tg{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) translateY(1.5cqw);opacity:0;white-space:nowrap;font:700 max(11px,3.5cqw)/1.35 var(--f-sans);letter-spacing:.02em;color:var(--ink);
+  background:rgba(252,248,238,.92);border:1px solid #D9C49B;border-radius:999px;padding:.25em .8em;transition:opacity .7s var(--ease) var(--d,0s),transform .7s var(--ease) var(--d,0s);animation:var(--an,none) var(--dur,6s) ease-in-out 1.6s infinite;animation-play-state:paused;z-index:2}
+.stage .tg.hi{background:var(--moss);border-color:var(--moss);color:var(--moss-ink)}
+.stage .tg.ar{background:none;border:0;padding:0;color:var(--gold);font-size:max(15px,5.5cqw)}
+.on .stage .tg{opacity:1;transform:translate(-50%,-50%);animation-play-state:running}
 .viz .stage+.cap{margin-top:0}
 .viz.scene{padding:10px}
 .viz.scene .cap{padding:0 6px 4px;font-size:14.5px;font-weight:600;color:var(--ink)}
 .viz.stat.has-s,.viz.bars.has-s,.viz.flow.has-s{display:block;padding:10px}
 .viz.has-s .body{padding:2px 6px 6px}
 .viz.stat.has-s .body{display:flex;align-items:center;gap:16px}
-@media (prefers-reduced-motion:reduce){.stage .ly{opacity:var(--o,1);transform:translate(-50%,-50%)}.stage .ly img,.stage .halo{animation:none!important}.stage .halo{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.stage .tg{opacity:1;transform:translate(-50%,-50%);animation:none!important}.stage .ly{opacity:var(--o,1);transform:translate(-50%,-50%)}.stage .ly img,.stage .halo{animation:none!important}.stage .halo{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.pts li.rv,.viz *{transition:none!important}.pts li.rv{opacity:1;transform:none}}
 .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:p}
 .pts li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;counter-increment:p}
@@ -223,6 +228,8 @@ blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:v
 .more>summary::after{content:" ＋"}
 .more[open]>summary::after{content:" －"}
 footer{font-size:12.5px;line-height:1.85;text-align:center;color:var(--muted);opacity:.9;max-width:42em;margin:12px auto 0;padding-top:44px;background:url(/img/divider.webp) center top/min(340px,80%) auto no-repeat}
+.bgm{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid #D9C49B;background:rgba(252,248,238,.94);color:var(--moss);font-size:19px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(60,45,20,.16);z-index:8;cursor:pointer;padding:0}
+.bgm.show{display:flex}.bgm.off{color:#A99F8B}.bgm.off::after{content:"";position:absolute;width:26px;height:2px;background:#A99F8B;transform:rotate(-45deg);border-radius:2px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s,transform .35s var(--spring);pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .fade{animation:fade .45s var(--ease)}
@@ -261,28 +268,31 @@ const ptxt=x=>typeof x==="string"?{h:x,p:"",v:null}:{h:x.h||"",p:x.p||"",v:x.v||
 /* 圖解：stat（數字＋圓環）、bars（對比長條）、flow（流程） */
 /* 場景：[圖, x%, y%, 寬%, 動作, 選項] */
 const SC={
-  night:[["sleep-moon",20,30,20,"float",{fy:"14cqw",dur:"7s"}],["sleep-stars",45,18,12,"twinkle",{dur:"3s"}],["sleep-stars",80,24,9,"twinkle",{dur:"3.6s",d:.9,flip:1}],["sleep-sleeper",50,66,46,"breathe",{dur:"5s"}],["sleep-lamp",88,68,11,"",{o:.75}]],
-  clock7:[["sleep-clock",22,50,30,"sway",{dur:"4s",to:"50% 0"}],["sleep-sleeper",66,60,48,"breathe",{dur:"5s"}],["sleep-stars",48,16,10,"twinkle",{dur:"3s"}],["sleep-moon",88,22,13,"float",{dur:"7s"}]],
-  breath:[["sleep-moon",13,26,15,"float",{dur:"7s"}],["sleep-sleeper",50,58,56,"breathe",{dur:"6s"}],["sleep-stars",86,22,11,"twinkle",{dur:"3s"}]],
-  garden:[["gut-vine",12,50,12,"sway",{to:"50% 100%",dur:"6s"}],["gut-vine",88,50,12,"sway",{to:"50% 100%",dur:"6s",flip:1,d:.3}],["H",50,50,36],["gut-shield",50,50,30,"pulse",{dur:"3.2s"}],["gut-blossom",29,26,11,"pulse",{d:.5,dur:"3s"}],["gut-blossom",71,28,10,"pulse",{d:.8,dur:"3.4s"}],["gut-blossom",28,76,10,"pulse",{d:1.1,dur:"3.2s"}],["gut-blossom",72,74,11,"pulse",{d:1.4,dur:"3.6s"}]],
-  bowls:[0,1,2,3,4,5,6,7,8,9].map(i=>["gut-bowl",12+19*(i%5),i<5?30:72,17,"float",{d:i*.16,fy:"-8cqw",dur:"5s"}]),
-  calcium:[["bone-sun",17,28,24,"spin",{dur:"40s"}],["bone-bone",50,50,8.5,"glow",{dur:"3.6s"}],["bone-compass",80,36,21,"sway",{dur:"3.4s"}],["bone-milk",26,76,20,"float",{dur:"6s"}],["flow-drops",66,74,8,"float",{dur:"4s",d:.6}]],
-  legup:[["bone-sun",86,22,16,"spin",{dur:"40s"}],["bone-legup",48,54,46,"lift",{dur:"3.4s",to:"30% 80%"}]],
-  interrupt:[["brain-thinker",22,52,30,"breathe",{dur:"5s"}],["brain-bell",54,38,20,"ring",{dur:"2.6s",to:"40% 10%"}],["brain-hourglass",83,52,16,"float",{dur:"6s"}]],
-  energy:[["brain-thinker",32,52,36,"breathe",{dur:"5s"}],["brain-lantern",74,50,20,"glow",{dur:"3s"}]],
-  shield:[["H",50,50,40],["antiox-cell",50,50,32,"pulse",{dur:"3.2s"}],["antiox-spark",9,20,12,"dart",{tx:"22cqw",ty:"11cqw",dur:"3.6s"}],["antiox-spark",91,22,12,"dart",{tx:"-22cqw",ty:"10cqw",dur:"3.6s",d:.9,flip:1}],["antiox-spark",11,82,11,"dart",{tx:"21cqw",ty:"-12cqw",dur:"3.6s",d:1.8}],["antiox-spark",90,80,11,"dart",{tx:"-21cqw",ty:"-11cqw",dur:"3.6s",d:2.7,flip:1}]],
-  pine:[["antiox-pine",26,52,42,"sway",{to:"50% 100%",dur:"7s"}],["antiox-bark",60,36,14,"float",{dur:"5s"}],["antiox-drop",84,56,18,"glow",{dur:"3s"}]],
-  flow:[["flow-ribbon",50,17,104,"drift",{dur:"6s"}],["flow-globe",17,62,21,"float",{dur:"6s"}],["flow-heart",48,64,26,"beat",{dur:"1.6s"}],["flow-wheel",80,64,25,"",{}],["flow-drops",63,40,6,"fall",{dur:"2.6s",ty:"6cqw"}]],
-  look:[["eye-screen",15,54,19,"dim",{dur:"6s"}],["eye-eye",50,50,32,"blink",{dur:"6s"}],["eye-window",85,52,18,"lit",{dur:"6s"}]],
-  lutein:[["eye-spinach",22,56,26,"float",{dur:"6s"}],["eye-eye",50,34,24,"blink",{dur:"5s"}],["eye-marigold",79,56,24,"sway",{to:"50% 100%",dur:"5s"}]],
-  race:[["absorb-drink",10,29,11,"",{}],["absorb-swallow",27,27,15,"go",{tx:"50cqw",dur:"2.6s"}],["absorb-gate",91,29,13,"",{}],["absorb-jar",10,75,14,"",{}],["absorb-pebble",27,76,10,"go",{tx:"50cqw",dur:"9s"}],["absorb-gate",91,75,13,"",{}]],
-  plate:[["plate-plate",50,54,44,"",{}],["plate-salmon",43,48,22,"",{d:.5,fx:"-40cqw",fy:"-20cqw"}],["plate-veg",61,44,17,"",{d:.9,fx:"40cqw",fy:"-20cqw"}],["plate-nuts",49,68,15,"",{d:1.3,fx:"-40cqw",fy:"20cqw"}],["plate-oil",88,60,15,"float",{d:1.7,fx:"20cqw",dur:"6s"}]],
-  parasol:[["bone-sun",86,17,16,"spin",{dur:"40s"}],["skin-face",28,58,32,"breathe",{dur:"5s"}],["skin-parasol",60,40,40,"sway",{to:"60% 100%",dur:"5s",d:.5,fs:.3}],["skin-creamjar",88,74,15,"float",{dur:"6s"}]],
-  dew:[["skin-face",24,56,32,"breathe",{dur:"5s"}],["skin-droplet",62,22,8,"fall",{dur:"2.8s",ty:"14cqw"}],["skin-peony",64,66,28,"pulse",{dur:"2.8s"}],["skin-creamjar",90,62,15,"float",{dur:"6s"}]]
+  night:[["sleep-moon",20,30,20,"float",{fy:"14cqw",dur:"7s"}],["sleep-stars",45,18,12,"twinkle",{dur:"3s"}],["sleep-stars",80,24,9,"twinkle",{dur:"3.6s",d:.9,flip:1}],["sleep-sleeper",50,66,46,"breathe",{dur:"5s"}],["sleep-lamp",88,62,11,"",{o:.75}],["T",88,90,"關燈"]],
+  clock7:[["sleep-clock",22,46,30,"sway",{dur:"4s",to:"50% 0"}],["T",22,88,"睡滿 7 小時"],["sleep-sleeper",66,60,48,"breathe",{dur:"5s"}],["sleep-stars",48,16,10,"twinkle",{dur:"3s"}],["sleep-moon",88,22,13,"float",{dur:"7s"}]],
+  breath:[["sleep-moon",12,24,14,"float",{dur:"7s"}],["sleep-sleeper",50,54,52,"breathe",{dur:"6s"}],["T",26,90,"吸氣・肚子鼓起",{an:"dim",dur:"6s"}],["T",74,90,"吐氣・肚子放鬆",{an:"lit",dur:"6s"}]],
+  garden:[["gut-vine",11,46,11,"sway",{to:"50% 100%",dur:"6s"}],["gut-vine",89,46,11,"sway",{to:"50% 100%",dur:"6s",flip:1,d:.3}],["H",50,44,34],["gut-shield",50,44,28,"pulse",{dur:"3.2s"}],["gut-blossom",29,24,11,"pulse",{d:.5,dur:"3s"}],["gut-blossom",71,24,10,"pulse",{d:.8,dur:"3.4s"}],["gut-blossom",28,66,10,"pulse",{d:1.1,dur:"3.2s"}],["gut-blossom",72,66,11,"pulse",{d:1.4,dur:"3.6s"}],["T",50,90,"腸道黏膜（國門）"],["T",22,90,"好菌"],["T",78,90,"好菌"]],
+  immune:[0,1,2,3,4,5,6,7,8,9].map(i=>["gut-shield",9.5+9*i,40,8,i<7?"pulse":"",{d:i*.12,dur:"3s",o:i<7?1:.28}]).concat([["T",36,76,"7 成的免疫細胞在小腸",{k:"hi"}],["T",82,76,"其餘 3 成"]]),
+  bowls:[0,1,2,3,4,5,6,7,8,9].map(i=>["gut-bowl",12+19*(i%5),i<5?26:62,16,"float",{d:i*.16,fy:"-8cqw",dur:"5s"}]).concat([["T",50,91,"一天約 10 碗蔬菜 ＝ 25–35 克纖維",{k:"hi"}]]),
+  calcium:[["bone-sun",13,32,19,"spin",{dur:"40s"}],["bone-milk",38,34,15,"float",{dur:"6s"}],["bone-compass",63,33,16,"sway",{dur:"3.4s"}],["bone-bone",88,36,6.5,"glow",{dur:"3.6s"}],["T",25.5,34,"→",{k:"ar"}],["T",50.5,34,"→",{k:"ar"}],["T",75.5,34,"→",{k:"ar"}],["T",13,70,"維生素 D"],["T",38,70,"鈣"],["T",63,70,"K2"],["T",88,70,"骨頭",{k:"hi"}],["T",13,88,"幫助吸收"],["T",38,88,"原料"],["T",63,88,"導航"],["T",88,88,"存進來"]],
+  legup:[["bone-legup",40,52,44,"lift",{dur:"3.4s",to:"30% 80%"}],["T",78,34,"腿伸直抬高",{k:"hi"}],["T",78,52,"停 10–15 秒"],["T",78,70,"做 10 次"]],
+  stand:[["bone-legup",32,52,42,"lift",{dur:"3.4s",to:"30% 80%"}],["brain-hourglass",72,36,14,"float",{dur:"6s"}],["T",72,70,"每坐 1 小時",{k:"hi"}],["T",72,88,"起來動一動"]],
+  interrupt:[["brain-bell",16,40,18,"ring",{dur:"2.6s",to:"40% 10%"}],["T",16,86,"訊息通知"],["T",33,44,"→",{k:"ar"}],["brain-thinker",50,42,25,"breathe",{dur:"5s"}],["T",50,86,"專注被打斷"],["T",67,44,"→",{k:"ar"}],["brain-hourglass",83,40,14,"float",{dur:"6s"}],["T",82,86,"23 分鐘才回神",{k:"hi"}]],
+  energy:[["brain-thinker",28,46,34,"breathe",{dur:"5s"}],["T",28,90,"大腦・體重的 2%"],["brain-lantern",72,42,18,"glow",{dur:"3s"}],["T",72,90,"卻用掉 20% 能量",{k:"hi"}]],
+  shield:[["H",50,46,38],["antiox-cell",50,46,30,"pulse",{dur:"3.2s"}],["T",50,90,"細胞"],["T",50,8,"抗氧化的保護圈",{k:"hi"}],["antiox-spark",9,22,12,"dart",{tx:"22cqw",ty:"10cqw",dur:"3.6s"}],["antiox-spark",91,22,12,"dart",{tx:"-22cqw",ty:"10cqw",dur:"3.6s",d:.9,flip:1}],["antiox-spark",11,74,11,"dart",{tx:"21cqw",ty:"-10cqw",dur:"3.6s",d:1.8}],["antiox-spark",90,74,11,"dart",{tx:"-21cqw",ty:"-10cqw",dur:"3.6s",d:2.7,flip:1}],["T",14,90,"自由基"],["T",86,90,"自由基"]],
+  pine:[["antiox-pine",18,44,32,"sway",{to:"50% 100%",dur:"7s"}],["T",18,90,"法國海岸松"],["T",38,46,"→",{k:"ar"}],["antiox-bark",52,44,13,"float",{dur:"5s"}],["T",52,90,"厚樹皮"],["T",67,46,"→",{k:"ar"}],["antiox-drop",84,44,16,"glow",{dur:"3s"}],["T",84,90,"碧容健®",{k:"hi"}]],
+  flow:[["flow-ribbon",50,16,104,"drift",{dur:"6s"}],["T",50,38,"血管像河流，順暢最重要"],["flow-globe",24,66,20,"float",{dur:"6s"}],["T",60,60,"全身血管接起來",{}],["T",60,78,"可繞地球 2 圈半",{k:"hi"}]],
+  look:[["eye-screen",17,42,19,"dim",{dur:"6s"}],["T",17,88,"螢幕 20 分鐘"],["T",33,42,"→",{k:"ar"}],["eye-eye",50,42,26,"blink",{dur:"6s"}],["T",50,88,"休息 20 秒"],["T",68,42,"→",{k:"ar"}],["eye-window",85,40,17,"lit",{dur:"6s"}],["T",84,88,"看 6 公尺外",{k:"hi"}]],
+  lutein:[["eye-spinach",17,42,24,"float",{dur:"6s"}],["T",16,88,"深綠葉菜、蛋"],["eye-marigold",50,40,20,"sway",{to:"50% 100%",dur:"5s"}],["T",51,88,"金盞花・葉黃素"],["T",67,42,"→",{k:"ar"}],["eye-eye",84,42,24,"blink",{dur:"5s"}],["T",84,88,"日常保養",{k:"hi"}]],
+  race:[["T",50,8,"同樣的成分，誰先到小腸？"],["absorb-drink",8,33,9,"",{}],["absorb-swallow",24,30,13,"go",{tx:"50cqw",dur:"2.4s"}],["absorb-gate",91,31,10,"",{}],["T",48,50,"等滲透・10–15 分鐘",{k:"hi"}],["T",91,53,"小腸"],["absorb-jar",8,76,9,"",{}],["absorb-pebble",24,75,7,"go",{tx:"50cqw",dur:"10s"}],["absorb-gate",91,75,10,"",{}],["T",48,93,"錠劑・約 90 分鐘"]],
+  plate:[["plate-plate",46,50,42,"",{}],["plate-salmon",39,44,21,"",{d:.5,fx:"-40cqw",fy:"-20cqw"}],["plate-veg",57,40,16,"",{d:.9,fx:"40cqw",fy:"-20cqw"}],["plate-nuts",45,64,14,"",{d:1.3,fx:"-40cqw",fy:"20cqw"}],["plate-oil",84,42,13,"float",{d:1.7,fx:"20cqw",dur:"6s"}],["T",12,24,"魚",{d:.7}],["T",12,50,"彩色蔬菜",{d:1.1}],["T",12,76,"堅果",{d:1.5}],["T",84,78,"好油",{d:1.9}]],
+  parasol:[["bone-sun",88,17,15,"spin",{dur:"40s"}],["T",87,42,"紫外線"],["skin-face",22,58,30,"breathe",{dur:"5s"}],["skin-parasol",57,38,34,"sway",{to:"60% 100%",dur:"5s",d:.5,fs:.3}],["T",66,88,"每天防曬，久了要補擦",{k:"hi"}]],
+  dew:[["skin-face",22,54,30,"breathe",{dur:"5s"}],["skin-droplet",52,20,8,"fall",{dur:"2.8s",ty:"10cqw"}],["T",52,62,"補水",{k:"hi"}],["skin-creamjar",80,40,15,"float",{dur:"6s"}],["T",80,66,"保濕鎖水",{k:"hi"}],["T",62,88,"先補水、再鎖水，不要跳過"]]
 };
 function stage(k){ const L=SC[k]; if(!L) return "";
   return `<div class="stage" aria-hidden="true">${L.map((l,i)=>{ const [im,x,y,w,an,o={}]=l;
     if(im==="H") return `<i class="halo" style="--x:${x}%;--y:${y}%;--w:${w}%"></i>`;
+    if(im==="T"){ const t=l[3], q=l[4]||{}; return `<b class="tg${q.k?" "+q.k:""}" style="--x:${x}%;--y:${y}%;--d:${q.d!=null?q.d:.5+i*.12}s${q.an?`;--an:a-${q.an};--dur:${q.dur||"6s"}`:""}">${esc(t)}</b>`; }
     const st=[`--x:${x}%`,`--y:${y}%`,`--w:${w}%`,`--d:${o.d!=null?o.d:i*.14}s`]; if(an) st.push(`--an:a-${an}`);
     for(const [a,b] of [["dur","dur"],["fx","fx"],["fy","fy"],["fs","fs"],["tx","tx"],["ty","ty"],["to","to"],["o","o"]]) if(o[a]!=null) st.push(`--${b}:${o[a]}`);
     return `<span class="ly${o.flip?" flip":""}" style="${st.join(";")}"><img src="/forum/anim/${im}.webp" alt="" loading="lazy" decoding="async"></span>`; }).join("")}</div>`; }
@@ -471,6 +481,20 @@ function notFound(msg){
   else if((m=p.match(/^\/me\/([A-Za-z0-9]{8,16})$/))) mePage(m[1]);
   else { const q=new URLSearchParams(location.search); if(q.get("t")) topic(+q.get("t")); else if(q.get("me")) mePage(q.get("me")); else hub(); }
 })();
+
+/* 背景輕音樂：public/forum/bgm.mp3 存在才出現按鈕；小聲循環，第一次點畫面後開始，可關（記住選擇） */
+(async()=>{ try{
+  const src="/forum/bgm.mp3", r=await fetch(src,{method:"HEAD"});
+  if(!r.ok||!/audio|octet/.test(r.headers.get("content-type")||"")) return;
+  const a=new Audio(src); a.loop=true; a.preload="none"; a.volume=.14;
+  const b=document.createElement("button"); b.className="bgm show"; b.type="button"; b.textContent="♪"; document.body.appendChild(b);
+  let off=false; try{ off=localStorage.getItem("fq:bgm")==="off" }catch(e){}
+  const paint=()=>{ b.classList.toggle("off",off); b.setAttribute("aria-label",off?"開啟背景音樂":"關閉背景音樂"); }; paint();
+  const play=()=>{ if(!off) a.play().catch(()=>{}); };
+  b.addEventListener("click",e=>{ e.stopPropagation(); off=!off; try{ localStorage.setItem("fq:bgm",off?"off":"on") }catch(e){} paint(); off?a.pause():play(); });
+  document.addEventListener("pointerdown",function f(e){ if(e.target!==b) play(); document.removeEventListener("pointerdown",f); });
+  document.addEventListener("visibilitychange",()=>{ document.hidden?a.pause():play(); });
+}catch(e){} })();
 </script>
 </body>
 </html>
