@@ -160,6 +160,13 @@ mark.key{font-weight:700;color:#23331F;background:linear-gradient(transparent 52
 .tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .tips li{position:relative;padding-left:30px;font-size:16px;line-height:1.8}
 .tips li::before{content:"";position:absolute;left:4px;top:.45em;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7FA081,var(--moss))}
+.nlead{margin:0 0 12px;font-size:15px;color:var(--muted)}
+.nuts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.nuts li{padding:12px 14px 12px 16px;background:rgba(214,178,94,.13);border-left:4px solid var(--gold);border-radius:0 12px 12px 0}
+.nuts b{display:block;font:900 18px/1.5 var(--f-serif);color:#23331F}
+.nuts span{display:block;font-size:15.5px;line-height:1.75;color:#3A382D}
+.nnote{margin:12px 0 0;font-size:14.5px;color:var(--muted)}
+.ndis{margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(0,0,0,.15);font-size:13.5px;line-height:1.7;color:var(--muted)}
 blockquote{margin:0;padding:22px 26px;background:var(--poster);border-radius:var(--r);font:600 18px/1.8 var(--f-serif);text-align:center;position:relative}
 blockquote::before{content:"“";position:absolute;left:14px;top:-6px;font:600 64px/1 var(--f-num);color:var(--gold);opacity:.6}
 blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:var(--muted);font-style:normal}
@@ -458,6 +465,7 @@ function topic(n){
     </div>
     ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
       :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
+    ${((t.nutrients||{}).items||[]).length?`<div class="card nut"><div class="sec"><h2>建議補充的營養素</h2><span>NUTRIENTS</span></div><p class="nlead">講師在這場分享中提到的營養素，整理給您參考：</p><ul class="nuts">${t.nutrients.items.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}</ul>${t.nutrients.note?`<p class="nnote">${esc(t.nutrients.note)}</p>`:""}<p class="ndis">以上是講座筆記，供日常保養參考。有在看醫師、吃藥，或是懷孕、哺乳中，補充前請先問過醫師。</p></div>`:""}
     ${t.quote?`<blockquote>${esc(t.quote)}${sp.name?`<cite>— ${esc(sp.name)}</cite>`:""}</blockquote>`:""}
     ${me?`<div class="center"><a class="btn" href="/me/${encodeURIComponent(me)}#chat">對這個主題有問題？問問小幫手 ${ARROW}</a></div>`:""}
     <nav class="pager" aria-label="其他主題">
