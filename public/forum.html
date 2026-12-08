@@ -13,6 +13,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/forum-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/forum-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/forum-180.png">
+<script src="/i18n/dict.js"></script>
+<script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -142,6 +144,7 @@ ul.bio li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;heig
 @keyframes a-lift{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(-.8cqw)}}
 .stage .tg{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) translateY(1.5cqw);opacity:0;white-space:nowrap;font:700 max(11px,3.5cqw)/1.35 var(--f-sans);letter-spacing:.02em;color:var(--ink);
   background:rgba(252,248,238,.92);border:1px solid #D9C49B;border-radius:999px;padding:.25em .8em;transition:opacity .7s var(--ease) var(--d,0s),transform .7s var(--ease) var(--d,0s);animation:var(--an,none) var(--dur,6s) ease-in-out 1s infinite;animation-play-state:paused;z-index:2}
+html[data-lang=en] .stage .tg{white-space:normal;width:max-content;text-align:center;font-size:max(10px,3.1cqw);line-height:1.2;border-radius:.8em;letter-spacing:0;word-break:keep-all;overflow-wrap:normal;hyphens:none}
 .stage .tg.hi{background:var(--moss);border-color:var(--moss);color:var(--moss-ink)}
 .stage .tg.ar{background:none;border:0;padding:0;color:var(--gold);font-size:max(15px,5.5cqw)}
 .on .stage .tg{opacity:1;transform:translate(-50%,-50%);animation-play-state:running}
@@ -215,6 +218,7 @@ blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:v
 .mt h3{font-size:18px;line-height:1.5}
 .mt .who{font-size:13.5px;color:var(--muted);font-weight:500}
 .mt .say{grid-column:1/-1;background:var(--gold-soft);border-radius:14px;padding:10px 14px;font-size:15.5px;line-height:1.8;margin-top:6px}
+html[data-lang=en] .mt .say::before{content:"A note for you  "}
 .mt .say::before{content:"給您的一句話　";font:700 12px var(--f-sans);letter-spacing:.14em;color:#6E5428}
 .mt ul{grid-column:1/-1;margin:4px 0 0;padding-left:1.2em;font-size:15.5px;line-height:1.8}
 .mt .go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}
@@ -283,7 +287,7 @@ const readKey=t=>"forum:read:"+t;
 const getRead=t=>{ try{ return JSON.parse(localStorage.getItem(readKey(t))||"[]") }catch(e){ return [] } };
 const markRead=(t,n)=>{ try{ const a=getRead(t); if(!a.includes(n)){ a.push(n); localStorage.setItem(readKey(t),JSON.stringify(a)); } }catch(e){} };
 let C=null;
-async function content(){ if(C) return C; const r=await fetch("/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
+async function content(){ if(C) return C; const r=await fetch(window.LANG==="en"?"/forum/content.en.json":"/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
 const T=n=>C.topics.find(t=>t.no===n);
 const hl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<mark class="key">$1</mark>');   /* **重點句** → 粗體螢光標示 */
 const ptxt=x=>typeof x==="string"?{h:x,p:"",v:null}:{h:x.h||"",p:x.p||"",v:x.v||null};
@@ -505,17 +509,17 @@ async function drawTopicCard(t,group,k,total,medal){
   /* 標題區 */
   const M=92; let tx=M;
   if(medal){ c.save(); c.beginPath(); c.arc(M+82,M+92,82,0,Math.PI*2); c.clip(); c.drawImage(medal,M,M+10,164,164); c.restore(); c.strokeStyle=GOLD; c.lineWidth=3; c.beginPath(); c.arc(M+82,M+92,83,0,Math.PI*2); c.stroke(); tx=M+196; }
-  c.textBaseline="alphabetic"; c.fillStyle=GOLD; c.font=`700 28px ${SANS}`; c.fillText(`專題會重點整理　TOPIC ${pad(t.no)}`,tx,M+48);
+  c.textBaseline="alphabetic"; c.fillStyle=GOLD; c.font=`700 28px ${SANS}`; c.fillText(i18t(`專題會重點整理　TOPIC ${pad(t.no)}`),tx,M+48);
   c.fillStyle=INK; let fs=58; let tl; do{ c.font=`900 ${fs}px ${SERIF}`; tl=wrapTxt(c,[{t:t.title}],W-M-tx); fs-=4; }while((tl.length>2||tl.some(ln=>ln.reduce((w,x)=>w+x.w,0)>W-M-tx))&&fs>36); fs+=4;
   tl.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),tx,M+48+ (fs*1.3)*(i+1)));
   const top=M+214; c.strokeStyle=INK; c.lineWidth=2.5; c.beginPath(); c.moveTo(M,top); c.lineTo(W-M,top); c.stroke();
   /* 底部：主題標題＋第幾張 */
   const fh=150, fy=H-M-fh+18; c.fillStyle=MOSS; rr(M-18,fy,W-2*M+36,fh,26); c.fill();
-  c.fillStyle="#F3E7C8"; c.font=`900 40px ${SERIF}`; c.fillText(`第 ${k} 張`,M+14,fy+62); const nw=c.measureText(`第 ${k} 張`).width;
-  c.font=`500 26px ${SANS}`; c.fillStyle="#D9CBA4"; c.fillText(`共 ${total} 張`,M+14+nw+16,fy+60);
+  c.fillStyle="#F3E7C8"; c.font=`900 40px ${SERIF}`; c.fillText(i18t(`第 ${k} 張`),M+14,fy+62); const nw=c.measureText(i18t(`第 ${k} 張`)).width;
+  c.font=`500 26px ${SANS}`; c.fillStyle="#D9CBA4"; c.fillText(i18t(`共 ${total} 張`),M+14+nw+16,fy+60);
   for(let i=0;i<total;i++){ c.beginPath(); c.arc(W-M-14-(total-1-i)*34,fy+48,i===k-1?11:7,0,Math.PI*2); c.fillStyle=i===k-1?"#E7C877":"rgba(243,231,200,.45)"; c.fill(); }
   c.fillStyle="#F3E7C8"; c.font=`700 28px ${SANS}`; let ft=`${t.title}`; const sp=(t.speaker&&t.speaker.name)?`　${t.speaker.name}`:""; while(c.measureText(ft+sp).width>W-2*M-28&&ft.length>6) ft=ft.slice(0,-2)+"…"; c.fillText(ft+sp,M+14,fy+114);
-  c.fillStyle="#8A7F63"; c.font=`500 22px ${SANS}`; c.textAlign="center"; c.fillText(group.nut?"講座筆記，供日常保養參考；有看醫師或吃藥，補充前請先問醫師":"講座重點筆記，供日常保養參考",W/2,fy-22); c.textAlign="left";
+  c.fillStyle="#8A7F63"; c.font=`500 22px ${SANS}`; c.textAlign="center"; c.fillText(i18t(group.nut?"講座筆記，供日常保養參考；有看醫師或吃藥，補充前請先問醫師":"講座重點筆記，供日常保養參考"),W/2,fy-22); c.textAlign="left";
   /* 重點區：自動縮放到放得下 */
   const bx=M, bw=W-2*M, y0=top+40, y1=fy-64, numW=96;
   if(group.intro){ const sp=t.speaker||{}, bio=Array.isArray(sp.bio)?sp.bio:(sp.bio?[sp.bio]:[]);
@@ -526,7 +530,7 @@ async function drawTopicCard(t,group,k,total,medal){
       return {ns,ts,bs,lh,gap,items,talk,h,sc}; };
     let sc=1.5, L; do{ L=layI(sc); sc-=.04; }while(L.h>y1-y0&&sc>.5);
     let y=y0+Math.max(0,(y1-y0-L.h)/2)*.4;
-    c.fillStyle=GOLD; c.font=`700 ${Math.round(26*L.sc)}px ${SANS}`; c.fillText("講 師 介 紹",bx,y+Math.round(24*L.sc)); y+=Math.round(30*L.sc);
+    c.fillStyle=GOLD; c.font=`700 ${Math.round(26*L.sc)}px ${SANS}`; c.fillText(i18t("講 師 介 紹"),bx,y+Math.round(24*L.sc)); y+=Math.round(30*L.sc);
     c.fillStyle=INK; c.font=`900 ${L.ns}px ${SERIF}`; c.fillText(sp.name||"",bx,y+L.ns*1.05); y+=L.ns*1.25;
     if(sp.title){ c.fillStyle=MOSS; c.font=`700 ${L.ts}px ${SANS}`; c.fillText(sp.title,bx,y+L.ts*1.15); y+=L.ts*1.7; }
     y+=Math.round(36*L.sc);
@@ -535,7 +539,7 @@ async function drawTopicCard(t,group,k,total,medal){
           if(sgm.key){ c.fillStyle="rgba(214,178,94,.42)"; c.fillRect(x-2,y+L.lh*.52,w+4,L.lh*.34); }
           c.fillStyle=sgm.key?"#22301F":"#3A382D"; c.fillText(sgm.t,x,y+L.lh*.74); x+=w; } y+=L.lh; } y+=L.gap; }
     if(L.talk.length){ y+=Math.round(26*L.sc); const th=L.ts*1.5+L.talk.length*L.ts*1.5+Math.round(34*L.sc); c.fillStyle="rgba(156,122,69,.12)"; rr(bx,y,bw,th,20); c.fill(); c.strokeStyle="#D9C49B"; c.lineWidth=1.5; rr(bx,y,bw,th,20); c.stroke();
-      c.fillStyle=GOLD; c.font=`700 ${Math.round(L.ts*.74)}px ${SANS}`; c.fillText("專題會講題"+(t.when?"　"+t.when:""),bx+24,y+L.ts*1.25);
+      c.fillStyle=GOLD; c.font=`700 ${Math.round(L.ts*.74)}px ${SANS}`; c.fillText(i18t("專題會講題")+(t.when?"　"+t.when:""),bx+24,y+L.ts*1.25);
       c.fillStyle=INK; c.font=`700 ${L.ts}px ${SANS}`; L.talk.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),bx+24,y+L.ts*1.5+L.ts*1.25+i*L.ts*1.5)); }
     return cv; }
   if(group.nut){ const its=group.items;
@@ -544,7 +548,7 @@ async function drawTopicCard(t,group,k,total,medal){
       return {hs,ps,lh,gap,cap,rows,h:cap*2.2+rows.reduce((a,r)=>a+r.bh,0)+gap*(rows.length-1),sc}; };
     let sc=1.5, L; do{ L=layN(sc); sc-=.04; }while(L.h>y1-y0&&sc>.5);
     let y=y0+Math.max(0,(y1-y0-L.h)/2)*.4;
-    c.fillStyle=GOLD; c.font=`700 ${L.cap}px ${SANS}`; c.fillText("建 議 補 充 的 營 養 素"+(group.of>1?`　${group.nut}／${group.of}`:""),bx,y+L.cap); y+=L.cap*2.2;
+    c.fillStyle=GOLD; c.font=`700 ${L.cap}px ${SANS}`; c.fillText(i18t("建 議 補 充 的 營 養 素")+(group.of>1?`　${group.nut}／${group.of}`:""),bx,y+L.cap); y+=L.cap*2.2;
     for(const r of L.rows){ c.fillStyle=GOLD; c.save(); c.translate(bx+16,y+L.hs*.66); c.rotate(Math.PI/4); c.fillRect(-8,-8,16,16); c.restore();
       c.fillStyle="#23331F"; c.font=`900 ${L.hs}px ${SERIF}`; r.hl.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),bx+56,y+L.hs*1.02+i*L.hs*1.32));
       let py=y+r.hl.length*L.hs*1.32+6; c.fillStyle="#3A382D"; c.font=`500 ${L.ps}px ${SANS}`;
@@ -632,7 +636,7 @@ async function mePage(tok){
     ${others.length?`<details class="more card"><summary>其他 ${others.length} 個主題也可以看看</summary><div class="grid" style="margin-top:12px">${others.map(t=>tcard(t,tok)).join("")}</div></details>`:""}
   </section>`;
   // AI 個人信
-  const L=d.letter;
+  const L=window.LANG==="en"?(d.letter&&d.letter.en):d.letter;
   const fallback=()=>({hello:`${me.name}，您好：`,letter:`謝謝您願意抽空參加這次的${C.event.name}，也謝謝您告訴我想聽哪些主題。我把您勾選的${picks.length}個主題，講師的介紹和分享重點都整理在下面，有空的時候慢慢看就好。${me.note?`\n\n您提到「${me.note}」，我也記下來了，之後有相關的資料再跟您分享。`:""}\n\n看完如果有想法或疑問，可以在下面直接問小幫手，或是隨時傳訊息給我。`,topics:[],ask:""});
   const showLetter=l=>{
     document.getElementById("lbody").innerHTML=`<p class="hello">${esc(l.hello||`${me.name}，您好：`)}</p><p class="body">${esc(l.letter)}</p><p class="sign">${esc(host.name)}</p>`;
@@ -640,7 +644,7 @@ async function mePage(tok){
     if(l.ask && !d.chat.length) bubble("a",l.ask);
   };
   if(L && L.letter) showLetter(L);
-  else if(d.ai) api(`/api/me/${encodeURIComponent(tok)}/letter`,{method:"POST"}).then(j=>showLetter(j.letter)).catch(()=>showLetter(fallback()));
+  else if(d.ai) api(`/api/me/${encodeURIComponent(tok)}/letter${window.LANG==="en"?"?lang=en":""}`,{method:"POST"}).then(j=>showLetter(j.letter)).catch(()=>showLetter(fallback()));
   else showLetter(fallback());
   // 對話
   const log=document.getElementById("log");
@@ -661,7 +665,7 @@ async function mePage(tok){
     if(!d.ai){ toast(`小幫手還在準備中，請直接問 ${host.name}`); return; }
     bubble("q",q); qi.value=""; qi.oninput(); qs.disabled=true; sg.innerHTML="";
     const w=bubble("a","小幫手想一下…",true);
-    try{ const j=await api(`/api/me/${encodeURIComponent(tok)}/chat`,{method:"POST",body:JSON.stringify({q})}); w.classList.remove("wait"); w.textContent=j.answer; }
+    try{ const j=await api(`/api/me/${encodeURIComponent(tok)}/chat`,{method:"POST",body:JSON.stringify({q,lang:window.LANG})}); w.classList.remove("wait"); w.textContent=j.answer; }
     catch(x){ w.classList.remove("wait"); w.textContent=x.msg||"小幫手暫時沒有回應，請稍後再試"; }
     qs.disabled=false; log.scrollTop=log.scrollHeight;
   }
@@ -720,8 +724,19 @@ function route(){
 }catch(e){} })();
 </script>
 <script>
+/* 英文版：圖解上的小標字比較長，依左右相鄰標籤的距離限制寬度，自動換行不重疊 */
+if(window.LANG==="en"){ const fit=()=>document.querySelectorAll(".stage:not([data-fit])").forEach(st=>{ st.dataset.fit=1;
+  const tg=[...st.querySelectorAll(".tg:not(.ar)")].map(e=>({e,x:parseFloat(e.style.getPropertyValue("--x")),y:parseFloat(e.style.getPropertyValue("--y"))})).filter(a=>!isNaN(a.x));
+  tg.forEach(a=>{ let w=2*Math.min(a.x,100-a.x); tg.forEach(b=>{ if(b!==a&&Math.abs(b.y-a.y)<10) w=Math.min(w,Math.abs(b.x-a.x)); }); a.e.style.maxWidth=Math.max(22,w*.94)+"cqw"; if(w<23){ a.e.style.fontSize="max(9px,2.6cqw)"; a.e.style.padding=".2em .45em"; } });
+  setTimeout(()=>{ const R=st.getBoundingClientRect(); if(!R.width) return; tg.forEach(a=>{ const e=a.e; let fs=parseFloat(getComputedStyle(e).fontSize), k=0;
+    while(e.scrollWidth>e.clientWidth+1&&fs>7&&k++<12){ fs-=.5; e.style.fontSize=fs+"px"; }
+    const r=e.getBoundingClientRect(); if(r.left<R.left+3) e.style.marginLeft=(R.left+3-r.left)+"px"; else if(r.right>R.right-3) e.style.marginLeft=(R.right-3-r.right)+"px"; }); },60); });
+  new MutationObserver(fit).observe(document.documentElement,{childList:true,subtree:true}); }
+</script>
+<script>
 /* 斷行整理：段落最後幾個字綁在一起，不讓一兩個字單獨掉到下一行 */
 (function(){
+  if(window.LANG==="en") return;   /* 英文版不需要中文斷行整理 */
   const SEL="p,li,blockquote,cite,figcaption,small,footer,dd,.nuts span,.hint,.lead,.sub,.cap";
   function fix(e){ if(e.dataset.nw||e.closest(".stage,svg,[contenteditable]")) return; e.dataset.nw=1;
     if(e.querySelector("p,li,ul,ol,div,input,select,textarea,button,cite,.nw")) return;

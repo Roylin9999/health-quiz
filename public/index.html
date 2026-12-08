@@ -29,6 +29,8 @@
   var l=document.createElement("link"); l.rel="manifest"; l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m)); document.head.appendChild(l);
 })();
 </script>
+<script src="/i18n/dict.js"></script>
+<script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
@@ -870,20 +872,20 @@ function wrapText(c,txt,w){ const out=[]; let line=""; const P="，。、；：�
     const t=line+ch; if(c.measureText(t).width>w && line && !P.includes(ch)){
       const m=line.match(/[A-Za-z0-9.®™+\-]+$/); if(m&&m[0].length<line.length&&/[A-Za-z0-9]/.test(ch)){ out.push(line.slice(0,-m[0].length)); line=m[0]+ch; }
       else { out.push(line); line=ch; } } else line=t; }
-  if(line) out.push(line); return out; }
+  if(line) out.push(line); return out.map(l=>l.replace(/^ +/,"")); }
 async function drawCard(kind,r){
   const HOST=r._host??CARD_HOST, pl=followPlan(r), font=(w,sz,fam)=>`${w} ${sz}px ${fam==="sans"?'"Noto Sans TC","PingFang TC",sans-serif':'"Noto Serif TC","Songti TC",serif'}`;
   /* 中文字型是分段載入的，先把這張圖卡會用到的字都載好，量字寬才準 */
   const allTxt=[r.customer,CARD_HOST,r._host,r.focus,r.answers,r.recommendations,JSON.stringify(pl),JSON.stringify(P.filter(p=>(r.recommendations||"").includes(p.h)).map(p=>[p.n,p.v,p.b])),
-    "CUSTOMER RECORD FOR YOU FOLLOW-UP PLAN 問卷紀錄的保養選品後續跟進建議由您健康顧問為整理依照回答挑選填寫於保養重點作答內容系統推薦這筆沒有留下首選推薦起想了解產品細節或目前的優惠，歡迎直接回覆本僅供日常購參考不是醫療診斷。跟進節奏聊天時可以留意開場訊息參考請用、照顧說法談治療效60秒健康選品・Wellness Edit 0123456789/:%NT$（）"].join("");
+    "CUSTOMER RECORD FOR YOU FOLLOW-UP PLAN 問卷紀錄的保養選品後續跟進建議由您健康顧問為整理依照回答挑選填寫於保養重點作答內容系統推薦這筆沒有留下首選推薦起想了解產品細節或目前的優惠，歡迎直接回覆本僅供日常購參考不是醫療診斷。跟進節奏聊天時可以留意開場訊息參考請用、照顧說法談治療效60秒健康選品・Wellness Edit 0123456789/:%NT$（）ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,.'’“”()-|"].join("");
   try{ await Promise.all([font(700,56),font(600,36),font(500,30,"sans"),font(700,30,"sans")].map(f=>document.fonts.load(f,allTxt))); }catch(e){}
   const c=document.createElement("canvas").getContext("2d");
   const ops=[]; let y=0;   /* 先排版算出高度，再一次畫出來 */
-  const text=(t,sz,{w=500,fam="sans",col="#2B2A22",lh=1.6,x=PAD,mw=CW-PAD*2,gap=0,align="left"}={})=>{ c.font=font(w,sz,fam); const ls=wrapText(c,t,mw);
+  const text=(t0,sz,{w=500,fam="sans",col="#2B2A22",lh=1.6,x=PAD,mw=CW-PAD*2,gap=0,align="left"}={})=>{ const t=i18t(t0); c.font=font(w,sz,fam); const ls=wrapText(c,t,mw);
     ls.forEach(l=>{ y+=sz*lh; ops.push({k:"t",t:l,x:align==="center"?CW/2:x,y:y-sz*(lh-1)/2-sz*.18,f:font(w,sz,fam),col,align}); }); y+=gap; return ls.length; };
   const rule=(g=36)=>{ y+=g/2; ops.push({k:"r",y}); y+=g/2; };
   const label=(t)=>{ y+=12; text(t,26,{w:700,col:"#9C7A45",lh:1.5}); y+=8; };
-  const chips=(arr)=>{ c.font=font(500,30,"sans"); let x=PAD, row=y; const h=58; y+=0;
+  const chips=(arr0)=>{ const arr=arr0.map(i18t); c.font=font(500,30,"sans"); let x=PAD, row=y; const h=58; y+=0;
     arr.forEach(t=>{ const w=c.measureText(t).width+48; if(x+w>CW-PAD){ x=PAD; row+=h+14; }
       ops.push({k:"chip",x,y:row,w,h,t,f:font(500,30,"sans")}); x+=w+14; }); y=row+h+18; };
   const kinds=["CUSTOMER RECORD","FOR YOU","FOLLOW-UP PLAN"], titles=["問卷紀錄",`${nmOf(r)||"您"}的保養選品`,"後續跟進建議"];
@@ -903,8 +905,8 @@ async function drawCard(kind,r){
   }
   if(kind===1){
     if(pl.f.length){ text("您最在意的保養重點",26,{w:700,col:"#9C7A45",align:"center",lh:1.5}); y+=8;
-      c.font=font(500,30,"sans"); const tw=pl.f.slice(0,4).reduce((s,t)=>s+c.measureText(t).width+48+14,-14); let x=(CW-tw)/2;
-      if(tw<CW-PAD*2){ pl.f.slice(0,4).forEach(t=>{ const w=c.measureText(t).width+48; ops.push({k:"chip",x,y,w,h:58,t,f:font(500,30,"sans")}); x+=w+14; }); y+=58+22; } else chips(pl.f.slice(0,4)); }
+      c.font=font(500,30,"sans"); const tw=pl.f.slice(0,4).map(i18t).reduce((s,t)=>s+c.measureText(t).width+48+14,-14); let x=(CW-tw)/2;
+      if(tw<CW-PAD*2){ pl.f.slice(0,4).map(i18t).forEach(t=>{ const w=c.measureText(t).width+48; ops.push({k:"chip",x,y,w,h:58,t,f:font(500,30,"sans")}); x+=w+14; }); y+=58+22; } else chips(pl.f.slice(0,4)); }
     for(const [ix,x] of pl.rc.entries()){
       const p=P.find(q=>q.h===x.handle)||P.find(q=>q.n===x.name);
       y+=ix?26:10; const top=y, IMG=ix===0?260:200, tx=PAD+40+IMG+40, mw=CW-tx-PAD-36;
@@ -949,7 +951,7 @@ async function drawCard(kind,r){
     else if(o.k==="line"){ if(!o.last){ g.strokeStyle="#DCCDAE"; g.lineWidth=3; g.beginPath(); g.moveTo(o.x,o.y1); g.lineTo(o.x,o.y2+20); g.stroke(); } }
     else if(o.k==="quote"){ g.fillStyle="#EEF0E0"; rr(PAD,o.y,CW-PAD*2,o.h,24); g.fill(); g.fillStyle="#34503F"; g.fillRect(PAD,o.y+18,6,o.h-36); }
   }
-  g.font=font(500,22,"sans"); g.fillStyle="#9C7A45"; g.textAlign="center"; g.fillText("60 秒健康選品・Wellness Edit",CW/2,H-58);
+  g.font=font(500,22,"sans"); g.fillStyle="#9C7A45"; g.textAlign="center"; g.fillText(i18t("60 秒健康選品・Wellness Edit"),CW/2,H-58);
   return {cv,pl};
 }
 const CARD_HINT=["這張留給您自己存檔，記錄顧客填過的內容","這張可以直接傳給顧客","這張是給您自己看的跟進建議，依顧客的作答整理"];
@@ -1310,11 +1312,11 @@ function forumDone(){
 /* 調查完成圖卡：列出勾選的主題，方便回傳給顧問 */
 async function forumCard(host){
   const F=(w,sz,fam)=>`${w} ${sz}px ${fam==="sans"?'"Noto Sans TC","PingFang TC",sans-serif':'"Noto Serif TC","Songti TC",serif'}`;
-  const txt=[fzName,host,fzNote,fzPick.map(n=>FORUM_TOPICS[n-1].join("")).join(""),"FORUM SURVEY 醫學專題論壇我想聽的主題填寫於顧問感謝您回覆還想多聽健康新知營養科學生活應用 0123456789/:・×"].join("");
+  const txt=[fzName,host,fzNote,fzPick.map(n=>FORUM_TOPICS[n-1].join("")).join(""),"FORUM SURVEY 醫學專題論壇我想聽的主題填寫於顧問感謝您回覆還想多聽健康新知營養科學生活應用 0123456789/:・×ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,.'’“”()-|"].join("");
   try{ await Promise.all([F(700,58),F(600,38),F(500,28,"sans"),F(700,26,"sans")].map(f=>document.fonts.load(f,txt))); }catch(e){}
   const c=document.createElement("canvas").getContext("2d"), W=1080, PD=90, IC=120, ROW=[];
   c.font=F(600,38); const tw=W-PD*2-IC-36;
-  const items=fzPick.map(n=>{ c.font=F(600,38); const a=wrapText(c,FORUM_TOPICS[n-1][0],tw); c.font=F(500,28,"sans"); const b=wrapText(c,FORUM_TOPICS[n-1][1],tw);
+  const items=fzPick.map(n=>{ c.font=F(600,38); const a=wrapText(c,i18t(FORUM_TOPICS[n-1][0]),tw); c.font=F(500,28,"sans"); const b=wrapText(c,i18t(FORUM_TOPICS[n-1][1]),tw);
     return {n,a,b,h:Math.max(IC,a.length*54+b.length*42)+28}; });
   c.font=F(500,30,"sans"); const nl=fzNote?wrapText(c,fzNote,W-PD*2-60):[];
   let H=PD+40+50+90+50+60+items.reduce((s0,x)=>s0+x.h,0)+(nl.length?110+nl.length*50:0)+180;
@@ -1324,7 +1326,7 @@ async function forumCard(host){
   g.strokeStyle="rgba(156,122,69,.45)"; g.lineWidth=1.5; rr(46,46,W-92,H-92,32); g.stroke();
   const [corner,div,...ics]=await Promise.all([cimg("img/corner.webp"),cimg("img/divider.webp"),...fzPick.map(n=>cimg(`img/topic-${String(n).padStart(2,"0")}.webp`))]);
   if(corner){ g.drawImage(corner,34,34,150,150); g.save(); g.translate(W-34,34); g.scale(-1,1); g.drawImage(corner,0,0,150,150); g.restore(); }
-  const T=(t,y,f,col,al="center",x=W/2)=>{ g.font=f; g.fillStyle=col; g.textAlign=al; g.textBaseline="alphabetic"; g.fillText(t,x,y); };
+  const T=(t,y,f,col,al="center",x=W/2)=>{ g.font=f; g.fillStyle=col; g.textAlign=al; g.textBaseline="alphabetic"; g.fillText(i18t(t),x,y); };
   let y=PD+60; T("FORUM SURVEY",y,F(700,26,"sans"),"#9C7A45"); y+=84; T("我想聽的專題主題",y,F(700,58),"#2B2A22");
   y+=56; T(`${fzName}・填寫於 ${new Date().toLocaleDateString("zh-TW")}`,y,F(500,28,"sans"),"#55513F");
   y+=24; if(div){ const w=420,h=w*div.height/div.width; g.drawImage(div,(W-w)/2,y,w,h); } y+=60;
@@ -1767,6 +1769,7 @@ if(FORUM) forum(); else if(!STORE && location.hash==="#admin") admin(); else if(
 <script>
 /* 斷行整理：段落最後幾個字綁在一起，不讓一兩個字單獨掉到下一行 */
 (function(){
+  if(window.LANG==="en") return;   /* 英文版不需要中文斷行整理 */
   const SEL="p,li,blockquote,cite,figcaption,small,footer,dd,.nuts span,.hint,.lead,.sub,.cap";
   function fix(e){ if(e.dataset.nw||e.closest(".stage,svg,[contenteditable]")) return; e.dataset.nw=1;
     if(e.querySelector("p,li,ul,ol,div,input,select,textarea,button,cite,.nw")) return;
