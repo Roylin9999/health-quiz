@@ -36,6 +36,8 @@ body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(2
 button,a{-webkit-tap-highlight-color:transparent}
 a{color:var(--moss)}
 p{margin:0}
+body{text-wrap:pretty;line-break:strict}
+footer,.hint,.nlead,.nnote,.ndis,.cap,.lb,.pts b,.spk .tt,.tcard .tx small,blockquote,.center,.chip,figcaption{text-wrap:balance}
 h1,h2,h3{font-family:var(--f-serif);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.02em}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 .nb{white-space:nowrap}
@@ -179,6 +181,7 @@ blockquote cite{display:block;margin-top:8px;font:500 14px var(--f-sans);color:v
 .tcard img{flex:none;width:64px;height:64px;filter:drop-shadow(0 3px 6px rgba(74,54,20,.18))}
 .tcard .tx{flex:1;min-width:0;font:600 16.5px/1.5 var(--f-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .tcard .tx small{display:block;font:400 13.5px/1.55 var(--f-sans);color:var(--muted);margin-top:2px}
+.tcard .tx small .wh{display:block}
 .tcard .tx .n{display:block;font:italic 600 13px/1.2 var(--f-num);color:var(--gold);letter-spacing:.08em}
 .tcard img.sp{width:44px;height:44px;border-radius:50%;object-fit:cover;filter:none;box-shadow:0 0 0 2px var(--paper),0 0 0 3px #C9B07E}
 .tcard .st{flex:none;font-size:12px;color:var(--muted);font-weight:500}
@@ -427,7 +430,7 @@ function hub(){
 }
 function tcard(t,me){
   return `<a class="tcard" href="/topic/${t.no}${me?`?me=${encodeURIComponent(me)}`:""}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
-    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${t.speaker&&t.speaker.name?`講師：${esc(t.speaker.name)}${t.when?`・${esc(t.when)}`:""}`:esc(t.sub)}</small></span>
+    <span class="tx"><span class="n">${pad(t.no)}</span>${esc(t.title)}<small>${t.speaker&&t.speaker.name?`講師：${esc(t.speaker.name)}${t.when?`<span class="wh">${esc(t.when)}</span>`:""}`:esc(t.sub)}</small></span>
     ${t.speaker&&t.speaker.photo?`<img class="sp" src="/forum/speakers/${esc(t.speaker.photo)}" alt="" width="240" height="240" loading="lazy">`:`<span class="st">整理中</span>`}</a>`;
 }
 
@@ -715,6 +718,45 @@ function route(){
   document.addEventListener("pointerdown",function f(e){ if(e.target!==b) play(); document.removeEventListener("pointerdown",f); });
   document.addEventListener("visibilitychange",()=>{ document.hidden?a.pause():play(); });
 }catch(e){} })();
+</script>
+<script>
+/* 斷行整理：段落最後幾個字綁在一起，不讓一兩個字單獨掉到下一行 */
+(function(){
+  const SEL="p,li,blockquote,cite,figcaption,small,footer,dd,.nuts span,.hint,.lead,.sub,.cap";
+  function fix(e){ if(e.dataset.nw||e.closest(".stage,svg,[contenteditable]")) return; e.dataset.nw=1;
+    if(e.querySelector("p,li,ul,ol,div,input,select,textarea,button,cite,.nw")) return;
+    if((e.textContent||"").trim().length<14||/flex|grid/.test(getComputedStyle(e).display)) return;
+    const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT), ns=[]; let n; while(n=tw.nextNode()) if(n.textContent.trim()) ns.push(n);
+    let need=5;
+    for(let i=ns.length-1;i>=0&&need>0;i--){ const nd=ns[i], s=nd.textContent.replace(/\s+$/,""); if(!s) continue;
+      let k=Math.min(need,s.length), at=s.length-k;
+      while(at>0&&/[A-Za-z0-9.%]/.test(s[at])&&/[A-Za-z0-9.%]/.test(s[at-1])&&s.length-at<12) at--;
+      const tail=nd.splitText(at), sp=document.createElement("nobr"); sp.className="nw"; tail.parentNode.insertBefore(sp,tail); sp.appendChild(tail);
+      need-=k; }
+  }
+  /* 短文字（標題、說明、註腳）：用斷詞把每個詞綁在一起，換行只會落在詞與詞之間 */
+  const PH="h1,h2,h3,footer,.lead,.sub,.hint,.cap,.lb,.pts b,.nuts b,.nlead,.nnote,.ndis,.talk b,.tcard .tx,.note,.chip,figcaption,blockquote,cite";
+  const SEG=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter("zh-Hant",{granularity:"word"}):null;
+  const TAILP=/^[，。、；：！？）」』％%)》.,!?;:…]+$/, HEADP=/^[（「『《(]+$/;
+  function phrase(e){ if(e.dataset.ph||!SEG||e.closest(".stage,svg,[contenteditable]")||e.querySelector("input,select,textarea")) return; e.dataset.ph=1;
+    const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT), ns=[]; let n; while(n=tw.nextNode()) if(n.textContent.trim().length>1&&!n.parentNode.closest(".nw,svg")) ns.push(n);
+    for(const nd of ns){ const parts=[]; let carry="";
+      for(const g of SEG.segment(nd.textContent)){ const w=g.segment;
+        if(TAILP.test(w)&&parts.length&&!/\s$/.test(parts[parts.length-1])) parts[parts.length-1]+=w;
+        else if(HEADP.test(w)) carry+=w; else { parts.push(carry+w); carry=""; } }
+      if(carry) parts.push(carry);
+      const CJ1=/^[\u4e00-\u9fff]{1,2}[，。、；：！？）」』]*$/;
+      for(let i=parts.length-1;i>0;i--){ if(CJ1.test(parts[i])&&/^[\u4e00-\u9fff]$/.test(parts[i-1])){ parts[i-1]+=parts[i]; parts.splice(i,1); } }
+      while(parts.length>1&&parts[parts.length-1].trim().length<4&&parts[parts.length-2].trim().length&&(parts[parts.length-2]+parts[parts.length-1]).length<=8&&nd===ns[ns.length-1]){ const l=parts.pop(); parts[parts.length-1]+=l; }
+      if(/flex|grid/.test(getComputedStyle(nd.parentNode).display)) continue;
+      if(parts.length<2) continue; const fr=document.createDocumentFragment();
+      for(const w of parts){ if(w.length>1&&w.trim()&&!/^[\x00-\x7f]+$/.test(w)){ const sp=document.createElement("nobr"); sp.className="nw"; sp.textContent=w; fr.appendChild(sp); } else fr.appendChild(document.createTextNode(w)); }
+      nd.parentNode.replaceChild(fr,nd); } }
+  let q=0; const run=()=>{ q=0; document.querySelectorAll(PH).forEach(e=>{ try{ phrase(e) }catch(_){} }); document.querySelectorAll(SEL).forEach(e=>{ try{ fix(e) }catch(_){} }); };
+  const kick=()=>{ if(!q) q=requestAnimationFrame(run); };
+  new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",kick); kick();
+})();
 </script>
 </body>
 </html>

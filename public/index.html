@@ -54,6 +54,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .brand em{font:italic 500 15px/1 var(--f-num);color:var(--gold);letter-spacing:.04em}
 .timer{font-size:13px;font-weight:500;letter-spacing:.18em;color:var(--muted)}
 p{margin:0}
+body{text-wrap:pretty;line-break:strict}
+footer,.hint,.lead,.sub,.center,.note,figcaption,.pname,.deal .dtext>*{text-wrap:balance}
 h1,h2,h3{font-family:var(--f-serif);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.02em}
 h1{font-size:clamp(32px,6vw,54px);line-height:1.25}
 h2{font-size:clamp(24px,4vw,34px);line-height:1.4}
@@ -1760,5 +1762,44 @@ document.addEventListener("keydown",e=>{
   b.addEventListener("click",()=>{ const now=Date.now(); n = now-t<700 ? n+1 : 1; t=now;
     if(n>=3){ n=0; history.replaceState(null,"",location.pathname+"#admin"); admin(); } }); })();
 if(FORUM) forum(); else if(!STORE && location.hash==="#admin") admin(); else if(!STORE && location.hash==="#owner") setup(); else intro();
+})();
+</script>
+<script>
+/* 斷行整理：段落最後幾個字綁在一起，不讓一兩個字單獨掉到下一行 */
+(function(){
+  const SEL="p,li,blockquote,cite,figcaption,small,footer,dd,.nuts span,.hint,.lead,.sub,.cap";
+  function fix(e){ if(e.dataset.nw||e.closest(".stage,svg,[contenteditable]")) return; e.dataset.nw=1;
+    if(e.querySelector("p,li,ul,ol,div,input,select,textarea,button,cite,.nw")) return;
+    if((e.textContent||"").trim().length<14||/flex|grid/.test(getComputedStyle(e).display)) return;
+    const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT), ns=[]; let n; while(n=tw.nextNode()) if(n.textContent.trim()) ns.push(n);
+    let need=5;
+    for(let i=ns.length-1;i>=0&&need>0;i--){ const nd=ns[i], s=nd.textContent.replace(/\s+$/,""); if(!s) continue;
+      let k=Math.min(need,s.length), at=s.length-k;
+      while(at>0&&/[A-Za-z0-9.%]/.test(s[at])&&/[A-Za-z0-9.%]/.test(s[at-1])&&s.length-at<12) at--;
+      const tail=nd.splitText(at), sp=document.createElement("nobr"); sp.className="nw"; tail.parentNode.insertBefore(sp,tail); sp.appendChild(tail);
+      need-=k; }
+  }
+  /* 短文字（標題、說明、註腳）：用斷詞把每個詞綁在一起，換行只會落在詞與詞之間 */
+  const PH="h1,h2,h3,footer,.lead,.sub,.hint,.cap,.lb,.pts b,.nuts b,.nlead,.nnote,.ndis,.talk b,.tcard .tx,.note,.pname,.deal .dtext>*,.chip,figcaption,blockquote,cite";
+  const SEG=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter("zh-Hant",{granularity:"word"}):null;
+  const TAILP=/^[，。、；：！？）」』％%)》.,!?;:…]+$/, HEADP=/^[（「『《(]+$/;
+  function phrase(e){ if(e.dataset.ph||!SEG||e.closest(".stage,svg,[contenteditable]")||e.querySelector("input,select,textarea")) return; e.dataset.ph=1;
+    const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT), ns=[]; let n; while(n=tw.nextNode()) if(n.textContent.trim().length>1&&!n.parentNode.closest(".nw,svg")) ns.push(n);
+    for(const nd of ns){ const parts=[]; let carry="";
+      for(const g of SEG.segment(nd.textContent)){ const w=g.segment;
+        if(TAILP.test(w)&&parts.length&&!/\s$/.test(parts[parts.length-1])) parts[parts.length-1]+=w;
+        else if(HEADP.test(w)) carry+=w; else { parts.push(carry+w); carry=""; } }
+      if(carry) parts.push(carry);
+      const CJ1=/^[\u4e00-\u9fff]{1,2}[，。、；：！？）」』]*$/;
+      for(let i=parts.length-1;i>0;i--){ if(CJ1.test(parts[i])&&/^[\u4e00-\u9fff]$/.test(parts[i-1])){ parts[i-1]+=parts[i]; parts.splice(i,1); } }
+      while(parts.length>1&&parts[parts.length-1].trim().length<4&&parts[parts.length-2].trim().length&&(parts[parts.length-2]+parts[parts.length-1]).length<=8&&nd===ns[ns.length-1]){ const l=parts.pop(); parts[parts.length-1]+=l; }
+      if(/flex|grid/.test(getComputedStyle(nd.parentNode).display)) continue;
+      if(parts.length<2) continue; const fr=document.createDocumentFragment();
+      for(const w of parts){ if(w.length>1&&w.trim()&&!/^[\x00-\x7f]+$/.test(w)){ const sp=document.createElement("nobr"); sp.className="nw"; sp.textContent=w; fr.appendChild(sp); } else fr.appendChild(document.createTextNode(w)); }
+      nd.parentNode.replaceChild(fr,nd); } }
+  let q=0; const run=()=>{ q=0; document.querySelectorAll(PH).forEach(e=>{ try{ phrase(e) }catch(_){} }); document.querySelectorAll(SEL).forEach(e=>{ try{ fix(e) }catch(_){} }); };
+  const kick=()=>{ if(!q) q=requestAnimationFrame(run); };
+  new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",kick); kick();
 })();
 </script>
