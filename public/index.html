@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/i18n.js?v=1"></script>
 <title>60 秒健康選品</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="回答 9 題，立即得到適合您的保健與保養產品建議。">
@@ -20,10 +21,10 @@
 /* 主畫面圖示：主題調查用另一張圖；manifest 的 start_url 用目前網址，保留店家參數 */
 (function(){
   var q=new URLSearchParams(location.search), forum=q.get("s")&&q.get("v")==="forum", k=forum?"forum":"quiz",
-      name=forum?"醫學專題論壇":"健康選品";
+      name=(window.TR||String)(forum?"醫學專題論壇":"健康選品");
   ["32","192","180"].forEach(function(n){ var l=document.getElementById("ic"+n); if(l) l.href="/icons/"+k+"-"+n+".png"; });
   document.querySelector('meta[name="apple-mobile-web-app-title"]').content=name;
-  var o=location.origin, m={name:forum?"醫學專題論壇｜主題調查":"60 秒健康選品",short_name:name,start_url:location.href,scope:o+"/",
+  var o=location.origin, m={name:(window.TR||String)(forum?"醫學專題論壇｜主題調查":"60 秒健康選品"),short_name:name,start_url:location.href,scope:o+"/",
     display:"standalone",background_color:"#F3ECDC",theme_color:"#F3ECDC",
     icons:[{src:o+"/icons/"+k+"-192.png",sizes:"192x192",type:"image/png"},{src:o+"/icons/"+k+"-512.png",sizes:"512x512",type:"image/png"}]};
   var l=document.createElement("link"); l.rel="manifest"; l.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m)); document.head.appendChild(l);
@@ -519,7 +520,7 @@ footer.note .textlink{font-size:13px}
 
 <div class="wrap">
   <header class="top">
-    <div class="brand">健康選品 <em>Wellness Edit</em></div>
+    <div class="brand">健康選品 <em>60 秒問卷</em></div>
     <div class="timer" id="timer" aria-live="off"></div>
   </header>
   <main id="app" aria-live="polite"></main>
@@ -762,7 +763,7 @@ function intro(){
     <div class="poster">
       <img class="art" src="img/hero-art.webp?v=2" alt="新藝術風格插畫：手持草本精華瓶的女子" width="900" height="977" fetchpriority="high">
       <div class="ptext rise">
-        <span class="label">PERSONAL WELLNESS CONSULTATION</span>
+        <span class="label">個人保養諮詢</span>
         <h1>您想先照顧<br>自己的哪一面？</h1>
         <p class="lead">從您的作息、飲食，聊到您最在意的小事。答完後，您會看到為您挑選的三樣保養選品，以及每一樣入選的理由。</p>
         ${STORE?`<p class="host">這次陪您挑選的健康顧問是 <b class="hostname">${esc(hostName())}</b></p>
@@ -865,12 +866,17 @@ function followPlan(r){
 const CW=1080, PAD=84;
 function cimg(src){ return new Promise(res=>{ const im=new Image(); im.crossOrigin="anonymous"; const t=setTimeout(()=>res(null),5000);
   im.onload=()=>{clearTimeout(t);res(im)}; im.onerror=()=>{clearTimeout(t);res(null)}; im.src=src; }); }
-function wrapText(c,txt,w){ const out=[]; let line=""; const P="，。、；：！？）」』%"; const chars=[...String(txt)];
+function wrapText(c,txt,w){ txt=TR(txt); if(/ /.test(txt)&&!/[\u3400-\u9fff]/.test(txt)) return wrapWords(c,txt,w); const out=[]; let line=""; const P="，。、；：！？）」』%"; const chars=[...String(txt)];
   for(let k=0;k<chars.length;k++){ const ch=chars[k]; if(ch==="\n"){out.push(line);line="";continue;}
     const t=line+ch; if(c.measureText(t).width>w && line && !P.includes(ch)){
       const m=line.match(/[A-Za-z0-9.®™+\-]+$/); if(m&&m[0].length<line.length&&/[A-Za-z0-9]/.test(ch)){ out.push(line.slice(0,-m[0].length)); line=m[0]+ch; }
       else { out.push(line); line=ch; } } else line=t; }
   if(line) out.push(line); return out; }
+/* 英文：照單字斷行 */
+function wrapWords(c,txt,w){ const out=[]; String(txt).split("\n").forEach(par=>{ let line="";
+  par.split(/ +/).forEach(wd=>{ const t=line?line+" "+wd:wd; if(c.measureText(t).width>w&&line){ out.push(line); line=wd; } else line=t; }); out.push(line); }); return out; }
+const LOC=()=>window.I18N&&I18N.lang==="en"?"en-GB":"zh-TW";
+const LANGQ=s=>window.I18N&&I18N.lang==="en"?s+"lang=en":"";
 async function drawCard(kind,r){
   const HOST=r._host??CARD_HOST, pl=followPlan(r), font=(w,sz,fam)=>`${w} ${sz}px ${fam==="sans"?'"Noto Sans TC","PingFang TC",sans-serif':'"Noto Serif TC","Songti TC",serif'}`;
   /* 中文字型是分段載入的，先把這張圖卡會用到的字都載好，量字寬才準 */
@@ -883,13 +889,13 @@ async function drawCard(kind,r){
     ls.forEach(l=>{ y+=sz*lh; ops.push({k:"t",t:l,x:align==="center"?CW/2:x,y:y-sz*(lh-1)/2-sz*.18,f:font(w,sz,fam),col,align}); }); y+=gap; return ls.length; };
   const rule=(g=36)=>{ y+=g/2; ops.push({k:"r",y}); y+=g/2; };
   const label=(t)=>{ y+=12; text(t,26,{w:700,col:"#9C7A45",lh:1.5}); y+=8; };
-  const chips=(arr)=>{ c.font=font(500,30,"sans"); let x=PAD, row=y; const h=58; y+=0;
+  const chips=(arr)=>{ arr=arr.map(x=>TR(x)); c.font=font(500,30,"sans"); let x=PAD, row=y; const h=58; y+=0;
     arr.forEach(t=>{ const w=c.measureText(t).width+48; if(x+w>CW-PAD){ x=PAD; row+=h+14; }
       ops.push({k:"chip",x,y:row,w,h,t,f:font(500,30,"sans")}); x+=w+14; }); y=row+h+18; };
-  const kinds=["CUSTOMER RECORD","FOR YOU","FOLLOW-UP PLAN"], titles=["問卷紀錄",`${nmOf(r)||"您"}的保養選品`,"後續跟進建議"];
+  const kinds=["顧客檔案","專屬選品","跟進計畫"], titles=["問卷紀錄",`${nmOf(r)||"您"}的保養選品`,"後續跟進建議"];
   y=PAD+30; text(kinds[kind],24,{w:700,col:"#9C7A45",align:"center",lh:1.4});
   y+=6; text(titles[kind],kind===1?54:56,{w:700,fam:"serif",align:"center",lh:1.35});
-  const when=new Date(r.created_at).toLocaleString("zh-TW",{hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  const when=new Date(r.created_at).toLocaleString(LOC(),{hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
   if(kind===0) text(`${nmOf(r)||"（未填姓名）"}・${when}`,30,{col:"#55513F",align:"center"});
   if(kind===1) text(HOST?`由您的健康顧問 ${HOST} 為您整理`:"依照您的問卷回答挑選",28,{col:"#55513F",align:"center"});
   if(kind===2) text(`${nmOf(r)||"顧客"}・填寫於 ${when}${pl.ai?"・AI 整理":""}`,30,{col:"#55513F",align:"center"});
@@ -903,8 +909,8 @@ async function drawCard(kind,r){
   }
   if(kind===1){
     if(pl.f.length){ text("您最在意的保養重點",26,{w:700,col:"#9C7A45",align:"center",lh:1.5}); y+=8;
-      c.font=font(500,30,"sans"); const tw=pl.f.slice(0,4).reduce((s,t)=>s+c.measureText(t).width+48+14,-14); let x=(CW-tw)/2;
-      if(tw<CW-PAD*2){ pl.f.slice(0,4).forEach(t=>{ const w=c.measureText(t).width+48; ops.push({k:"chip",x,y,w,h:58,t,f:font(500,30,"sans")}); x+=w+14; }); y+=58+22; } else chips(pl.f.slice(0,4)); }
+      const pf=pl.f.slice(0,4).map(x=>TR(x)); c.font=font(500,30,"sans"); const tw=pf.reduce((s,t)=>s+c.measureText(t).width+48+14,-14); let x=(CW-tw)/2;
+      if(tw<CW-PAD*2){ pf.forEach(t=>{ const w=c.measureText(t).width+48; ops.push({k:"chip",x,y,w,h:58,t,f:font(500,30,"sans")}); x+=w+14; }); y+=58+22; } else chips(pl.f.slice(0,4)); }
     for(const [ix,x] of pl.rc.entries()){
       const p=P.find(q=>q.h===x.handle)||P.find(q=>q.n===x.name);
       y+=ix?26:10; const top=y, IMG=ix===0?260:200, tx=PAD+40+IMG+40, mw=CW-tx-PAD-36;
@@ -949,7 +955,7 @@ async function drawCard(kind,r){
     else if(o.k==="line"){ if(!o.last){ g.strokeStyle="#DCCDAE"; g.lineWidth=3; g.beginPath(); g.moveTo(o.x,o.y1); g.lineTo(o.x,o.y2+20); g.stroke(); } }
     else if(o.k==="quote"){ g.fillStyle="#EEF0E0"; rr(PAD,o.y,CW-PAD*2,o.h,24); g.fill(); g.fillStyle="#34503F"; g.fillRect(PAD,o.y+18,6,o.h-36); }
   }
-  g.font=font(500,22,"sans"); g.fillStyle="#9C7A45"; g.textAlign="center"; g.fillText("60 秒健康選品・Wellness Edit",CW/2,H-58);
+  g.font=font(500,22,"sans"); g.fillStyle="#9C7A45"; g.textAlign="center"; g.fillText(TR("60 秒健康選品"),CW/2,H-58);
   return {cv,pl};
 }
 const CARD_HINT=["這張留給您自己存檔，記錄顧客填過的內容","這張可以直接傳給顧客","這張是給您自己看的跟進建議，依顧客的作答整理"];
@@ -964,7 +970,7 @@ async function showCard(body,kind){
   body._cards=body._cards||{};
   if(kind===2 && CARD_AUTH && !r._ai && !r._aiTried && !body._cards[2]){ r._aiTried=1;
     view.innerHTML=`<div class="cload">AI 正在依照顧客的作答撰寫跟進建議…<br><small>第一次大約需要 10 到 40 秒</small></div>`;
-    try{ r._ai=(await api(`/api/owners/${encodeURIComponent(CARD_AUTH.slug)}/results/${r.id}/ai-follow`,{method:"POST",headers:authH(CARD_AUTH.token)})).plan; }
+    try{ r._ai=(await api(`/api/owners/${encodeURIComponent(CARD_AUTH.slug)}/results/${r.id}/ai-follow${LANGQ("?")}`,{method:"POST",headers:authH(CARD_AUTH.token)})).plan; }
     catch(x){ r._aiErr=x.msg||"連線失敗"; } }
   if(kind===2) body.querySelector("[data-chint]").textContent = r._ai ? "AI 依這位顧客的作答寫的跟進建議，給您自己參考" : (CARD_AUTH&&r._aiErr ? `AI 暫時無法使用，先顯示一般版建議（${r._aiErr.slice(0,40)}）` : CARD_HINT[2]);
   if(!body._cards[kind]){ view.innerHTML=`<div class="cload">圖卡製作中…</div>`;
@@ -981,6 +987,7 @@ async function shareCard(body){
   const r=REC_BY_ID[body.dataset.rid]; return saveImage(cd,`${nmOf(r)||"顧客"}_${CARD_FILE[kind]}.png`);
 }
 async function saveImage(cd,name){
+  name=TR(name);
   if(cd.blob && navigator.canShare){ const file=new File([cd.blob],name,{type:"image/png"});
     if(navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; } } }
   const a=document.createElement("a"); a.href=cd.url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("圖片已下載");
@@ -997,7 +1004,7 @@ function cardsWire(root){
     if(e.target.closest("[data-cshare]")){ shareCard(b); return; }
     if(e.target.closest("[data-cagain]")){ const r=REC_BY_ID[b.dataset.rid]; if(!r||!CARD_AUTH) return;
       b.querySelector(".cview").innerHTML=`<div class="cload">AI 重新撰寫中…</div>`;
-      api(`/api/owners/${encodeURIComponent(CARD_AUTH.slug)}/results/${r.id}/ai-follow?again=1`,{method:"POST",headers:authH(CARD_AUTH.token)})
+      api(`/api/owners/${encodeURIComponent(CARD_AUTH.slug)}/results/${r.id}/ai-follow?again=1${LANGQ("&")}`,{method:"POST",headers:authH(CARD_AUTH.token)})
         .then(j=>{ r._ai=j.plan; r._aiErr=""; },x=>{ toast("AI 暫時無法產生："+(x.msg||"連線失敗")); })
         .then(()=>{ delete b._cards[2]; showCard(b,2); }); return; }
     if(e.target.closest("[data-ccopy]")){ const pl=b._cards?.[2]?.pl; if(pl) copyText(pl.opener,"已複製開場訊息，可以再依自己的語氣修改"); } });
@@ -1026,7 +1033,7 @@ const ownerLabel = o => o.name || o.slug;
 function dropSession(slug){ saveSessions(sessions().filter(x=>x.slug.toLowerCase()!==slug.toLowerCase())); }
 const authH = t=>({authorization:"Bearer "+t});
 const storeLink = slug => location.origin+location.pathname+"?"+new URLSearchParams({s:slug}).toString();
-const fmtTime = ms => new Date(ms).toLocaleString("zh-TW",{hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+const fmtTime = ms => new Date(ms).toLocaleString(LOC(),{hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 
 async function setup(){
   i=-1; setTimer("店主專區");
@@ -1068,7 +1075,7 @@ function cloudHome(view, prefill){
   const list=sessions();
   const tab = view || (list.length?"list":"login");
   app.innerHTML = `<section class="setup fade">
-    <span class="label">FOR STORE OWNERS</span>
+    <span class="label">店主專用</span>
     <h2 tabindex="-1">店主專區</h2>
     <p class="hint">登入後可以顯示專屬 QR Code、查看顧客的測驗紀錄。資料存在網站的資料庫，換手機或電腦登入就能看到。</p>
     <div class="tabs" role="tablist">
@@ -1148,7 +1155,7 @@ async function dashboard(sess, owner){
     <div class="ohead">
       <img class="oart" src="img/owner-host.webp" alt="" aria-hidden="true">
       <div class="otext">
-        <span class="label" id="olabel">STORE · ${esc(ownerLabel(owner))}</span>
+        <span class="label" id="olabel">店舖 · ${esc(ownerLabel(owner))}</span>
         <h2 tabindex="-1" id="oh2">${esc(ownerLabel(owner))} 的店主專區</h2>
         <p class="note">點下面的圖示，切換要做的事。</p>
       </div>
@@ -1201,7 +1208,7 @@ async function dashboard(sess, owner){
   document.getElementById("ef").onsubmit=async e=>{ e.preventDefault(); const f=readOwnerFields(false); if(!f) return;
     const es=document.getElementById("es"); es.className="status"; es.textContent="儲存中…";
     try{ owner=(await api("/api/owners/"+encodeURIComponent(owner.slug),{method:"PUT",headers:authH(sess.token),body:JSON.stringify(f)})).owner; es.className="status ok"; es.textContent="已儲存"; document.getElementById("pw").value=""; nameSession(owner.slug, owner.name);
-      document.getElementById("oh2").textContent=`${ownerLabel(owner)} 的店主專區`; document.getElementById("olabel").textContent=`STORE · ${ownerLabel(owner)}`; }
+      document.getElementById("oh2").textContent=`${ownerLabel(owner)} 的店主專區`; document.getElementById("olabel").textContent=`店舖 · ${ownerLabel(owner)}`; }
     catch(x){ es.textContent=x.msg||"儲存失敗"; } };
   forumPanel(owner, sess);
   try{
@@ -1246,7 +1253,7 @@ function forum(){
   app.innerHTML=`<section class="fz fade">
     <div class="fz-head has-art rise">
       <img class="fz-art" src="img/forum-hero.webp" alt="慕夏風格插畫：女子在桌前翻閱植物圖鑑，桌上有花草茶與藍莓" width="1400" height="788" fetchpriority="high">
-      <span class="label">PRODUCT FORUM · 主題調查</span>
+      <span class="label">產品專題會 · 主題調查</span>
       <h1>醫學專題論壇</h1>
       <span class="tag">健康新知 × 營養科學 × 生活應用</span>
       <i class="rule" aria-hidden="true"></i>
@@ -1286,7 +1293,7 @@ function forum(){
 function forumDone(){
   const host=hostName();
   app.innerHTML=`<section class="fz fade"><div class="fz-head fz-done rise">
-      <span class="label">THANK YOU</span>
+      <span class="label">謝謝您</span>
       <h1 tabindex="-1">謝謝您，<span class="nb">${esc(fzName)}</span></h1>
       <i class="rule" aria-hidden="true"></i>
       <p class="lead">已經把您想聽的主題<br>交給 <b class="hostname nb">${esc(host)}</b>，<span class="nb">專題會見！</span></p>
@@ -1324,9 +1331,9 @@ async function forumCard(host){
   g.strokeStyle="rgba(156,122,69,.45)"; g.lineWidth=1.5; rr(46,46,W-92,H-92,32); g.stroke();
   const [corner,div,...ics]=await Promise.all([cimg("img/corner.webp"),cimg("img/divider.webp"),...fzPick.map(n=>cimg(`img/topic-${String(n).padStart(2,"0")}.webp`))]);
   if(corner){ g.drawImage(corner,34,34,150,150); g.save(); g.translate(W-34,34); g.scale(-1,1); g.drawImage(corner,0,0,150,150); g.restore(); }
-  const T=(t,y,f,col,al="center",x=W/2)=>{ g.font=f; g.fillStyle=col; g.textAlign=al; g.textBaseline="alphabetic"; g.fillText(t,x,y); };
-  let y=PD+60; T("FORUM SURVEY",y,F(700,26,"sans"),"#9C7A45"); y+=84; T("我想聽的專題主題",y,F(700,58),"#2B2A22");
-  y+=56; T(`${fzName}・填寫於 ${new Date().toLocaleDateString("zh-TW")}`,y,F(500,28,"sans"),"#55513F");
+  const T=(t,y,f,col,al="center",x=W/2)=>{ g.font=f; g.fillStyle=col; g.textAlign=al; g.textBaseline="alphabetic"; g.fillText(TR(t),x,y); };
+  let y=PD+60; T(TR("主題調查回覆"),y,F(700,26,"sans"),"#9C7A45"); y+=84; T(TR("我想聽的專題主題"),y,F(700,58),"#2B2A22");
+  y+=56; T(TR(`${fzName}・填寫於 ${new Date().toLocaleDateString(LOC())}`),y,F(500,28,"sans"),"#55513F");
   y+=24; if(div){ const w=420,h=w*div.height/div.width; g.drawImage(div,(W-w)/2,y,w,h); } y+=60;
   items.forEach((it,k)=>{ const im=ics[k]; if(im) g.drawImage(im,PD,y,IC,IC);
     let ty=y+44; it.a.forEach(l=>{ T(l,ty,F(600,38),"#2B2A22","left",PD+IC+36); ty+=54; }); ty-=8; it.b.forEach(l=>{ T(l,ty,F(500,28,"sans"),"#55513F","left",PD+IC+36); ty+=42; });
@@ -1401,7 +1408,7 @@ async function admin(){
   i=-1; setTimer("總後台");
   const key=adminKey();
   if(!key){
-    app.innerHTML=`<section class="setup fade"><span class="label">ADMIN</span><h2 tabindex="-1">總後台</h2>
+    app.innerHTML=`<section class="setup fade"><span class="label">管理後台</span><h2 tabindex="-1">總後台</h2>
       <form id="af" class="sform" novalidate><div class="field" style="max-width:420px"><label for="ak">管理密鑰（Cloudflare 裡設定的 ADMIN_KEY）</label><input id="ak" type="password" autocomplete="current-password"></div>
       <span class="err" id="e-ak"></span><div class="actions"><button class="btn" type="submit">進入</button></div></form></section>`;
     document.getElementById("af").onsubmit=e=>{ e.preventDefault(); try{sessionStorage.setItem("hq:admin",document.getElementById("ak").value.trim())}catch(_){} admin(); };
@@ -1416,7 +1423,7 @@ async function admin(){
   let filter="";
   const rows=()=>d.results.filter(r=>!filter||(r.store||"").toLowerCase()===filter).map(r=>recCard(r,"dr",true)).join("");
   const draw=()=>{
-    app.innerHTML=`<section class="setup fade"><span class="label">ADMIN</span><h2 tabindex="-1">總後台</h2>
+    app.innerHTML=`<section class="setup fade"><span class="label">管理後台</span><h2 tabindex="-1">總後台</h2>
       <div class="olist"><h3>店主（${d.owners.length}）</h3><div class="rtable-wrap"><table class="rtable"><thead><tr><th>店舖</th><th>Email</th><th>會員編號</th><th>顧客數</th><th>建立</th><th></th></tr></thead><tbody>${
         d.owners.map(o=>`<tr><td><button class="textlink" data-f="${esc(o.slug)}">${esc(o.slug)}</button>${o.display_name?`<br><small>${esc(o.display_name)}</small>`:""}</td><td>${esc(o.email)}</td><td>${esc(o.credit_user||"")}</td><td class="num">${cnt[o.slug.toLowerCase()]||0}</td><td class="num">${fmtTime(o.created_at)}</td><td><button class="textlink" data-do="${esc(o.slug)}">刪除</button></td></tr>`).join("")||`<tr><td colspan="6">還沒有店主</td></tr>`}</tbody></table></div></div>
       <div class="olist"><h3>顧客測驗紀錄${filter?`・${esc(filter)}　<button class="textlink" data-f="">看全部</button>`:""}</h3><div class="rcards">${rows()||`<p class="hint" style="padding-top:12px">沒有紀錄</p>`}</div></div>
@@ -1443,7 +1450,7 @@ function setupLocal(editIx){
   i=-1; setTimer("店主專區");
   const list=owners(), editing = Number.isInteger(editIx) ? list[editIx] : null, o = editing||{};
   app.innerHTML = `<section class="setup fade">
-    <span class="label">FOR STORE OWNERS</span>
+    <span class="label">店主專用</span>
     <h2 tabindex="-1">店主專區</h2>
     <p class="hint">選擇店主後會顯示專屬 QR Code。顧客用自己的手機掃描就能作答，推薦產品會連到該店主的店舖，結果也會寄到店主的 Email。</p>
     ${list.length?`<div class="olist"><h3>已儲存的店主</h3>${list.map((x,ix)=>`
@@ -1500,7 +1507,7 @@ function qrView(o){
   let svg="";
   try{ if(window.qrcode){ const q=qrcode(0,"M"); q.addData(link); q.make(); svg=q.createSvgTag({cellSize:8,margin:2,scalable:true}); } }catch(e){ svg=""; }
   app.innerHTML = `<section class="qrv fade">
-    <span class="label">SCAN TO START</span>
+    <span class="label">掃描開始</span>
     <h2 tabindex="-1">用手機掃描，開始健康測驗</h2>
     <p class="host">健康顧問：<b>${esc(o.s)}</b></p>
     <div class="qrbox">${svg||`<p class="note">QR Code 載入失敗，請重新整理頁面，或直接複製下方連結傳給顧客。</p>`}</div>
@@ -1541,7 +1548,7 @@ function render(){
   const qs = visible(), q = qs[i];
   if(!q){ return result(); }
   const total = qs.length, cur = ans[q.id];
-  setTimer(`QUESTION ${String(i+1).padStart(2,"0")}`);
+  setTimer(`第 ${String(i+1).padStart(2,"0")} 題`);
   const last = i===total-1;
   const two = q.opts.length>6 && q.opts.every(o=>!o.sub && o.l.length<=6);
   const p0 = render._pct||0, p1 = (i+1)/total*100; render._pct=p1;
@@ -1670,7 +1677,7 @@ function result(){
   const medals = R.needs.filter(([t])=>medalSrc(t)).slice(0,3);
   app.innerHTML = `<section class="res">
     <div class="rhead">
-      <span class="label">YOUR WELLNESS PROFILE</span>
+      <span class="label">您的保養輪廓</span>
       <h2 tabindex="-1">${R.needs.length?`為您挑選，<br>從您最在意的「${esc(NEED[R.needs[0][0]])}」開始`:"為您的日常，<br>挑一份簡單的基礎保養"}</h2>
   ${medals.length?`<div class="medals" aria-label="您的保養重點">${medals.map(([t])=>`<div class="medal"><img src="${medalSrc(t)}" alt="" width="240" height="240"><span>${esc(NEED[t])}</span></div>`).join("")}</div>`:""}
       <p class="sub">謝謝您分享自己的日常。這三樣選品，是依照您的回答挑出的。每一樣都附上理由，讓您按自己的需要慢慢選。</p>
@@ -1682,7 +1689,7 @@ function result(){
     ${deal(R)}
     <div class="closing">
       <div class="sync" style="justify-content:space-between">
-        <span class="label">SHARE</span>
+        <span class="label">分享</span>
         <p class="note">${STORE?`<span class="status" id="ms">正在將您的選品結果傳給 ${esc(hostName())}…</span>`:"您可以複製這份結果，留給自己，或分享給想一起討論的顧問或朋友。"}</p>
         <div class="actions"><button class="btn" id="copy">複製我的結果</button><button class="back" id="again">重新填寫問卷</button></div>
       </div>
@@ -1723,7 +1730,7 @@ function deal(R){
   const n = STORE ? esc(hostName()) : "介紹您來的顧問";
   const line = DEAL_LINES[Math.floor(Math.random()*DEAL_LINES.length)](n);
   return `<div class="deal"><img class="art" src="img/deal.webp" alt="" loading="lazy" width="360" height="360"><div class="dtext">
-    <span class="label">SPECIAL OFFER</span>
+    <span class="label">專屬優惠</span>
     <p class="dealh">${line}</p>
     <p class="note">今天先看看也很好。您可以把結果留著，等有興趣或有疑問時，再找${n}聊聊。</p>
     <div class="actions">
@@ -1740,9 +1747,9 @@ function copy(rec){
   const txt = `【健康選品 測驗結果】\n保養重點：${rec.focus.join("、")}\n` +
     rec.recommendations.map((r,ix)=>`${ix+1}. ${r.name}（符合 ${r.match}%）\n   ${r.url}`).join("\n");
   const done=()=>toast("已複製！可以貼到 LINE，分享給您的顧問或朋友。");
-  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(txt).then(done,()=>fallback(txt)); } else fallback(txt);
+  const tt=TR(txt); if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(tt).then(done,()=>fallback(tt)); } else fallback(tt);
 }
-function copyText(txt,msg){ if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>fallback(txt)); } else fallback(txt); }
+function copyText(txt,msg){ txt=TR(txt); if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>fallback(txt)); } else fallback(txt); }
 function fallback(txt){
   const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;opacity:0";
   document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy")}catch(e){}
@@ -1761,6 +1768,12 @@ document.addEventListener("keydown",e=>{
   b.style.userSelect="none"; b.style.webkitUserSelect="none";
   b.addEventListener("click",()=>{ const now=Date.now(); n = now-t<700 ? n+1 : 1; t=now;
     if(n>=3){ n=0; history.replaceState(null,"",location.pathname+"#admin"); admin(); } }); })();
+/* 切換中／EN：已經畫好的圖卡要依新語言重畫 */
+window.addEventListener("hq:lang",()=>{
+  Object.values(REC_BY_ID).forEach(r=>{ r._ai=null; r._aiTried=0; r._aiErr=""; });
+  document.querySelectorAll(".rc-body").forEach(b=>{ if(b._cards){ b._cards={}; const d=b.closest(".rcard"); if(d&&d.open) showCard(b,+b.querySelector('[aria-selected="true"]').dataset.card); } });
+  if(app.querySelector(".fz-done")) forumDone();
+});
 if(FORUM) forum(); else if(!STORE && location.hash==="#admin") admin(); else if(!STORE && location.hash==="#owner") setup(); else intro();
 })();
 </script>
@@ -1797,7 +1810,8 @@ if(FORUM) forum(); else if(!STORE && location.hash==="#admin") admin(); else if(
       if(parts.length<2) continue; const fr=document.createDocumentFragment();
       for(const w of parts){ if(w.length>1&&w.trim()&&!/^[\x00-\x7f]+$/.test(w)){ const sp=document.createElement("nobr"); sp.className="nw"; sp.textContent=w; fr.appendChild(sp); } else fr.appendChild(document.createTextNode(w)); }
       nd.parentNode.replaceChild(fr,nd); } }
-  let q=0; const run=()=>{ q=0; document.querySelectorAll(PH).forEach(e=>{ try{ phrase(e) }catch(_){} }); document.querySelectorAll(SEL).forEach(e=>{ try{ fix(e) }catch(_){} }); };
+  let q=0; const run=()=>{ q=0; if(document.documentElement.lang==="en") return;   /* 英文模式不用：英文照單字自然換行 */
+    document.querySelectorAll(PH).forEach(e=>{ try{ phrase(e) }catch(_){} }); document.querySelectorAll(SEL).forEach(e=>{ try{ fix(e) }catch(_){} }); };
   const kick=()=>{ if(!q) q=requestAnimationFrame(run); };
   new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("DOMContentLoaded",kick); kick();

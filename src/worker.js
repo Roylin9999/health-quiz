@@ -88,7 +88,12 @@ function ownerPrivate(o) { return { ...ownerPublic(o), email: o.email }; }
 
 /* ---------- AI 跟進建議：MiniMax（中國站 api.minimaxi.com），金鑰放在 Cloudflare 秘密變數 MINIMAX_KEY ---------- */
 const AI_MODELS = ["MiniMax-M2.5", "MiniMax-M2.1", "MiniMax-M2"];
-const AI_BANNED = /治療|治癒|根治|療效|療程|預防|防止|疾病|病症|藥效|保證|一定會|改善.{0,4}(症|病)/;
+const AI_BANNED_ZH = /治療|治癒|根治|療效|療程|預防|防止|疾病|病症|藥效|保證|一定會|改善.{0,4}(症|病)/;
+// 英文版（網站切換成 EN 時，AI 用英文寫）也擋掉治療、預防疾病類的字眼
+const AI_BANNED_EN = /\b(cur(e|es|ed|ing)|treat(s|ed|ing|ment|ments)?|heal(s|ed|ing)?|prevent(s|ed|ing|ion)?|diseases?|illness(es)?|therap(y|ies|eutic)|guarantee(s|d)?|diagnos(e|is|ed))\b/i;
+const AI_BANNED = { test: x => AI_BANNED_ZH.test(x) || AI_BANNED_EN.test(x) };
+/* 網站切換成英文時，附在提示詞最後：請 AI 改用英文寫，JSON 欄位不變 */
+const EN_NOTE = "\n\n【語言】這位讀者使用英文介面（香港、馬來西亞的夥伴）。請改用自然、口語、簡單的英文撰寫所有內容，用 you 稱呼對方；JSON 欄位名稱維持不變。steps 的 d 請寫 Today、Day 3、Day 7、Day 14、Day 21。英文同樣不可以出現 cure、treat、prevent、disease、guarantee 等字眼。";
 const AI_SYSTEM = `你是台灣美安夥伴的健康保養跟進教練，幫店主規劃如何關心做過「60 秒健康選品」問卷的顧客。
 規則：
 1. 一律使用繁體中文、台灣用語，語氣溫暖、真誠、不推銷感。
@@ -123,7 +128,7 @@ function aiParse(txt) {
   if (steps.length < 3 || !ok(j.opener)) throw new Error("AI 回覆格式不符或用詞不合規");
   return { summary: ok(j.summary) ? String(j.summary).slice(0, 60) : "", steps, notes, opener: String(j.opener).slice(0, 260) };
 }
-async function aiFollow(env, owner, row) {
+async function aiFollow(env, owner, row, en) {
   const J = v => { try { return JSON.parse(v || "null"); } catch (e) { return null; } };
   const an = J(row.answers) || {}, rc = J(row.recommendations) || [], f = J(row.focus) || [];
   const user = `店主稱呼：${owner.display_name || owner.slug}
@@ -132,7 +137,7 @@ async function aiFollow(env, owner, row) {
 系統推薦產品：${rc.map((x, i) => `${i + 1}. ${x.name}`).join("；") || "無"}
 問卷作答：
 ${Object.entries(an).map(([k, v]) => `- ${k}：${[].concat(v).join("、")}`).join("\n") || "（沒有作答紀錄）"}
-請依照這位顧客的作答，規劃今天、第 3、7、14、21 天的跟進。`;
+請依照這位顧客的作答，規劃今天、第 3、7、14、21 天的跟進。` + (en ? EN_NOTE : "");
   const errs = [];
   for (const model of [env.MINIMAX_MODEL, ...AI_MODELS].filter(Boolean)) {
     try { const plan = aiParse(await aiCall(env, model, user)); plan.model = model; return plan; }
@@ -170,6 +175,7 @@ const CHAT_SYSTEM = `你是「專題會小幫手」，代替店主回答朋友�
 4. 對方描述明顯不舒服、正在看醫生或吃藥，請溫和地建議先跟醫師或藥師討論。
 5. 不要推薦或比較任何產品品牌與價格；想了解產品時，請對方直接問店主。
 6. 不要捏造數字、研究或講師沒說過的話。只輸出回答本身。`;
+const CHAT_SAFE_EN = "This question involves your personal health, so it's best to talk to a doctor or pharmacist first. The forum's key points are all on this page, and you're welcome to ask the advisor who invited you. They'll help you find a daily routine that suits you.";
 const CHAT_SAFE = "這個問題牽涉到個人的身體狀況，建議先跟醫師或藥師聊聊會比較安心。專題會的重點整理都在這一頁，也歡迎直接問邀請您的顧問，他會陪您一起找到適合的日常保養方式。";
 
 async function meRow(env, token) {
@@ -184,13 +190,13 @@ async function aiFirst(env, fn) {
   }
   throw new Error(errs.join(" | "));
 }
-async function meLetter(env, row, content) {
+async function meLetter(env, row, content, en) {
   const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
   const user = `店主稱呼：${row.host_name || row.store}
 朋友姓名：${row.name}
 朋友勾選的主題：
 ${picks.map(n => topicBrief(T.find(t => t.no === n) || { no: n, title: "主題 " + n, sub: "" })).join("\n\n")}
-朋友留言「還想多聽」：${row.note || "（沒有留言）"}`;
+朋友留言「還想多聽」：${row.note || "（沒有留言）"}` + (en ? EN_NOTE : "");
   return aiFirst(env, async model => {
     const j = JSON.parse((s => s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1))(stripThink(await aiCall(env, model, user, LETTER_SYSTEM, 1500))));
     const ok = x => typeof x === "string" && x.trim() && !AI_BANNED.test(x);
@@ -371,11 +377,14 @@ async function api(request, env, url, ctx) {
     if (!row) return err(404, "找不到這個專屬頁");
     const content = await forumContent(env, url.origin);
     const old = (() => { try { return JSON.parse(row.ai_letter || "null"); } catch (e) { return null; } })();
-    if (old && old.v === (content?.version || "")) return json({ ok: true, letter: old, cached: true });
+    const en = url.searchParams.get("lang") === "en";   // 英文版另外存在 ai_letter.en
+    const cur = en ? old?.en : old;
+    if (cur && cur.letter && cur.v === (content?.version || "")) return json({ ok: true, letter: cur, cached: true });
     if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
     try {
-      const letter = await meLetter(env, row, content);
-      await env.DB.prepare("UPDATE forum SET ai_letter = ? WHERE id = ?").bind(JSON.stringify(letter), row.id).run();
+      const letter = await meLetter(env, row, content, en);
+      const save = en ? { ...(old || {}), en: letter } : { ...letter, en: old?.en };
+      await env.DB.prepare("UPDATE forum SET ai_letter = ? WHERE id = ?").bind(JSON.stringify(save), row.id).run();
       return json({ ok: true, letter });
     } catch (e) { return err(502, "AI 暫時無法產生：" + String(e.message).slice(0, 300)); }
   }
@@ -393,7 +402,8 @@ async function api(request, env, url, ctx) {
     const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
     const focus = Number(b.topic) || 0;
     const ctxTopics = [...new Set([focus, ...picks].filter(n => n >= 1 && n <= 15))];
-    const sys = CHAT_SYSTEM + `\n\n店主稱呼：${row.host_name || row.store}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
+    const en = b.lang === "en";
+    const sys = CHAT_SYSTEM + (en ? EN_NOTE.replace("JSON 欄位名稱維持不變。steps 的 d 請寫 Today、Day 3、Day 7、Day 14、Day 21。", "") : "") + `\n\n店主稱呼：${row.host_name || row.store}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
       ctxTopics.map(n => topicBrief(T.find(t => t.no === n), n === focus || ctxTopics.length <= 3)).filter(Boolean).join("\n\n");
     const { results: hist } = await env.DB.prepare("SELECT role, text FROM forum_chat WHERE forum_id = ? ORDER BY id DESC LIMIT 6").bind(row.id).all();
     const msgs = hist.reverse().map(h => ({ role: h.role === "q" ? "user" : "assistant", content: h.text })).concat({ role: "user", content: q });
@@ -405,7 +415,7 @@ async function api(request, env, url, ctx) {
         return a;
       });
     } catch (e) { return err(502, "小幫手暫時沒有回應，請稍後再試"); }
-    if (AI_BANNED.test(answer)) answer = CHAT_SAFE;
+    if (AI_BANNED.test(answer)) answer = en ? CHAT_SAFE_EN : CHAT_SAFE;
     const now = Date.now();
     await env.DB.batch([
       env.DB.prepare("INSERT INTO forum_chat (forum_id, role, text, created_at) VALUES (?, 'q', ?, ?)").bind(row.id, q, now),
@@ -505,11 +515,15 @@ async function api(request, env, url, ctx) {
     if (!o) return err(401, "請重新登入");
     const row = await env.DB.prepare("SELECT id, customer, focus, recommendations, answers, ai_follow FROM results WHERE id = ? AND store = ?").bind(+mm[2], o.slug).first();
     if (!row) return err(404, "找不到這筆紀錄");
-    if (row.ai_follow && !url.searchParams.get("again")) return json({ ok: true, plan: JSON.parse(row.ai_follow), cached: true });
+    const en = url.searchParams.get("lang") === "en";   // 英文版另外存在 ai_follow.en
+    const old = (() => { try { return JSON.parse(row.ai_follow || "null"); } catch (e) { return null; } })();
+    const cur = en ? old?.en : old;
+    if (cur && cur.steps && !url.searchParams.get("again")) return json({ ok: true, plan: cur, cached: true });
     if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
     try {
-      const plan = await aiFollow(env, o, row);
-      await env.DB.prepare("UPDATE results SET ai_follow = ? WHERE id = ?").bind(JSON.stringify(plan), row.id).run();
+      const plan = await aiFollow(env, o, row, en);
+      const save = en ? { ...(old || {}), en: plan } : { ...plan, en: old?.en };
+      await env.DB.prepare("UPDATE results SET ai_follow = ? WHERE id = ?").bind(JSON.stringify(save), row.id).run();
       return json({ ok: true, plan });
     } catch (e) { return err(502, "AI 暫時無法產生：" + String(e.message).slice(0, 300)); }
   }

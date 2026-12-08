@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/i18n.js?v=1"></script>
 <title>醫學專題論壇</title>
 <meta name="description" content="產品專題會 15 大健康主題：講師介紹與分享重點。">
 <meta property="og:title" content="醫學專題論壇｜主題分享">
@@ -261,7 +262,7 @@ footer{font-size:12.5px;line-height:1.85;text-align:center;color:var(--muted);op
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a class="brand" href="/topics">醫學專題論壇 <em>Forum</em></a><a class="crumb" id="crumb" href="/topics">主題總覽</a></header>
+  <header class="top"><a class="brand" href="/topics">醫學專題論壇 <em>主題分享</em></a><a class="crumb" id="crumb" href="/topics">主題總覽</a></header>
   <main id="app" aria-live="polite"><p class="muted center" style="padding:40px 0">載入中…</p></main>
   <footer>專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議；身體有狀況請先請教醫師。<br>保健食品不能取代均衡飲食與規律作息。</footer>
 </div>
@@ -283,7 +284,10 @@ const readKey=t=>"forum:read:"+t;
 const getRead=t=>{ try{ return JSON.parse(localStorage.getItem(readKey(t))||"[]") }catch(e){ return [] } };
 const markRead=(t,n)=>{ try{ const a=getRead(t); if(!a.includes(n)){ a.push(n); localStorage.setItem(readKey(t),JSON.stringify(a)); } }catch(e){} };
 let C=null;
-async function content(){ if(C) return C; const r=await fetch("/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
+const EN=()=>window.I18N&&I18N.lang==="en";
+async function content(){ if(C) return C; const r=await fetch(EN()?"/forum/content.en.json":"/forum/content.json",{cache:"no-cache"}); C=await r.json(); return C; }
+/* 切換中／EN：講師內容換成另一種語言的檔案，再重畫目前這一頁 */
+window.addEventListener("hq:lang",async()=>{ C=null; try{ await content(); }catch(e){ return; } route(); });
 const T=n=>C.topics.find(t=>t.no===n);
 const hl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<mark class="key">$1</mark>');   /* **重點句** → 粗體螢光標示 */
 const ptxt=x=>typeof x==="string"?{h:x,p:"",v:null}:{h:x.h||"",p:x.p||"",v:x.v||null};
@@ -418,7 +422,7 @@ function hub(){
   app.innerHTML=`<section class="wrap fade" style="gap:22px">
     <div class="hero art">
       <img class="banner" src="/img/forum-hero.webp" alt="慕夏風格插畫：女子在桌前翻閱植物圖鑑，桌上有花草茶與藍莓" width="1400" height="788" fetchpriority="high">
-      <span class="label">PRODUCT FORUM</span>
+      <span class="label">產品專題會</span>
       <h1>${esc(C.event.name)}</h1>
       <span class="tag">${esc(C.event.tagline)}</span>
       <i class="rule" aria-hidden="true"></i>
@@ -445,7 +449,7 @@ function topic(n){
   app.innerHTML=`<section class="wrap fade" style="gap:22px">
     <div class="hero">
       <img class="medal" src="${icon(n)}" alt="" width="240" height="240">
-      <span class="no">TOPIC ${pad(n)}</span>
+      <span class="no">主題 ${pad(n)}</span>
       <h1>${esc(t.title)}</h1>
       <i class="rule" aria-hidden="true"></i>
       ${t.talk?`<p class="talk">專題會講題<b>${esc(t.talk)}</b></p>`:""}
@@ -454,21 +458,21 @@ function topic(n){
       ${t.ready?"":`<span class="chip">講師重點整理中，專題會後更新</span>`}
     </div>
     <div class="card">
-      <div class="sec"><h2>講師介紹</h2><span>SPEAKER</span></div>
+      <div class="sec"><h2>講師介紹</h2><span>講師</span></div>
       ${sp.name?`<div class="spk"><img class="pic" src="${sp.photo?`/forum/speakers/${esc(sp.photo)}`:icon(n)}" alt="${esc(sp.name)}" width="88" height="88">
         <div><div class="nm">${esc(sp.name)}</div>${sp.title?`<div class="tt">${esc(sp.title)}</div>`:""}</div>
         ${Array.isArray(sp.bio)?`<ul class="bio">${sp.bio.map(x=>`<li>${hl(x)}</li>`).join("")}</ul>`:sp.bio?`<p class="bio">${esc(sp.bio)}</p>`:""}</div>`
       :`<p class="ph">講師姓名、頭銜與 2–3 句學經歷介紹會放在這裡。</p>`}
     </div>
     <div class="card">
-      <div class="sec"><h2>分享重點</h2><span>KEY POINTS</span></div>
+      <div class="sec"><h2>分享重點</h2><span>重點</span></div>
       ${pts.length?`<ol class="pts">${pts.map(x=>`<li class="rv"><b>${esc(x.h)}</b>${x.p?`<p>${hl(x.p)}</p>`:"<p></p>"}${viz(x.v)}</li>`).join("")}</ol>`
       :`<p class="ph">講師分享的 3–5 個重點會整理在這裡，每個重點一句標題加一小段說明。</p>`}
       ${pts.length?`<div class="mk" id="mk"><button class="btn" type="button" id="mkBtn">生成重點圖卡 ${ARROW}</button><p class="hint">把這個主題的重點做成 ${cardGroups(pts).length+(sp.name?1:0)+Math.ceil(((t.nutrients||{}).items||[]).length/4)} 張圖卡（第 1 張是講師介紹${((t.nutrients||{}).items||[]).length?"，最後是建議補充的營養素":""}），可以下載分享給朋友</p></div>`:""}
     </div>
-    ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
-      :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
-    ${((t.nutrients||{}).items||[]).length?`<div class="card nut"><div class="sec"><h2>建議補充的營養素</h2><span>NUTRIENTS</span></div><p class="nlead">講師在這場分享中提到的營養素，整理給您參考：</p><ul class="nuts">${t.nutrients.items.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}</ul>${t.nutrients.note?`<p class="nnote">${esc(t.nutrients.note)}</p>`:""}<p class="ndis">以上是講座筆記，供日常保養參考。有在看醫師、吃藥，或是懷孕、哺乳中，補充前請先問過醫師。</p></div>`:""}
+    ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>試試看</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
+      :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>試試看</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
+    ${((t.nutrients||{}).items||[]).length?`<div class="card nut"><div class="sec"><h2>建議補充的營養素</h2><span>營養素</span></div><p class="nlead">講師在這場分享中提到的營養素，整理給您參考：</p><ul class="nuts">${t.nutrients.items.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}</ul>${t.nutrients.note?`<p class="nnote">${esc(t.nutrients.note)}</p>`:""}<p class="ndis">以上是講座筆記，供日常保養參考。有在看醫師、吃藥，或是懷孕、哺乳中，補充前請先問過醫師。</p></div>`:""}
     ${t.quote?`<blockquote>${esc(t.quote)}${sp.name?`<cite>— ${esc(sp.name)}</cite>`:""}</blockquote>`:""}
     ${me?`<div class="center"><a class="btn" href="/me/${encodeURIComponent(me)}#chat">對這個主題有問題？問問小幫手 ${ARROW}</a></div>`:""}
     <nav class="pager" aria-label="其他主題">
@@ -505,17 +509,17 @@ async function drawTopicCard(t,group,k,total,medal){
   /* 標題區 */
   const M=92; let tx=M;
   if(medal){ c.save(); c.beginPath(); c.arc(M+82,M+92,82,0,Math.PI*2); c.clip(); c.drawImage(medal,M,M+10,164,164); c.restore(); c.strokeStyle=GOLD; c.lineWidth=3; c.beginPath(); c.arc(M+82,M+92,83,0,Math.PI*2); c.stroke(); tx=M+196; }
-  c.textBaseline="alphabetic"; c.fillStyle=GOLD; c.font=`700 28px ${SANS}`; c.fillText(`專題會重點整理　TOPIC ${pad(t.no)}`,tx,M+48);
+  c.textBaseline="alphabetic"; c.fillStyle=GOLD; c.font=`700 28px ${SANS}`; c.fillText(TR(`專題會重點整理　主題 ${pad(t.no)}`),tx,M+48);
   c.fillStyle=INK; let fs=58; let tl; do{ c.font=`900 ${fs}px ${SERIF}`; tl=wrapTxt(c,[{t:t.title}],W-M-tx); fs-=4; }while((tl.length>2||tl.some(ln=>ln.reduce((w,x)=>w+x.w,0)>W-M-tx))&&fs>36); fs+=4;
   tl.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),tx,M+48+ (fs*1.3)*(i+1)));
   const top=M+214; c.strokeStyle=INK; c.lineWidth=2.5; c.beginPath(); c.moveTo(M,top); c.lineTo(W-M,top); c.stroke();
   /* 底部：主題標題＋第幾張 */
   const fh=150, fy=H-M-fh+18; c.fillStyle=MOSS; rr(M-18,fy,W-2*M+36,fh,26); c.fill();
-  c.fillStyle="#F3E7C8"; c.font=`900 40px ${SERIF}`; c.fillText(`第 ${k} 張`,M+14,fy+62); const nw=c.measureText(`第 ${k} 張`).width;
-  c.font=`500 26px ${SANS}`; c.fillStyle="#D9CBA4"; c.fillText(`共 ${total} 張`,M+14+nw+16,fy+60);
+  c.fillStyle="#F3E7C8"; c.font=`900 40px ${SERIF}`; c.fillText(TR(`第 ${k} 張`),M+14,fy+62); const nw=c.measureText(TR(`第 ${k} 張`)).width;
+  c.font=`500 26px ${SANS}`; c.fillStyle="#D9CBA4"; c.fillText(TR(`共 ${total} 張`),M+14+nw+16,fy+60);
   for(let i=0;i<total;i++){ c.beginPath(); c.arc(W-M-14-(total-1-i)*34,fy+48,i===k-1?11:7,0,Math.PI*2); c.fillStyle=i===k-1?"#E7C877":"rgba(243,231,200,.45)"; c.fill(); }
   c.fillStyle="#F3E7C8"; c.font=`700 28px ${SANS}`; let ft=`${t.title}`; const sp=(t.speaker&&t.speaker.name)?`　${t.speaker.name}`:""; while(c.measureText(ft+sp).width>W-2*M-28&&ft.length>6) ft=ft.slice(0,-2)+"…"; c.fillText(ft+sp,M+14,fy+114);
-  c.fillStyle="#8A7F63"; c.font=`500 22px ${SANS}`; c.textAlign="center"; c.fillText(group.nut?"講座筆記，供日常保養參考；有看醫師或吃藥，補充前請先問醫師":"講座重點筆記，供日常保養參考",W/2,fy-22); c.textAlign="left";
+  c.fillStyle="#8A7F63"; c.font=`500 22px ${SANS}`; c.textAlign="center"; c.fillText(TR(group.nut?"講座筆記，供日常保養參考；有看醫師或吃藥，補充前請先問醫師":"講座重點筆記，供日常保養參考"),W/2,fy-22); c.textAlign="left";
   /* 重點區：自動縮放到放得下 */
   const bx=M, bw=W-2*M, y0=top+40, y1=fy-64, numW=96;
   if(group.intro){ const sp=t.speaker||{}, bio=Array.isArray(sp.bio)?sp.bio:(sp.bio?[sp.bio]:[]);
@@ -526,7 +530,7 @@ async function drawTopicCard(t,group,k,total,medal){
       return {ns,ts,bs,lh,gap,items,talk,h,sc}; };
     let sc=1.5, L; do{ L=layI(sc); sc-=.04; }while(L.h>y1-y0&&sc>.5);
     let y=y0+Math.max(0,(y1-y0-L.h)/2)*.4;
-    c.fillStyle=GOLD; c.font=`700 ${Math.round(26*L.sc)}px ${SANS}`; c.fillText("講 師 介 紹",bx,y+Math.round(24*L.sc)); y+=Math.round(30*L.sc);
+    c.fillStyle=GOLD; c.font=`700 ${Math.round(26*L.sc)}px ${SANS}`; c.fillText(TR("講 師 介 紹"),bx,y+Math.round(24*L.sc)); y+=Math.round(30*L.sc);
     c.fillStyle=INK; c.font=`900 ${L.ns}px ${SERIF}`; c.fillText(sp.name||"",bx,y+L.ns*1.05); y+=L.ns*1.25;
     if(sp.title){ c.fillStyle=MOSS; c.font=`700 ${L.ts}px ${SANS}`; c.fillText(sp.title,bx,y+L.ts*1.15); y+=L.ts*1.7; }
     y+=Math.round(36*L.sc);
@@ -535,7 +539,7 @@ async function drawTopicCard(t,group,k,total,medal){
           if(sgm.key){ c.fillStyle="rgba(214,178,94,.42)"; c.fillRect(x-2,y+L.lh*.52,w+4,L.lh*.34); }
           c.fillStyle=sgm.key?"#22301F":"#3A382D"; c.fillText(sgm.t,x,y+L.lh*.74); x+=w; } y+=L.lh; } y+=L.gap; }
     if(L.talk.length){ y+=Math.round(26*L.sc); const th=L.ts*1.5+L.talk.length*L.ts*1.5+Math.round(34*L.sc); c.fillStyle="rgba(156,122,69,.12)"; rr(bx,y,bw,th,20); c.fill(); c.strokeStyle="#D9C49B"; c.lineWidth=1.5; rr(bx,y,bw,th,20); c.stroke();
-      c.fillStyle=GOLD; c.font=`700 ${Math.round(L.ts*.74)}px ${SANS}`; c.fillText("專題會講題"+(t.when?"　"+t.when:""),bx+24,y+L.ts*1.25);
+      c.fillStyle=GOLD; c.font=`700 ${Math.round(L.ts*.74)}px ${SANS}`; c.fillText(TR("專題會講題"+(t.when?"　"+t.when:"")),bx+24,y+L.ts*1.25);
       c.fillStyle=INK; c.font=`700 ${L.ts}px ${SANS}`; L.talk.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),bx+24,y+L.ts*1.5+L.ts*1.25+i*L.ts*1.5)); }
     return cv; }
   if(group.nut){ const its=group.items;
@@ -544,7 +548,7 @@ async function drawTopicCard(t,group,k,total,medal){
       return {hs,ps,lh,gap,cap,rows,h:cap*2.2+rows.reduce((a,r)=>a+r.bh,0)+gap*(rows.length-1),sc}; };
     let sc=1.5, L; do{ L=layN(sc); sc-=.04; }while(L.h>y1-y0&&sc>.5);
     let y=y0+Math.max(0,(y1-y0-L.h)/2)*.4;
-    c.fillStyle=GOLD; c.font=`700 ${L.cap}px ${SANS}`; c.fillText("建 議 補 充 的 營 養 素"+(group.of>1?`　${group.nut}／${group.of}`:""),bx,y+L.cap); y+=L.cap*2.2;
+    c.fillStyle=GOLD; c.font=`700 ${L.cap}px ${SANS}`; c.fillText(TR("建 議 補 充 的 營 養 素"+(group.of>1?`　${group.nut}／${group.of}`:"")),bx,y+L.cap); y+=L.cap*2.2;
     for(const r of L.rows){ c.fillStyle=GOLD; c.save(); c.translate(bx+16,y+L.hs*.66); c.rotate(Math.PI/4); c.fillRect(-8,-8,16,16); c.restore();
       c.fillStyle="#23331F"; c.font=`900 ${L.hs}px ${SERIF}`; r.hl.forEach((ln,i)=>c.fillText(ln.map(x=>x.t).join(""),bx+56,y+L.hs*1.02+i*L.hs*1.32));
       let py=y+r.hl.length*L.hs*1.32+6; c.fillStyle="#3A382D"; c.font=`500 ${L.ps}px ${SANS}`;
@@ -577,7 +581,7 @@ async function makeCards(t,pts){
     const medal=await loadImg(icon(t.no)), cards=[];
     for(let i=0;i<groups.length;i++){ const cv=await drawTopicCard(t,groups[i],i+1,groups.length,medal);
       const blob=await new Promise(res=>{ try{ cv.toBlob(res,"image/png") }catch(e){ res(null) } });
-      cards.push({blob,url:blob?URL.createObjectURL(blob):cv.toDataURL("image/png"),name:`主題${pad(t.no)}_${t.title.replace(/[\\/:*?"<>|，？！。、\s]/g,"").slice(0,14)}_第${i+1}張.png`}); }
+      cards.push({blob,url:blob?URL.createObjectURL(blob):cv.toDataURL("image/png"),name:TR(`主題${pad(t.no)}_${t.title.replace(/[\\/:*?"<>|，？！。、\s]/g,"").slice(0,14)}_第${i+1}張.png`)}); }
     box._cards=cards;
     box.querySelectorAll(".cstrip,.mkall").forEach(e=>e.remove());
     const strip=document.createElement("div"); strip.className="cstrip";
@@ -605,7 +609,7 @@ async function mePage(tok){
   const lineUrl=!host.line?"":host.line.startsWith("@")?"https://line.me/R/ti/p/"+encodeURIComponent(host.line):"https://line.me/ti/p/~"+encodeURIComponent(host.line);
   app.innerHTML=`<section class="wrap fade" style="gap:22px">
     <div class="hero">
-      <span class="label">FOR ${esc(me.name).toUpperCase()}</span>
+      <span class="label">給 ${esc(me.name)}</span>
       <h1><span class="nb">${esc(me.name)}</span> 的<br>專題會筆記</h1>
       <i class="rule" aria-hidden="true"></i>
       <p class="lead">您勾選了 ${picks.length} 個主題，<span class="nb">${esc(host.name)} 幫您把講師重點</span><span class="nb">整理在這一頁。</span></p>
@@ -640,7 +644,7 @@ async function mePage(tok){
     if(l.ask && !d.chat.length) bubble("a",l.ask);
   };
   if(L && L.letter) showLetter(L);
-  else if(d.ai) api(`/api/me/${encodeURIComponent(tok)}/letter`,{method:"POST"}).then(j=>showLetter(j.letter)).catch(()=>showLetter(fallback()));
+  else if(d.ai) api(`/api/me/${encodeURIComponent(tok)}/letter${EN()?"?lang=en":""}`,{method:"POST"}).then(j=>showLetter(j.letter)).catch(()=>showLetter(fallback()));
   else showLetter(fallback());
   // 對話
   const log=document.getElementById("log");
@@ -661,7 +665,7 @@ async function mePage(tok){
     if(!d.ai){ toast(`小幫手還在準備中，請直接問 ${host.name}`); return; }
     bubble("q",q); qi.value=""; qi.oninput(); qs.disabled=true; sg.innerHTML="";
     const w=bubble("a","小幫手想一下…",true);
-    try{ const j=await api(`/api/me/${encodeURIComponent(tok)}/chat`,{method:"POST",body:JSON.stringify({q})}); w.classList.remove("wait"); w.textContent=j.answer; }
+    try{ const j=await api(`/api/me/${encodeURIComponent(tok)}/chat`,{method:"POST",body:JSON.stringify({q,lang:EN()?"en":"zh"})}); w.classList.remove("wait"); w.textContent=j.answer; }
     catch(x){ w.classList.remove("wait"); w.textContent=x.msg||"小幫手暫時沒有回應，請稍後再試"; }
     qs.disabled=false; log.scrollTop=log.scrollHeight;
   }
@@ -670,7 +674,7 @@ async function mePage(tok){
 function mcard(t,tok,isRead){
   const sp=t.speaker||{}, pts=(t.points||[]).map(ptxt).filter(x=>x.h).slice(0,3);
   return `<article class="mt" data-n="${t.no}"><img src="${icon(t.no)}" alt="" width="240" height="240" loading="lazy">
-    <span class="no" style="font-size:14px">TOPIC ${pad(t.no)}</span>
+    <span class="no" style="font-size:14px">主題 ${pad(t.no)}</span>
     <h3>${esc(t.title)}</h3>
     ${t.talk?`<span class="who" style="color:var(--gold)">講題：${esc(t.talk)}${t.when?`<br>${esc(t.when)}`:""}</span>`:""}
     <span class="who">${sp.name?`講師：${esc(sp.name)}${sp.title?`・${esc(sp.title)}`:""}`:"講師介紹整理中"}</span>
@@ -680,7 +684,7 @@ function mcard(t,tok,isRead){
   </article>`;
 }
 function notFound(msg){
-  app.innerHTML=`<section class="hero fade"><span class="label">NOT FOUND</span><h1>找不到頁面</h1><i class="rule"></i><p class="lead">${esc(msg)}</p><a class="btn" href="/topics">看全部主題 ${ARROW}</a></section>`;
+  app.innerHTML=`<section class="hero fade"><span class="label">找不到</span><h1>找不到頁面</h1><i class="rule"></i><p class="lead">${esc(msg)}</p><a class="btn" href="/topics">看全部主題 ${ARROW}</a></section>`;
 }
 
 function route(){
@@ -752,7 +756,8 @@ function route(){
       if(parts.length<2) continue; const fr=document.createDocumentFragment();
       for(const w of parts){ if(w.length>1&&w.trim()&&!/^[\x00-\x7f]+$/.test(w)){ const sp=document.createElement("nobr"); sp.className="nw"; sp.textContent=w; fr.appendChild(sp); } else fr.appendChild(document.createTextNode(w)); }
       nd.parentNode.replaceChild(fr,nd); } }
-  let q=0; const run=()=>{ q=0; document.querySelectorAll(PH).forEach(e=>{ try{ phrase(e) }catch(_){} }); document.querySelectorAll(SEL).forEach(e=>{ try{ fix(e) }catch(_){} }); };
+  let q=0; const run=()=>{ q=0; if(document.documentElement.lang==="en") return;   /* 英文模式不用：英文照單字自然換行 */
+    document.querySelectorAll(PH).forEach(e=>{ try{ phrase(e) }catch(_){} }); document.querySelectorAll(SEL).forEach(e=>{ try{ fix(e) }catch(_){} }); };
   const kick=()=>{ if(!q) q=requestAnimationFrame(run); };
   new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("DOMContentLoaded",kick); kick();

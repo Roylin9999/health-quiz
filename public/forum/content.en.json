@@ -1,0 +1,1980 @@
+{
+ "_說明": "English version of content.json (auto-built from the Chinese file). Keep the same structure; when content.json changes, update this file too.",
+ "version": "2026-12-07-n1",
+ "event": {
+  "name": "Health & Nutrition Forum",
+  "tagline": "Health news × Nutrition science × Everyday living",
+  "dates": "December 5–6, 2026 · Taipei",
+  "place": ""
+ },
+ "topics": [
+  {
+   "no": 1,
+   "title": "Getting older: how do I keep my energy up?",
+   "sub": "Small habits for eating, walking and daily routine",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Graduated from the School of Medicine, China Medical University",
+     "Former board-certified anesthesiologist",
+     "**Currently an attending physician at an aesthetic medicine clinic**",
+     "Market Taiwan Executive Consultant Manager-level UnFranchise® Owner",
+     "GoTrim™ Certified Instructor, Product Certified Instructor, and member of the Speakers Bureau",
+     "**GoTrim™ Challenge Award winner**"
+    ],
+    "name": "Dr. Lee Chun-Hao",
+    "title": "Attending Physician, Aesthetic Medicine Clinic",
+    "photo": "lee-chun-hao.webp"
+   },
+   "intro": "Ageing doesn't have a single cause. Scientists have listed 12 hallmarks of ageing, and Dr. Lee groups them into six \"factories\" in the body, then looks at how to care for each one.",
+   "points": [
+    {
+     "h": "Thousands of years of anti-ageing research",
+     "p": "From emperors seeking elixirs of life, to free-radical theory and telomeres, to gene research. **In 2023, scientists listed 12 hallmarks of ageing. When you know where you need extra support, your daily care has a clearer direction.**",
+     "v": {
+      "t": "stat",
+      "n": "12",
+      "u": "hallmarks",
+      "l": "Hallmarks of ageing identified by scientists (2023)",
+      "pct": 100,
+      "s": "history"
+     }
+    },
+    {
+     "h": "Factory 1: DNA and gene switches",
+     "p": "The same stretch of DNA behaves differently depending on which switches are on. **Longevity genes need NAD+ to work. Regular exercise (3 times a week, 30 minutes each), enough sleep and sensible fasting can all raise NAD+.** DNA repair also needs building blocks, such as PDRN from salmon.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Regular exercise",
+       "Enough sleep",
+       "Sensible fasting",
+       "More NAD+",
+       "Longevity genes at work"
+      ],
+      "s": "gswitch"
+     }
+    },
+    {
+     "h": "Factory 2: mitochondria, the power plants",
+     "p": "NAD+ is like a truck driver carrying electrons to make energy. **Dropped electrons become free radicals, so you need antioxidants like Q10 to catch them, the way an infielder catches a ball.** Pomegranate extract, resveratrol and pterostilbene are also linked to mitochondrial renewal.",
+     "v": {
+      "t": "scene",
+      "s": "catch",
+      "cap": "Antioxidants are like infielders, catching dropped electrons"
+     }
+    },
+    {
+     "h": "Factory 3: cells cleaning themselves",
+     "p": "Old cells that won't retire act like \"zombie cells\" and affect the cells around them; proteins also need to \"fold correctly\" to work. **Sleep is the best time for cells to clean house, and spermidine is released most during sleep.** Glutathione helps with antioxidant and recovery work.",
+     "v": {
+      "t": "scene",
+      "s": "clean",
+      "cap": "During sleep, cells clean house"
+     }
+    },
+    {
+     "h": "Factory 4: the space between cells",
+     "p": "Cells need a comfortable, uncrowded space around them. **Water is the most important part of that space, so always hydrate and moisturise. Don't skip this step.** Turmeric and hyaluronic acid also help maintain this environment.",
+     "v": {
+      "t": "scene",
+      "s": "water",
+      "cap": "What the space between cells needs most is water"
+     }
+    },
+    {
+     "h": "Factories 5 & 6: stem cells and gut bacteria",
+     "p": "Stem cells are like the mothers of our cells; a poor environment wears them out. **Good gut bacteria make short-chain fatty acids that help guard the gut lining, your body's \"border control\".** Probiotics need to survive stomach acid and bile to reach the gut.",
+     "v": {
+      "t": "scene",
+      "s": "gut",
+      "cap": "Good bacteria guard the gut lining, your body's border"
+     }
+    }
+   ],
+   "tips": [
+    "Exercise 3 times a week, 30 minutes each",
+    "Sleep enough so your body has time to repair",
+    "Remember to hydrate and moisturise",
+    "Choose good food for breakfast and every meal"
+   ],
+   "quote": "The key to staying young is in the choices you make every day.",
+   "talk": "Anti-Ageing Tech: The New Science of Healthy Longevity",
+   "when": "12/6 (Sun) 09:05–09:55",
+   "nutrients": {
+    "items": [
+     [
+      "NAD+",
+      "The speaker said it's linked to how cells make energy and slowly declines with age, making it a key part of staying energetic"
+     ],
+     [
+      "PDRN (from salmon)",
+      "The speaker described it as a building block for DNA repair"
+     ],
+     [
+      "Coenzyme Q10",
+      "Helps the cell's \"power plants\" work normally; good for anyone who wants to keep their stamina"
+     ],
+     [
+      "Resveratrol, pterostilbene",
+      "Polyphenol antioxidants that support daily antioxidant care"
+     ],
+     [
+      "Glutathione, pomegranate extract",
+      "Also antioxidant care; the speaker introduced them together"
+     ],
+     [
+      "Turmeric",
+      "Helps balance the body and maintain everyday comfort"
+     ],
+     [
+      "Probiotics, hyaluronic acid",
+      "Daily care the speaker also mentioned: supporting digestion and staying hydrated"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 2,
+   "title": "Often forgetful or easily distracted?",
+   "sub": "Understanding memory and how to care for your brain",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Graduated in Occupational Therapy from Chang Gung University and in Food and Nutrition from Shih Chien University",
+     "**Licensed dietitian and occupational therapist (national examinations)**",
+     "Former clinical therapist at several clinics, specialising in therapy for children and older adults",
+     "Works in functional medicine and nutrigenomics; founded a genetic testing company and a health education company",
+     "**Over 1,000 one-on-one consultations and more than 600 health talks**",
+     "Skilled at turning complex health knowledge into ideas everyone can understand",
+     "Senior Consultant Manager-level UnFranchise® Owner, Product Certified Instructor",
+     "Former consultant and co-founder of a children's genetics company, resident consultant for Taiwan's largest parenting community, and featured speaker for several tech and biotech companies"
+    ],
+    "name": "Tsai Chin-Hung, Dietitian",
+    "title": "Dietitian · Occupational Therapist (licensed by national exam) · Product Certified Instructor",
+    "photo": "tsai-chin-hung.webp"
+   },
+   "intro": "AI handles a lot for us, yet our brains get no rest from morning to night. Dietitian Tsai looks at lifestyle and nutrition to help your brain work more efficiently.",
+   "points": [
+    {
+     "h": "Your brain keeps getting interrupted",
+     "p": "Studies found office workers get interrupted every 2 minutes on average. We used to zone out on the MRT or in queues; now we're always on our phones. **Your brain hasn't got worse. Constant task-switching makes us slower, more error-prone, and more likely to forget what matters most.**",
+     "v": {
+      "t": "scene",
+      "s": "interrupt",
+      "cap": "Your brain isn't worse, it just keeps getting interrupted"
+     }
+    },
+    {
+     "h": "Four things your brain needs to work well",
+     "p": "Healthy brain cells, enough energy, enough neurotransmitters, and stress that's well managed. **Your brain is only about 2% of your body weight, but uses about 20% of your body's energy.**",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Body weight",
+        "n": 2,
+        "s": "about 2%"
+       },
+       {
+        "l": "Energy used",
+        "n": 20,
+        "s": "about 20%",
+        "hi": true
+       }
+      ],
+      "cap": "The brain's weight vs. energy use",
+      "s": "brain"
+     }
+    },
+    {
+     "h": "Sleep: about 7 hours is best",
+     "p": "On just 6 hours of sleep, you may zone out more than 50 times a day; after a bad night, your reaction time is like having had two bottles of beer. **On average, research shows thinking is sharpest with about 7 hours of sleep.**",
+     "v": {
+      "t": "stat",
+      "n": "7",
+      "u": "hours",
+      "l": "of sleep for the sharpest thinking",
+      "pct": 100,
+      "s": "seven"
+     }
+    },
+    {
+     "h": "Exercise and food",
+     "p": "Focus improves after aerobic exercise; sitting for 4 hours straight lowers reaction performance by about 30%. **Get up and move every hour, eat less sugary food at breakfast, and try a Mediterranean-style diet.**",
+     "v": {
+      "t": "stat",
+      "n": "30",
+      "u": "%",
+      "l": "Drop in reaction performance after sitting 4 hours",
+      "pct": 30,
+      "s": "stand"
+     }
+    },
+    {
+     "h": "Give your work a rhythm",
+     "p": "After replying to one message, it takes about 23 minutes on average to get your focus back. **Try checking your phone and replying to messages on the hour; a short 5-minute break clearly reduces tiredness.**",
+     "v": {
+      "t": "stat",
+      "n": "23",
+      "u": "min",
+      "l": "to refocus after replying to one message",
+      "pct": 38,
+      "s": "focus"
+     }
+    },
+    {
+     "h": "Nutrients can help",
+     "p": "**Fish oil needs to be taken long enough (about 26 weeks in studies), with both EPA and DHA.** Phosphatidylserine and pine bark extract care for brain cells; creatine, taurine, Q10 and NAD+ support energy; green oat extract, B vitamins and iron relate to neurotransmitters; ashwagandha may be worth considering when stress is high.",
+     "v": {
+      "t": "scene",
+      "s": "brainfood",
+      "cap": "Nutrients linked to brain care"
+     }
+    }
+   ],
+   "tips": [
+    "Sleep about 7 hours a day",
+    "For every hour of sitting, move for 2–3 minutes",
+    "Reply to messages on the hour",
+    "Take 5 minutes to zone out during work"
+   ],
+   "quote": "Your brain hasn't got worse; we just haven't let it rest for a long time.",
+   "talk": "Brain Care in the Age of AI",
+   "when": "12/6 (Sun) 10:00–10:30",
+   "nutrients": {
+    "items": [
+     [
+      "Fish oil (EPA + DHA)",
+      "DHA is a nutrient the brain needs. The speaker says to keep taking it; it takes about half a year to notice a difference"
+     ],
+     [
+      "Phosphatidylserine",
+      "A nutrient for mental clarity the speaker recommended, good for people who use their brains a lot"
+     ],
+     [
+      "B vitamins",
+      "Help maintain normal energy metabolism and keep you alert"
+     ],
+     [
+      "Coenzyme Q10, NAD+",
+      "Support how cells make energy; your brain needs plenty of energy too"
+     ],
+     [
+      "Pine bark extract (Pycnogenol®)",
+      "Antioxidant care; the speaker also included it in a focus-support combination"
+     ],
+     [
+      "Iron",
+      "Helps carry oxygen; when you're low, you tire easily and find it hard to focus"
+     ],
+     [
+      "Ashwagandha, green oat extract",
+      "Herbs the speaker mentioned to help you relax and stay focused"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 3,
+   "title": "How do I choose supplements?",
+   "sub": "Reading ingredients, dosage and label notes",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "**Over 20 years of experience** across health science, strategic business coaching and whole-person health education",
+     "Uses practical, hands-on training to help many health professionals, consultants and market leaders grow their expertise",
+     "**A key driver behind the development of the nutraMetrix® program**",
+     "Uses generative AI to drive innovation in digital education and marketing"
+    ],
+    "name": "Brandi Murphy",
+    "title": "Director of nutraMetrix Training and UnFranchise® Business Development",
+    "photo": "brandi-murphy.webp"
+   },
+   "intro": "Two supplements can look alike, so what's the difference? Brandi looks at formula, absorption and quality control to explain how to tell whether a supplement deserves your trust.",
+   "points": [
+    {
+     "h": "Supplements support your body; they don't cure illness",
+     "p": "**Supplements aren't for diagnosing or treating disease. They support your body's own structure and function so it can work the way it should.** Unlike a painkiller, you won't feel them right away (digestive enzymes are an exception), so you need to take them consistently. That's why a product has to taste good, be easy to use and fit into daily life, or you won't keep it up.",
+     "v": {
+      "t": "scene",
+      "s": "daily",
+      "cap": "Like watering a plant every day: you need to keep at it to see results"
+     }
+    },
+    {
+     "h": "4 things a good formula needs",
+     "p": "Can it survive digestion? Can it be absorbed and delivered where it's needed? Is the dose enough? Are the co-factors there? **A pretty label means nothing. Look at the dose, the delivery method and whether the co-factors are complete.** For example, calcium needs vitamin D, K2 and magnesium; vitamin E protects omega-3 from oxidising; B vitamins work together.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Survives digestion",
+       "Absorbed and used",
+       "Enough dose",
+       "Complete co-factors"
+      ],
+      "cap": "Four checkpoints of a good formula",
+      "s": "four"
+     }
+    },
+    {
+     "h": "Work with the best partner in each field",
+     "p": "Market America doesn't build its own factories. It works with the top ingredient suppliers and manufacturers in each category, and its own formulation team puts them together. **Every product has a key ingredient that's backed by scientific research and has a registered trademark**, such as Pycnogenol® (160+ clinical studies and 450+ papers) and probiotics with five-layer microencapsulation. Ingredient names are on the label, so you can look up the research yourself.",
+     "v": {
+      "t": "scene",
+      "s": "partner",
+      "cap": "Every product has a key ingredient"
+     }
+    },
+    {
+     "h": "The form decides absorption",
+     "p": "How well something is absorbed depends on the nutrient itself, its form, the formula and the dose. Isotonic means the same concentration as your body fluids. **Isotonic formulas are designed to deliver about 90–95% to the small intestine within 10 to 15 minutes, with no fillers or binders.** A 2009 study compared isotonic and tablet versions of the same ingredients: the isotonic version raised blood antioxidant levels faster, higher and for longer.",
+     "v": {
+      "t": "stat",
+      "n": "90–95",
+      "u": "%",
+      "l": "to reach the small intestine",
+      "pct": 92,
+      "s": "race"
+     }
+    },
+    {
+     "h": "Supplements are regulated",
+     "p": "Taiwan's TFDA and the US FDA both have rules: foods can't claim to cure disease, and labels must be accurate, not misleading. GMP requires checking a product's identity, purity, quality, strength and composition. **GMP is only the minimum. Market America adds another layer of quality control: a certificate of analysis for every batch of ingredients, testing for microbes and heavy metals, full batch tracking, and anything that fails is quarantined or destroyed.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Ingredient certificate of analysis",
+       "Microbe and heavy-metal testing",
+       "Full batch tracking",
+       "Re-checked at the warehouse"
+      ],
+      "cap": "An extra layer of quality control on top of GMP",
+      "s": "qc"
+     }
+    },
+    {
+     "h": "Explain why you chose these in 30 seconds",
+     "p": "Three key points: trademarked ingredients with clinical research; forms designed for absorption; GMP factories that test at every stage. **Use the products yourself first and with your family; personal experience is the biggest source of confidence when sharing products.** Brandi's first customers from 2003 are still reordering 23 years later.",
+     "v": {
+      "t": "scene",
+      "s": "thirty",
+      "cap": "Three key points you can explain in 30 seconds"
+     }
+    }
+   ],
+   "tips": [
+    "Check the trademarked ingredients on the label and look up the research",
+    "See if the formula's co-factors are complete",
+    "Add about 60 cc of water per serving of isotonic products",
+    "Try them yourself and with your family before sharing"
+   ],
+   "quote": "The formula matters, delivery matters, and what your body can actually use matters most.",
+   "talk": "The Edge of Market America's Exclusive Brands, and Why Quality Control and Good Manufacturing Matter",
+   "when": "12/5 (Sat) 09:10–09:50",
+   "nutrients": {
+    "items": [
+     [
+      "Calcium + vitamin D + K2 + magnesium",
+      "The speaker stressed taking them \"together\": they work as a team so calcium can be put to use"
+     ],
+     [
+      "Omega-3 fish oil + vitamin E",
+      "Fish oil oxidises easily, so it's better when the formula has vitamin E to protect it"
+     ],
+     [
+      "B vitamins",
+      "Water-soluble and not stored by the body, so it's best taken regularly every day"
+     ],
+     [
+      "Pine bark extract (Pycnogenol®)",
+      "An antioxidant the speaker gave as an example; the key is choosing one with research and enough dose"
+     ],
+     [
+      "Probiotics",
+      "Check the coating technology so the good bacteria can reach your gut"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 4,
+   "title": "Knees feel stiff on the stairs?",
+   "sub": "How to care for your bones and joints",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "**Over thirty years of teaching and research in nutrition**; expert in nutrition, nutritional chemistry, nutritional biochemistry, and lipid and vitamin metabolism",
+     "PhD, Biochemical Nutrition Group, Graduate Institute of Agricultural Chemistry, National Taiwan University",
+     "**Former Vice President of Taipei Medical University**, Dean of the College of Public Health and Nutrition, Dean of Student Affairs, Director of the Graduate Institute, Department Chair and Professor",
+     "8th and 9th President of the Nutrition Society of Taiwan",
+     "1st and 2nd President of the Taiwan Association for the Study of Obesity, now Honorary President",
+     "Currently Professor Emeritus, Taipei Medical University",
+     "Member of the Ministry of Examination's Dietitian Qualification Committee and Senior Examination Board",
+     "Member and Convener of the Food National Standards Technical Committee, Bureau of Standards, Metrology and Inspection, Ministry of Economic Affairs",
+     "Health Food Review Committee member, Ministry of Health and Welfare",
+     "Advisor to the Taiwan Association of Health Food, and Honorary President of the Asia Pacific Society of Oncology and Chronic Disease Nutrition",
+     "CEO of the Everybody Weight Management Foundation"
+    ],
+    "name": "Dr. Hsieh Ming-Che",
+    "title": "Professor Emeritus, Taipei Medical University",
+    "photo": "hsieh-ming-che.webp"
+   },
+   "intro": "What we fear most about getting older isn't the number, it's losing mobility. Professor Hsieh explains how bones, joints and muscles work as a team, and how to start caring for them early.",
+   "points": [
+    {
+     "h": "First, check on your own joints",
+     "p": "Stiff joints in the morning, or trouble walking up and down slopes or getting up after sitting, are all signals. **Being overweight, having too little muscle, smoking, not exercising and not eating dairy all make bones and joints more likely to weaken.**",
+     "v": {
+      "t": "scene",
+      "s": "jcheck",
+      "cap": "First, check on your own joints"
+     }
+    },
+    {
+     "h": "Your bones are always renewing",
+     "p": "Every day, your skeleton removes old bone and builds new bone. **Bones and muscles are connected and controlled by nerves. Bones, joints and muscles are a team: strong muscles let your joints carry the load and move freely.**",
+     "v": {
+      "t": "scene",
+      "s": "renew",
+      "cap": "Your bones renew themselves every day"
+     }
+    },
+    {
+     "h": "Calcium, vitamin D, vitamin K2",
+     "p": "99% of your body's calcium is in your bones and teeth; 1% handles muscle contraction, nerves and heartbeat. Most people in Taiwan don't get enough. **Vitamin D helps absorb calcium, and vitamin K2 acts like a GPS, guiding calcium to your bones instead of letting it wander.** Traditional tofu has more calcium than regular boxed tofu, and magnesium matters too.",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Bones, teeth",
+        "n": 99,
+        "s": "99%",
+        "hi": true
+       },
+       {
+        "l": "Muscles, nerves, blood",
+        "n": 1,
+        "s": "1%"
+       }
+      ],
+      "cap": "Where the calcium in your body is",
+      "s": "calcium"
+     }
+    },
+    {
+     "h": "Nutrition for joint care",
+     "p": "**Cartilage needs building blocks (glucosamine, collagen, hyaluronic acid) and antioxidant protection (turmeric, omega-3).** Collagen cares for both ligaments and skin, and hyaluronic acid helps joints move smoothly.",
+     "v": {
+      "t": "scene",
+      "s": "joint",
+      "cap": "What your joints need"
+     }
+    },
+    {
+     "h": "Supplements can't replace exercise or seeing a doctor",
+     "p": "**Supplements fill in nutrients your body is missing; they can't replace exercise, and if you feel unwell you should still see a doctor.** Understand what a product does so you can explain it clearly.",
+     "v": {
+      "t": "scene",
+      "s": "move",
+      "cap": "Each of the three has its own role"
+     }
+    },
+    {
+     "h": "Joint care you can do every day",
+     "p": "Avoid squatting for long, crossing your legs or sitting on low chairs; after every 50 minutes of sitting, move for 5–10 minutes; wear shoes with cushioning and don't wear heels for too long. **The stronger your thigh muscles, the less pressure on your joints: sit on a chair, straighten and raise your leg, hold for 10–15 seconds, and repeat 10 times.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Sit on a chair",
+       "Straighten and raise your leg",
+       "Hold 10–15 sec",
+       "Do it 10 times"
+      ],
+      "cap": "Thigh workout at home",
+      "s": "legup"
+     }
+    }
+   ],
+   "tips": [
+    "Get up and move after every 50 minutes of sitting",
+    "Do seated leg raises to strengthen your thighs",
+    "Get calcium from traditional tofu and dairy",
+    "Cross your legs and squat less; wear cushioned shoes"
+   ],
+   "quote": "Living to 80 or 90 and still taking the MRT on your own: that's true happiness.",
+   "talk": "Don't Let Your Joints Limit Your Life: New Ideas for Bone and Joint Care",
+   "when": "12/6 (Sun) 10:35–11:25",
+   "nutrients": {
+    "items": [
+     [
+      "Calcium",
+      "The main building block of bones; get enough every day"
+     ],
+     [
+      "Vitamin D, K2, magnesium",
+      "Help absorb and use calcium; best taken together with calcium"
+     ],
+     [
+      "Glucosamine",
+      "One of the components of joint cartilage, a common choice for mobility care"
+     ],
+     [
+      "Collagen, hyaluronic acid",
+      "Joint-care nutrients the speaker mentioned, to help keep joints flexible and smooth"
+     ],
+     [
+      "Turmeric, omega-3 fish oil",
+      "Help maintain everyday joint comfort"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 5,
+   "title": "Not regular?",
+   "sub": "Gut and liver care, starting with what you eat each day",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Master's degree, Graduate Institute of Food Science and Technology, National Taiwan University",
+     "**Licensed Food Technologist (National Senior Examination)**",
+     "**Developed more than 800 nutrition and health food products**",
+     "Currently Chief R&D Officer, Ether Enterprise Co., Ltd.",
+     "Executive Manager-level UnFranchise Owner",
+     "Organiser and speaker of campus health talks, parenting empowerment coach at the Taipei Family Violence Prevention Center, and caring-education lecturer for the Bliss and Wisdom Cultural and Educational Foundation",
+     "Former Secretary-General, Taiwan Cancer Nutrition Association",
+     "Former Chief R&D Officer for all brands at Cotton Land Organic, and Assistant VP of the Development and Business Divisions at a biotech group",
+     "Former featured speaker on FTV's \"Vitality Station\" and visiting lecturer at National Taiwan Ocean University, China University of Technology and Hsing Wu University",
+     "Columnist for \"Health for You and Me\" in Feiyang magazine"
+    ],
+    "name": "Lee Hsin-Yun, Food Technologist",
+    "title": "Food Technologist · Chief R&D Officer, Ether Enterprise Co., Ltd.",
+    "photo": "lee-hsin-yun.webp"
+   },
+   "intro": "Whether you feel a difference from supplements comes down to your gut. Food technologist Lee introduces two \"battlegrounds\", the digestive tract and the liver, and five keys to gut care.",
+   "points": [
+    {
+     "h": "A healthy gut lets you absorb nutrients",
+     "p": "**With the same supplement, some people feel a big difference and others feel nothing. The difference is often whether their gut is healthy and waste can leave the body smoothly.** Chinese medicine says to care for the stomach and spleen first, and Western research began noticing good gut bacteria with Bulgarians who drank fermented milk.",
+     "v": {
+      "t": "scene",
+      "s": "absorb",
+      "cap": "Watering the same way only helps if it's absorbed"
+     }
+    },
+    {
+     "h": "Your gut is your \"second brain\"",
+     "p": "Your gut has its own complete nerve network. It does many things without asking the brain, and it also talks to the brain and liver. The small intestine absorbs nutrients and removes waste, and it's linked to immunity: **about 70% of your immune cells are in the small intestine, so a healthy gut is the foundation of overall wellness.**",
+     "v": {
+      "t": "stat",
+      "n": "70",
+      "u": "%",
+      "l": "of the body's immune cells are in the small intestine",
+      "s": "immune"
+     }
+    },
+    {
+     "h": "Your poop shows how your gut is doing",
+     "p": "1 to 3 times a day, golden to light tan, log-shaped and unbroken, half floating in water, not too smelly. **The ideal poop takes under 5 minutes, so don't bring your phone to the toilet. If nothing happens, get up, drink some water, walk around and try again.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "1–3 times a day",
+       "Golden to light tan",
+       "Log-shaped, half floating",
+       "Done within 5 min"
+      ],
+      "cap": "The ideal poop",
+      "s": "toilet"
+     }
+    },
+    {
+     "h": "Your liver is a quiet factory",
+     "p": "Your liver weighs about 1.5 kg and feels no pain. It makes bile to help digest fats, stores nutrients, regulates blood sugar, and handles metabolism and protection. **Your liver won't cry out in pain, so watch for rough skin or breakouts, dark circles, a dull yellowish complexion, ridges on your nails and how well you sleep.**",
+     "v": {
+      "t": "scene",
+      "s": "liver",
+      "cap": "The liver that never complains"
+     }
+    },
+    {
+     "h": "Gut care: digest well, eat enough fibre",
+     "p": "Frequent bloating, burping, gas or irregularity after meals are signs your digestion isn't great; choose digestive enzymes with many types and labelled activity units. **You need 25 to 35 g of dietary fibre a day, about 10 bowls of veggies. If you can't eat that much, add soluble fibre to water.**",
+     "v": {
+      "t": "stat",
+      "n": "10",
+      "u": "bowls",
+      "l": "of veggies needed a day (25–35 g fibre)",
+      "pct": 100,
+      "s": "bowls"
+     }
+    },
+    {
+     "h": "Gut care: repair, good bacteria, and help for the liver",
+     "p": "Aloe juice (with aloin removed), colostrum and lion's mane fruiting body can care for the gut lining. Yogurt has few strains, and they don't easily survive to the gut. **Choose probiotics by three things: many strains, enough count, and protective technology that gets them through stomach acid and bile.** Artichoke, turmeric (high-absorption type) and licorice can support the liver.",
+     "v": {
+      "t": "scene",
+      "s": "care",
+      "cap": "Ingredients for gut and liver care"
+     }
+    }
+   ],
+   "tips": [
+    "Check your poop after each trip to the toilet",
+    "Eat about 10 bowls of veggies a day; top up with fibre if needed",
+    "No phone in the toilet; finish within 5 minutes",
+    "Take probiotics before meals and digestive enzymes with meals"
+   ],
+   "quote": "Whether you feel your supplements depends first on how healthy your gut is.",
+   "talk": "Smooth and Regular: The Secrets of Gut and Liver Care",
+   "when": "12/6 (Sun) 11:30–12:20",
+   "nutrients": {
+    "items": [
+     [
+      "Soluble dietary fibre",
+      "Helps you stay regular and feeds good bacteria; remember to drink enough water"
+     ],
+     [
+      "Probiotics",
+      "Helps maintain digestive function and balance gut bacteria"
+     ],
+     [
+      "Digestive enzymes",
+      "When you eat a big meal, they help break down food and support digestion"
+     ],
+     [
+      "Aloe juice",
+      "A daily gut-care drink the speaker recommended"
+     ],
+     [
+      "Colostrum, lion's mane",
+      "Gut-care ingredients the speaker mentioned, to help balance the body"
+     ],
+     [
+      "Artichoke, turmeric",
+      "Herbs the speaker also introduced, for comfort after meals"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 6,
+   "title": "What does \"antioxidant\" really mean?",
+   "sub": "Learning about antioxidants from a plate of colourful veggies",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "**Doctor of Naturopathic Medicine, Bastyr University, USA**",
+     "BA, University of Washington, majoring in Japanese",
+     "Naturopathic physician specialising in general medicine",
+     "Member of the American Association of Naturopathic Physicians, the Japanese Society of Anti-Aging Medicine, and the Japanese Society for Complementary and Alternative Medicine",
+     "Former visiting researcher at the Caress Alliance Nikko Medical System Research Center, Nikko Memorial Hospital, Muroran, Japan",
+     "**This time introducing Pycnogenol® in Isotonix OPC-3®**"
+    ],
+    "name": "Dr. Jeff Strong",
+    "title": "Asia-Pacific Scientific Director and Japan Regional Manager, Horphag Research",
+    "photo": "jeff-strong.webp"
+   },
+   "intro": "Pycnogenol® is one of the most studied plant extracts. Dr. Strong talks about where it comes from and how much research there is, then covers blood flow, antioxidants, skin and women's wellness.",
+   "points": [
+    {
+     "h": "From French maritime pine",
+     "p": "Pycnogenol® comes only from maritime pines in south-west France. This forest was a swamp 200 years ago and became a forest after pines were planted under Napoleon III; it's grown without chemical pesticides or fertilisers. Big temperature swings between day and night and strong UV make the bark grow about 4 cm thick. **It takes a lot of bark and a patented extraction method to concentrate a small amount of Pycnogenol®. That's the biggest difference from other pine bark extracts.**",
+     "v": {
+      "t": "scene",
+      "s": "pine",
+      "cap": "Maritime pines on France's south-west coast, with bark about 4 cm thick"
+     }
+    },
+    {
+     "h": "A huge body of research",
+     "p": "**More than 50 years, over 170 clinical studies and data from over 15,000 people, and the research keeps growing.** It's sold in more than 80 countries; in Taiwan it's a food ingredient with a good safety record and can be taken daily.",
+     "v": {
+      "t": "stat",
+      "n": "170",
+      "u": "+ studies",
+      "l": "clinical studies over 50+ years",
+      "pct": 100,
+      "s": "research"
+     }
+    },
+    {
+     "h": "Why it works so widely",
+     "p": "After you take Pycnogenol®, it becomes a metabolite (M1) that many of your cells actively absorb. **It works right inside your cells to help fight free radicals and keep the inflammation response in balance.** Research mainly covers four areas: blood flow, antioxidants, inflammation balance, and connective tissue such as skin and joints.",
+     "v": {
+      "t": "scene",
+      "s": "m1",
+      "cap": "Once taken, it helps inside your cells"
+     }
+    },
+    {
+     "h": "Supporting blood vessels and circulation",
+     "p": "All your blood vessels laid end to end could circle the Earth two and a half times, and how they work depends on a thin layer of endothelial cells inside. **Pycnogenol® helps your body make nitric oxide, which relaxes blood vessels and keeps blood flowing smoothly, as observed in over 30 clinical studies.** In a Japanese study, healthy adults took 60 mg a day for 4 weeks, and 83% saw better capillary blood flow.",
+     "v": {
+      "t": "stat",
+      "n": "83",
+      "u": "%",
+      "l": "saw better capillary blood flow (60 mg a day, 4 weeks)",
+      "s": "vessel"
+     }
+    },
+    {
+     "h": "Antioxidant protection for every cell",
+     "p": "Studies observed about 30% fewer free radicals in the blood, and less oxidation of DNA, proteins and cell membranes. **Levels rise again after stopping, so taking it regularly gives the most benefit.** Free radicals and inflammation feed each other and speed up ageing; antioxidants also help maintain joint movement and grip strength, which matter a lot for staying independent as you age.",
+     "v": {
+      "t": "scene",
+      "s": "catch",
+      "cap": "Helps fight free radicals inside your cells"
+     }
+    },
+    {
+     "h": "Skincare",
+     "p": "Pycnogenol® protects the collagen and elastin in your skin and helps your body make collagen and hyaluronic acid. **Studies observed about 21% more skin moisture and nearly 30% more elasticity.** It also reduces melanin, for a brighter skin tone; the study ran in summer when UV is strongest, and differences showed in 6 weeks.",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Moisture",
+        "n": 21,
+        "s": "+21%"
+       },
+       {
+        "l": "Elasticity",
+        "n": 30,
+        "s": "+ nearly 30%",
+        "hi": true
+       }
+      ],
+      "cap": "Skin changes observed in studies",
+      "s": "skin"
+     }
+    },
+    {
+     "h": "Care through every stage of a woman's life",
+     "p": "Pycnogenol® isn't a phytoestrogen and doesn't raise or lower oestrogen. **Studies observed clear relief from period discomfort, and from menopausal hot flushes, sleep, tiredness and mood changes.** The first menopause study was done in Taiwan. In another study, hair density rose by about 30%.",
+     "v": {
+      "t": "scene",
+      "s": "women",
+      "cap": "Care through every stage of a woman's life"
+     }
+    },
+    {
+     "h": "Isotonic form is absorbed faster",
+     "p": "With the same ingredient, a tablet takes about an hour and a half to reach peak absorption. **The isotonic form starts entering the blood within 10 minutes, with a higher peak too**, which especially suits people with weaker digestion.",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Tablet",
+        "n": 90,
+        "s": "about 90 min to peak"
+       },
+       {
+        "l": "Isotonic",
+        "n": 10,
+        "s": "starts absorbing within 10 min",
+        "hi": true
+       }
+      ],
+      "cap": "How soon absorption starts (shorter is faster)",
+      "s": "race"
+     }
+    }
+   ],
+   "tips": [
+    "Take it regularly every day, not on and off",
+    "Add about 60 cc of water per serving of isotonic powder",
+    "Always pair it with healthy eating and lifestyle habits",
+    "To read the research, visit the Pycnogenol® website (Chinese version available)"
+   ],
+   "quote": "Pycnogenol® works best on a foundation of healthy eating and living.",
+   "talk": "How Pycnogenol® Supports Your Health",
+   "when": "12/5 (Sat) 09:55–10:45",
+   "nutrients": {
+    "items": [
+     [
+      "Pine bark extract (Pycnogenol®)",
+      "The star of this talk. The speaker explained it's an antioxidant nutrient with lots of research that can be taken daily; you'll notice it with regular use"
+     ],
+     [
+      "Choose the isotonic form",
+      "With the same ingredient, the isotonic form is absorbed faster, which especially suits people with weaker digestion"
+     ]
+    ],
+    "note": "In this talk, the speaker focused on just one nutrient: pine bark extract."
+   }
+  },
+  {
+   "no": 7,
+   "title": "Lost weight: how do I keep it off?",
+   "sub": "How to eat and move to keep your muscle",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "**Master's and PhD in Nutrition, Waseda University, Japan**",
+     "Specialises in food nutrition",
+     "Currently GoTrim™ Business and Training Development Consultant, Market Taiwan",
+     "**Has led weight-loss programs for private companies and government agencies**, with rich experience promoting weight-loss and healthy-eating plans",
+     "Market Taiwan GoTrim™ Certified Coach, experienced in teaching the introductory course and the 12-week support course",
+     "Former researcher, Medical Affairs Department, Pharmaceutical Product Development (PPD, a CRO)",
+     "Former adjunct assistant professor at Shih Chien University and full-time assistant professor, Department of Health and Nutrition, Kainan University"
+    ],
+    "name": "Dr. Yang Chu-Ya",
+    "title": "GoTrim™ Business and Training Development Consultant, Market Taiwan",
+    "photo": "yang-chu-ya.webp"
+   },
+   "intro": "Many people now use medical options to shrink their appetite and lose weight, but eating less doesn't mean your body needs fewer nutrients. Dr. Yang explains that whether or not you use these options, you need to learn to eat right and keep your muscle to maintain your figure.",
+   "points": [
+    {
+     "h": "You eat less, but you don't need fewer nutrients",
+     "p": "With a smaller appetite, you might eat 500 to 800+ fewer calories a day, and fall short on protein, vitamins and minerals too. **When you eat less, you need to pay even more attention to getting your nutrients.** Otherwise you may feel low on energy, lose muscle, and your face may lose its firmness.",
+     "v": {
+      "t": "scene",
+      "s": "less",
+      "cap": "A smaller plate needs the right food on it"
+     }
+    },
+    {
+     "h": "Relying only on outside help makes weight come back once you stop",
+     "p": "A study the speaker cited: a person starting at 100 kg dropped to 82.7 kg after 68 weeks, then went back up to 94.3 kg a year after stopping. **The key is whether you learn how to eat and live during that time.** The original study already included diet and lifestyle guidance from professionals.",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Start",
+        "n": "100 kg",
+        "s": 100
+       },
+       {
+        "l": "After 68 weeks",
+        "n": "82.7 kg",
+        "s": 82.7,
+        "hi": 1
+       },
+       {
+        "l": "A year after stopping",
+        "n": "94.3 kg",
+        "s": 94.3
+       }
+      ],
+      "cap": "The speaker's study example: weight returned after stopping",
+      "s": "rebound"
+     }
+    },
+    {
+     "h": "Low-GI eating keeps blood sugar \"steady\"",
+     "p": "Low GI doesn't mean pushing blood sugar very low. It means choosing the right foods and eating order so blood sugar doesn't swing up and down. **When blood sugar spikes, your body releases lots of insulin, which stores the extra sugar as fat and makes that fat harder to use.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Blood sugar spikes",
+       "Lots of insulin released",
+       "Fat only goes in"
+      ],
+      "cap": "What happens when blood sugar swings",
+      "s": "sugar"
+     }
+    },
+    {
+     "h": "Eating very little but still not losing weight? Find the reason",
+     "p": "Stress, poor sleep, missing micronutrients, age and losing muscle can all make blood sugar harder to keep steady. **80% to 85% of your blood sugar is used by your muscles, so with less muscle, your body handles blood sugar less well.**",
+     "v": {
+      "t": "stat",
+      "n": "80",
+      "u": "%",
+      "l": "of blood sugar is used by muscle",
+      "pct": 82,
+      "s": "muscle"
+     }
+    },
+    {
+     "h": "Under stress, fat tends to build up on the belly and face",
+     "p": "When you're stressed, cortisol rises; you crave very sweet, salty and oily food and feel less full. **With high cortisol, fat tends to build up around the belly, lower face, shoulders and neck, and you look more tired overall.** Learning to de-stress and sleep well matters more than rushing into anything else.",
+     "v": {
+      "t": "scene",
+      "s": "stress",
+      "cap": "When stressed, let yourself relax first"
+     }
+    },
+    {
+     "h": "Building muscle takes two things: resistance training + quality protein",
+     "p": "After 30, muscle slowly declines; 10 days in bed can cost you 1 kg of muscle. Super-slow jogging alone doesn't count as resistance training. **Most adults need 1.1 g of protein per kg of body weight, people over 70 need 1.2 g, and those building muscle and losing fat need 1.5 to 2 g.**",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Most adults",
+        "n": "1.1 g",
+        "s": 55
+       },
+       {
+        "l": "Over 70",
+        "n": "1.2 g",
+        "s": 60
+       },
+       {
+        "l": "Building muscle, losing fat",
+        "n": "1.5–2 g",
+        "s": 100,
+        "hi": 1
+       }
+      ],
+      "cap": "Suggested daily protein per kg of body weight",
+      "s": "train"
+     }
+    },
+    {
+     "h": "Spread protein over three meals",
+     "p": "Eating whatever at breakfast and lunch and making up for it all at dinner doesn't work well. **Spread your daily protein evenly over three meals so every meal has enough quality protein; that's how your muscles get the signal to build.** Quality protein means sources that are easy to digest and have all the essential amino acids, such as whey, casein and soy.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Protein at breakfast",
+       "Protein at lunch",
+       "Protein at dinner"
+      ],
+      "cap": "Spread it out, don't pile it into dinner",
+      "s": "meals"
+     }
+    }
+   ],
+   "tips": [
+    "Work out your protein: body weight (kg) × 1.1 to 2 g, then split it evenly over three meals.",
+    "Do resistance training a few times a week: squats, resistance bands or dumbbells all work, and you can raise your legs or flex your feet while sitting.",
+    "Eat veggies and protein first, then carbs; swap sugary drinks for unsweetened tea or black coffee."
+   ],
+   "quote": "To slim down healthily, learn a way of eating and living you can keep for life.",
+   "talk": "After Weight-Loss Shots: Keep Your Figure, Build Muscle and Care for Your Facial Contours",
+   "when": "12/6 (Sun) 14:05–14:55",
+   "nutrients": {
+    "items": [
+     [
+      "Quality protein",
+      "Whey, soy and pea protein all work; you need enough protein to keep your muscle"
+     ],
+     [
+      "Dietary fibre",
+      "Helps you feel full and stay regular; the speaker suggests getting enough every day"
+     ],
+     [
+      "Multivitamins and minerals",
+      "When you eat less, you can't afford to miss micronutrients"
+     ],
+     [
+      "Chromium",
+      "Helps maintain normal carbohydrate metabolism"
+     ],
+     [
+      "Green tea extract (catechins)",
+      "A metabolism-support ingredient the speaker introduced, alongside exercise and diet changes"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 8,
+   "title": "How do I look after my heart day to day?",
+   "sub": "Caring for blood vessels through food and activity",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "**Over twenty years teaching nutrition**",
+     "Researches the antioxidant and anti-mutagenic properties of fruits and vegetables",
+     "Conducts practical research on developing diets for older adults",
+     "Starts from what people actually eat to develop meals that are both tasty and healthy",
+     "**Former Chair, Department of Health and Nutrition, Chang Gung University of Science and Technology**",
+     "Licensed dietitian (National Senior Examination)",
+     "PhD, Graduate Institute of Pharmacy, Taipei Medical University"
+    ],
+    "name": "Professor Hsu Ching-Yun",
+    "title": "Professor, Department of Health and Nutrition, Chang Gung University of Science and Technology · Supervisor, Taiwan Association for the Study of Obesity",
+    "photo": "hsu-ching-yun.webp"
+   },
+   "intro": "Professor Hsu compares it to a home: blood vessels are the house, and what's in your blood is the family. The house needs to be flexible and the family needs to get along for your vessels to stay young. This talk takes you through the market to see how everyday eating and living can care for your blood vessels.",
+   "points": [
+    {
+     "h": "Young blood vessels need care for both the walls and the blood",
+     "p": "Blood vessels are like rubber bands: they need to be stretchy to handle the pressure of blood flow, and a dried-out rubber band snaps. **Caring for blood vessels means two things: keeping the vessel walls elastic, and caring for the blood flowing through them (blood sugar, blood fats, inflammation and oxidation).** Age makes blood vessels older, but you can help them age more slowly.",
+     "v": {
+      "t": "scene",
+      "s": "elastic",
+      "cap": "Blood vessels are like rubber bands: they need to stay stretchy"
+     }
+    },
+    {
+     "h": "Nitric oxide, the helper that relaxes blood vessels",
+     "p": "As blood flows, the vessel lining uses an amino acid (arginine) to make nitric oxide, which relaxes the vessel muscles and widens them. **Eat enough protein so your body has the building blocks to make nitric oxide and repair vessel walls.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Enough protein",
+       "Makes nitric oxide",
+       "Relaxed, elastic vessels"
+      ],
+      "cap": "How blood vessels relax",
+      "s": "relax"
+     }
+    },
+    {
+     "h": "Eating the right oils matters more than cutting oil out",
+     "p": "Oils high in saturated fat handle high heat, but too much can push cholesterol up; most everyday cooking oils are omega-6, and we clearly don't get enough omega-3. **For everyday cooking, choose oils high in oleic acid, such as olive oil, camellia oil or high-oleic sunflower oil, and eat more fish for omega-3.**",
+     "v": {
+      "t": "scene",
+      "s": "oil",
+      "cap": "How to choose everyday cooking oil"
+     }
+    },
+    {
+     "h": "EPA and DHA from fish oil: taking them directly is more efficient",
+     "p": "Omega-3 from flaxseed and sacha inchi is \"upstream\", and only 5% to 10% gets converted into EPA and DHA in the body. **To get EPA and DHA, eating fish like mackerel and salmon, or taking fish oil, is more efficient than relying on plant oils.** Fish oil and cod liver oil are different: cod liver oil mainly provides vitamin A.",
+     "v": {
+      "t": "stat",
+      "n": "5–10",
+      "u": "%",
+      "l": "of plant omega-3 is converted into EPA and DHA",
+      "pct": 8,
+      "s": "fishoil"
+     }
+    },
+    {
+     "h": "Don't fear cholesterol; focus on what you eat often",
+     "p": "Cholesterol is only found in animal foods, and only a third of your body's cholesterol comes from food; two-thirds is made by your body. **Rankings are based on 100 g servings. What really matters is food you eat often and in large amounts, such as organ meats. Rotate them and don't order many kinds at once.** Egg whites and sea cucumber have no cholesterol at all.",
+     "v": {
+      "t": "stat",
+      "n": "1/3",
+      "u": "",
+      "l": "of body cholesterol comes from food; the rest is made by the body",
+      "pct": 33,
+      "s": "chol"
+     }
+    },
+    {
+     "h": "Fibre plus good bacteria: great friends for your blood vessels",
+     "p": "Fibre isn't absorbed in the small intestine; it travels to the colon to feed good bacteria, which ferment it into short-chain fatty acids. **Fibre has three benefits: it feeds good bacteria, helps carry bile acids out, and eaten before meals it slows sugar absorption.** Switch your staples to whole grains; veggies, fruit, beans and nuts are all fibre sources.",
+     "v": {
+      "t": "scene",
+      "s": "fiber",
+      "cap": "Where fibre comes from"
+     }
+    },
+    {
+     "h": "Choose protein in this order: beans, fish, eggs, meat",
+     "p": "These days the order is \"beans, fish, eggs, meat\", putting the foods we should eat more of first. **Get protein first from soy products and fish, then eggs, and red meat last.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Beans",
+       "Fish",
+       "Eggs",
+       "Meat"
+      ],
+      "cap": "Priority order for choosing protein",
+      "s": "protein4"
+     }
+    },
+    {
+     "h": "No need to quit bubble tea, just learn to \"swap\"",
+     "p": "When you want a drink, choose tea or fruit flavours, less sugar and no toppings; if you had something sweet today, go easy on refined carbs for the next day or two. **Make deals with yourself. \"Swapping\" is easier to keep up than banning things completely.**",
+     "v": {
+      "t": "scene",
+      "s": "swap",
+      "cap": "Don't quit, swap"
+     }
+    },
+    {
+     "h": "Relaxing is the best medicine for daily life",
+     "p": "When you lie in bed, check whether your hands are clenched or open; clenched fists mean today's stress hasn't been let go. **Before sleep, open your hands and relax. Tomorrow's problems can wait; get a good night's sleep first.** Also review your blood test results regularly, and get professional help if anything's flagged in red.",
+     "v": {
+      "t": "scene",
+      "s": "palm",
+      "cap": "Check your hands before bed"
+     }
+    }
+   ],
+   "tips": [
+    "Next time you buy oil, read the label: choose olive oil, camellia oil or high-oleic sunflower oil for cooking.",
+    "Have fish two or three times a week; simply pan-fried or grilled mackerel or salmon is great.",
+    "Tonight before bed, check: are your hands clenched or open? Open them, relax, then sleep."
+   ],
+   "quote": "Nutrition doesn't make your blood vessels younger; it gives them a better environment.",
+   "talk": "Young Blood Vessels, Young You: Building Good Habits for Heart and Vessel Care",
+   "when": "12/6 (Sun) 15:00–15:50",
+   "nutrients": {
+    "items": [
+     [
+      "Omega-3 fish oil (EPA + DHA)",
+      "The speaker's top pick for good fats. Rather than \"upstream\" flaxseed oil, take fish oil directly; even better if the formula has vitamin E"
+     ],
+     [
+      "Dietary fibre",
+      "The speaker highly recommends it; you can get it from whole grains, fruit, veggies and beans"
+     ],
+     [
+      "Probiotics",
+      "Take it together with fibre, since fibre is food for good bacteria"
+     ],
+     [
+      "Quality protein (with arginine)",
+      "Your body uses arginine to make nitric oxide, helping keep blood vessels elastic"
+     ],
+     [
+      "Phytonutrients and antioxidants",
+      "Eat veggies of every colour and drink green tea; the speaker also mentioned antioxidants like OPC"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 9,
+   "title": "I eat enough, so am I getting enough nutrients?",
+   "sub": "What's missing from your lunch box?",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "**15 years as a clinical dietitian**, then moved to university teaching, with more than 15 years of teaching experience",
+     "Teaches diet therapy, meal planning and special topics in geriatric nutrition",
+     "**Winner of the Outstanding Teaching Award, Excellent Teaching Award and Outstanding Mentor Award**",
+     "Students under her supervision have won the Nutrition Society of Taiwan's graduate thesis award many times",
+     "Research topics: diet and health care for diabetes and cardiovascular disease, sarcopenia in older adults, and nutrition and health for infants and young children",
+     "Former clinical dietitian and section head, Department of Nutrition, Taipei Medical University Hospital",
+     "PhD, School of Pharmacy, Taipei Medical University; Master's in Biochemical Nutrition, Graduate Institute of Agricultural Chemistry, National Taiwan University",
+     "Certificate of completion as a renal specialty dietitian, weight-management dietitian certificate, and medical professional certificates from the Taipei Cardiovascular Disease Prevention Network and Diabetes Shared Care Network",
+     "Loves cooking and enjoying good food"
+    ],
+    "name": "Associate Professor Chen Chiao-Ming",
+    "title": "Associate Professor, Department of Food, Nutrition and Health Biotechnology, Shih Chien University · Professional Member, Nutrition Society of Taiwan",
+    "photo": "chen-chiao-ming.webp"
+   },
+   "intro": "Taiwan's latest national nutrition survey shows that many people eat enough, but not necessarily well.",
+   "points": [
+    {
+     "h": "Calcium and vitamin D: almost everyone falls short",
+     "p": "**Calcium is the building block and vitamin D helps absorb it, so you need both.** Many people don't like milk, get little sun and rarely eat fish when eating out, which are the main reasons for falling short. Your body uses calcium for muscle contraction and nerve signals first, and only stores what's left in your bones, so you need a bit more to look after your bones.",
+     "v": {
+      "t": "scene",
+      "s": "calcium",
+      "cap": "Calcium is the building block; vitamin D helps absorb it"
+     }
+    },
+    {
+     "h": "Teens should watch magnesium, zinc and vitamin E too",
+     "p": "**From the teenage years on, most people don't get enough of these nutrients, linked to eating out a lot and eating few nuts and dark green veggies.** Fried foods like fried chicken and fries also use up extra vitamin E.",
+     "v": {
+      "t": "scene",
+      "s": "teen",
+      "cap": "Start paying attention from the teen years"
+     }
+    },
+    {
+     "h": "Women aged 13 to 44: watch your iron",
+     "p": "**Women in this age group have the lowest iron intake; about 1 in 5 doesn't get enough, which affects energy and focus.** It's even more important when planning a pregnancy or pregnant.",
+     "v": {
+      "t": "stat",
+      "n": "20",
+      "u": "%",
+      "l": "of women aged 13–44 lack iron (about 1 in 5)",
+      "s": "iron"
+     }
+    },
+    {
+     "h": "Hitting the recommended intake doesn't mean your body has enough",
+     "p": "**Most people get the recommended amounts of vitamins B6, B12 and C, yet many still show low levels in blood tests.** Drinking, smoking, poor gut absorption and long-term medication all use up more or affect absorption.",
+     "v": {
+      "t": "scene",
+      "s": "leak",
+      "cap": "Taken in, but not kept"
+     }
+    },
+    {
+     "h": "Watch out for \"hidden hunger\"",
+     "p": "**About half of adults in Taiwan are overweight. They get enough calories, but not necessarily enough nutrients.** Too much refined white rice and highly processed takeaway food means low nutrient density.",
+     "v": {
+      "t": "stat",
+      "n": "50",
+      "u": "%",
+      "l": "of adults in Taiwan are overweight",
+      "s": "hidden"
+     }
+    }
+   ],
+   "tips": [
+    "A handful of nuts a day, dark green veggies at every meal",
+    "Have fish a few times a week, swap some white rice for brown rice",
+    "Don't treat bubble milk tea as a meal; drink less alcohol and don't smoke",
+    "If you can't change your diet right away, supplements can fill the gaps"
+   ],
+   "quote": "Change starts now: choose good food.",
+   "talk": "What Are Taiwanese Really Missing? Modern Nutrition Gaps from the National Nutrition Survey",
+   "when": "12/5 (Sat) 10:50–11:40",
+   "nutrients": {
+    "items": [
+     [
+      "Calcium, vitamin D",
+      "Among the nutrients people in Taiwan most often lack; best taken together"
+     ],
+     [
+      "Magnesium, zinc",
+      "Minerals the speaker named as often overlooked"
+     ],
+     [
+      "Iron",
+      "Women are especially likely to fall short; helps keep a healthy glow"
+     ],
+     [
+      "B vitamins (B6, B12)",
+      "Help maintain normal energy metabolism"
+     ],
+     [
+      "Vitamin C, vitamin E",
+      "Antioxidant vitamins; watch these if you eat few fruits, veggies or nuts"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 10,
+   "title": "Eyes tired from your phone?",
+   "sub": "How to rest your eyes during screen time",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Graduated from the School of Medicine, Kaohsiung Medical University",
+     "Former attending physician in Hematology-Oncology and Health Management, Kaohsiung Medical University Hospital",
+     "Former attending physician in Hematology-Oncology, Kaohsiung Municipal Siaogang Hospital",
+     "**Ten years of Chinese medicine research and clinical experience**; for the past decade, focused on nutritional medicine and energy medicine",
+     "Executive Manager-level UnFranchise® Owner",
+     "**Multiple-time Master UFO qualifier and two-time President's Challenge Award winner**",
+     "Market Taiwan Certified Coach and Certified Product Instructor"
+    ],
+    "name": "Dr. Yang Meng-Ru",
+    "title": "Clinic Physician in Taipei, Tainan and Kaohsiung · Board Member, Taiwan Society of Aromatic Medicine",
+    "photo": "yang-meng-ru.webp"
+   },
+   "intro": "Subtitle: \"Eat the right nutrients, plan for recovery\". First, understand why your eyes get tired, then see how habits and nutrition can help.",
+   "points": [
+    {
+     "h": "Tired eyes after long screen time are very common",
+     "p": "**Staring at screens up close for long periods often causes dryness, tiredness and temporary blurriness; this is called digital eye strain.** When we stare at screens we blink less and less fully, so the tear film evaporates more easily.",
+     "v": {
+      "t": "scene",
+      "s": "blink",
+      "cap": "When staring at screens, remember to blink"
+     }
+    },
+    {
+     "h": "Wrong prescription? Get the right glasses first",
+     "p": "If short-sightedness or presbyopia isn't corrected in time, screens are harder on your eyes. **Supplements can't replace glasses. Once your vision is corrected, nutrition can help.**",
+     "v": {
+      "t": "scene",
+      "s": "glasses",
+      "cap": "Get your prescription right first"
+     }
+    },
+    {
+     "h": "Change your eye habits first, then think about nutrition",
+     "p": "It's like driving: to brake, you first have to take your foot off the accelerator. **If you don't change how you use your eyes, any supplement only does half the job.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "20 min on screen",
+       "Rest 20 sec",
+       "Look 6 m away"
+      ],
+      "cap": "The 20-20-20 eye rule",
+      "s": "look"
+     }
+    },
+    {
+     "h": "Lutein and zeaxanthin",
+     "p": "**The amount commonly used in research is 10 mg of lutein plus 2 mg of zeaxanthin a day (5 to 1).** For people on screens 6+ hours a day, it helps keep the tear film stable and supports visual recovery after bright light. Food sources are dark leafy greens and eggs.",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Lutein",
+        "n": 10,
+        "s": "10 mg",
+        "hi": true
+       },
+       {
+        "l": "Zeaxanthin",
+        "n": 2,
+        "s": "2 mg"
+       }
+      ],
+      "cap": "Daily dose commonly used in research (5:1)",
+      "s": "lutein"
+     }
+    },
+    {
+     "h": "Fish oil, astaxanthin and berries also help, but check the dose",
+     "p": "**Zinc, copper and vitamin A aren't \"the more the better\". If you take several supplements, add up the doses.** If you're pregnant, breastfeeding, taking medication or a heavy smoker, check with your doctor first.",
+     "v": {
+      "t": "scene",
+      "s": "dose",
+      "cap": "Add up the doses of your supplements"
+     }
+    },
+    {
+     "h": "See an eye doctor right away if…",
+     "p": "**Your vision suddenly drops, you see flashes or something like a dark curtain over your vision, you have severe eye pain with redness and nausea, or blurriness keeps coming back and affects your work.**",
+     "v": {
+      "t": "scene",
+      "s": "eyedoc",
+      "cap": "See an eye doctor right away if…"
+     }
+    }
+   ],
+   "tips": [
+    "20-20-20: every 20 minutes on screen, look at something 6 m away for 20 seconds",
+    "Blink fully and deliberately; enlarge fonts, reduce glare, and don't let the air-con blow into your eyes",
+    "When you have a choice, pick dark leafy greens (spinach, crown daisy), and eat more eggs and fish",
+    "Don't shine red lights or similar lamps directly into your eyes"
+   ],
+   "quote": "Rest when you need to, and blink when you should.",
+   "talk": "Eye Care for Screen Lovers",
+   "when": "12/5 (Sat) 11:45–12:15",
+   "nutrients": {
+    "items": [
+     [
+      "Lutein + zeaxanthin",
+      "The speaker's ratio is 10 mg of lutein to 2 mg of zeaxanthin, taken every day"
+     ],
+     [
+      "Fish oil (DHA)",
+      "Helps keep eyes moist and comfortable"
+     ],
+     [
+      "Astaxanthin",
+      "An antioxidant the speaker introduced, good for people who spend long hours on screens"
+     ],
+     [
+      "Berries (anthocyanins)",
+      "Berries like blackcurrants and blueberries are a common choice for eye care"
+     ],
+     [
+      "Zinc, vitamin A",
+      "Nutrients linked to vision; if you take several products, remember to add up the doses"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 11,
+   "title": "What is chronic inflammation?",
+   "sub": "Understanding your body's inflammation response",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Graduated from the School of Medicine, College of Medicine, National Taiwan University",
+     "Master's, Institute of Preventive Medicine, National Taiwan University",
+     "Former part-time attending physician, Department of Family Medicine, National Taiwan University Hospital",
+     "Currently a physician at Hans Integrative Functional Medicine Center",
+     "**IBALM-certified in nutrition therapy**, member physician of the Institute for Functional Medicine (USA)",
+     "Senior Consultant Manager-level UnFranchise® Owner",
+     "**Certified Coach, Certified Product Instructor, Motives® Certified Coach, GoTrim™ Certified Instructor and Certified Coach**"
+    ],
+    "name": "Dr. Lin Hsiao-Ling",
+    "title": "Physician, Hans Integrative Functional Medicine Center",
+    "photo": "lin-hsiao-ling.webp"
+   },
+   "intro": "Inflammation is your body's way of protecting itself, but long-term, low-grade chronic inflammation is linked to metabolism, mood and ageing. The good news: daily habits can help.",
+   "points": [
+    {
+     "h": "Acute inflammation protects; chronic inflammation needs attention",
+     "p": "Inflammation from an injury or a cold is your body clearing invaders and repairing tissue, usually done in a week or two. **But long-term, low-grade, body-wide inflammation slowly affects your blood vessels, blood sugar, mood and brain, and speeds up ageing.**",
+     "v": {
+      "t": "scene",
+      "s": "fire",
+      "cap": "Two kinds of inflammation, like two kinds of fire"
+     }
+    },
+    {
+     "h": "Start with your plate: less high-heat cooking, less refined sugar",
+     "p": "**High-heat cooking like deep-frying, grilling and baking, plus sweets and sugary drinks, all add to your body's burden.** Adding a little lemon juice or vinegar when cooking meat helps too. Eat fruit and veggies of different colours, and take cues from the Mediterranean diet.",
+     "v": {
+      "t": "scene",
+      "s": "plate",
+      "cap": "Eat colourful fruit and veggies, and take cues from the Mediterranean diet"
+     }
+    },
+    {
+     "h": "The 4Rs of gut care",
+     "p": "**Remove (avoid foods that don't agree with you and pesticide residues), Replace (digestive enzymes help break down food), Reinoculate (care for your gut bacteria), Repair (care for the gut lining).**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Remove",
+       "Replace",
+       "Reinoculate",
+       "Repair"
+      ],
+      "cap": "The 4Rs of gut care",
+      "s": "r4"
+     }
+    },
+    {
+     "h": "Muscle is your friend; watch out for belly fat",
+     "p": "**When you exercise, your muscles release substances that are good for your brain. When visceral fat builds up and muscle is low (sarcopenic obesity), your body tends to stay in an inflamed state.** When you weigh yourself, check your muscle mass too.",
+     "v": {
+      "t": "scene",
+      "s": "waist",
+      "cap": "Weigh yourself, and check your muscle mass too"
+     }
+    },
+    {
+     "h": "Sleep, stress and relationships",
+     "p": "**Research found that sleeping about 6.4 to 7.8 hours a day gives the best ageing markers; just remember 7 hours. You can't catch up on sleep at weekends.** Long-term stress and loneliness can also throw your body off balance.",
+     "v": {
+      "t": "stat",
+      "n": "7",
+      "u": "hours",
+      "l": "of daily sleep for the best ageing markers",
+      "pct": 100,
+      "s": "seven"
+     }
+    },
+    {
+     "h": "Supplements can boost your daily care",
+     "p": "**Turmeric, fish oil (modern diets have an omega-6 to omega-3 ratio of about 20 to 1, ideally close to 1 to 1), black seed oil, bromelain and Pycnogenol are nutrients often studied for supporting the body's inflammation balance. Choose based on your own needs.**",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Modern diet",
+        "n": 20,
+        "s": "about 20 : 1"
+       },
+       {
+        "l": "Ideal ratio",
+        "n": 1,
+        "s": "close to 1 : 1",
+        "hi": true
+       }
+      ],
+      "cap": "Omega-6 to omega-3 ratio",
+      "s": "herbs"
+     }
+    }
+   ],
+   "tips": [
+    "Sleep about 7 hours a day; don't rely on weekend lie-ins",
+    "Exercise regularly each week and check muscle mass in body composition tests",
+    "Eat less fried and grilled food and fewer sugary drinks; eat more colourful veggies and fish",
+    "Don't smoke, drink less, and chat with friends often"
+   ],
+   "quote": "You can start caring for chronic inflammation with the choices you make every day.",
+   "talk": "Understanding Chronic Inflammation: A Key to Caring for Your Body",
+   "when": "12/5 (Sat) 14:00–14:50",
+   "nutrients": {
+    "items": [
+     [
+      "Turmeric",
+      "The herb the speaker mentioned most often, to help balance the body"
+     ],
+     [
+      "Omega-3 fish oil",
+      "Good fats that help keep your body in balance"
+     ],
+     [
+      "Black seed oil",
+      "A wellness oil the speaker introduced"
+     ],
+     [
+      "Bromelain",
+      "An enzyme-based wellness ingredient the speaker mentioned"
+     ],
+     [
+      "Pine bark extract (Pycnogenol®)",
+      "Antioxidant care"
+     ],
+     [
+      "Probiotics, digestive enzymes",
+      "A healthy gut is the foundation for balancing your body"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 12,
+   "title": "What changes come with menopause?",
+   "sub": "Common changes men and women feel in midlife",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Graduated from the School of Medicine, College of Medicine, National Cheng Kung University",
+     "Master's, Institute of Clinical Medicine, National Cheng Kung University",
+     "Former attending urologist at National Cheng Kung University Hospital, Tainan Hospital (Ministry of Health and Welfare) and E-Da Hospital",
+     "Former Vice Superintendent, Tong-Chiao Urology Clinic",
+     "**Currently Director of Urology at a women's and children's hospital**",
+     "**Also practises at a dermatology clinic**, skilled at integrating treatment across specialties",
+     "Market America Director Manager-level UnFranchise® Owner"
+    ],
+    "name": "Dr. Lin Pei-Yu",
+    "title": "Director of Urology, Women's and Children's Hospital · Physician, Dermatology Clinic",
+    "photo": "lin-pei-yu.webp"
+   },
+   "intro": "Menopause isn't an ending; it's a natural change in your body. When you understand these changes, you can start caring for yourself early.",
+   "points": [
+    {
+     "h": "Menopause is a natural change, nothing to fear",
+     "p": "Many people feel negative when they hear \"menopause\", but often it's just not knowing what's changing in the body. **When you know what to expect, you can prepare calmly.**",
+     "v": {
+      "t": "scene",
+      "s": "season",
+      "cap": "Like a tree moving from summer to autumn"
+     }
+    },
+    {
+     "h": "Hormone changes differ for men and women",
+     "p": "**Male hormones peak in puberty, slowly decline after 35 to 40, and become noticeable around 55 to 65. Women change faster around menopause, often with hot flushes, poor sleep, mood swings, and feeling too cold or too hot.** Men may also notice lower energy, less muscle and thinning hair.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Peak in puberty",
+       "Slow decline from 35–40",
+       "Noticeable at 55–65"
+      ],
+      "cap": "Changes in male hormones",
+      "s": "curve"
+     }
+    },
+    {
+     "h": "Care for bones and muscles together",
+     "p": "Bone loss speeds up after menopause. **Exercising your muscles also stimulates your bones. Sitting a lot slows circulation, so standing up and sitting down from a chair is great practice.** Take extra care not to fall on stairs at home or in slippery bathrooms.",
+     "v": {
+      "t": "scene",
+      "s": "stand",
+      "cap": "Sitting a lot slows circulation, so do \"stand up, sit down\" from a chair"
+     }
+    },
+    {
+     "h": "Stress and body fat affect hormone balance",
+     "p": "**Modern stress plus too much body fat and visceral fat make it harder for hormones to stay balanced.**",
+     "v": {
+      "t": "scene",
+      "s": "balance",
+      "cap": "Two heavy weights that make balance harder"
+     }
+    },
+    {
+     "h": "Supplements: just the right dose",
+     "p": "**B vitamins and magnesium can help you relax and sleep well; take calcium, magnesium and vitamin D3 together. Too much or too little calcium isn't good, so first work out how much you get from milk and food.** Talk to your doctor about whether you need hormone therapy after menopause.",
+     "v": {
+      "t": "scene",
+      "s": "enough",
+      "cap": "Too little or too much isn't good"
+     }
+    },
+    {
+     "h": "How to eat at each meal",
+     "p": "**For breakfast, try milk with oats for both fibre and protein; for lunch and dinner, choose more white meat and fish like salmon to get good protein and omega-3.**",
+     "v": {
+      "t": "scene",
+      "s": "plate",
+      "cap": "White meat and salmon for good protein and omega-3"
+     }
+    }
+   ],
+   "tips": [
+    "Do \"stand up, sit down\" from a chair: 15 to 20 reps per set, 4 sets a day",
+    "Milk with oats for breakfast, and fish a few times a week",
+    "Relax before bed, keep a regular routine, and talk to someone when stressed",
+    "Make stairs and bathrooms at home slip-proof"
+   ],
+   "quote": "Understand and listen to your body, and life after menopause is truly your own.",
+   "talk": "Menopause for Men and Women: Stop, Look and Listen",
+   "when": "12/5 (Sat) 14:55–15:25",
+   "nutrients": {
+    "items": [
+     [
+      "Calcium + vitamin D3",
+      "Bone loss is faster at this stage; the speaker reminds you to get enough every day"
+     ],
+     [
+      "Magnesium",
+      "Helps you relax, and works with calcium to maintain healthy bones"
+     ],
+     [
+      "B vitamins",
+      "Helps maintain alertness and energy metabolism"
+     ],
+     [
+      "Omega-3 fish oil",
+      "Good fats the speaker suggests for daily care"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 13,
+   "title": "Stressed and sleeping badly?",
+   "sub": "How to relax and rest well, starting with bedtime habits",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "PhD, School of Nutrition and Health Sciences, Taipei Medical University",
+     "**Former clinical dietitian at a medical center**",
+     "Specialises in clinical nutrition care and care related to chronic metabolic conditions such as blood sugar, blood lipids and obesity",
+     "Has served as consultant and product spokesperson for well-known supplement and nutrition companies",
+     "**Skilled at bringing nutrition into everyday life**",
+     "Experience: personalised nutrition counselling, corporate nutrition consultant, ICU dietitian, diabetes educator, chronic kidney disease educator",
+     "Passed Taiwan's national senior examination for dietitians"
+    ],
+    "name": "Dr. Lin Yi-Hsin",
+    "title": "Assistant Professor, Department of Health and Nutrition, Chang Gung University of Science and Technology",
+    "photo": "lin-yi-hsin.webp"
+   },
+   "intro": "Sleep is your body's daily repair time. Knowing your sleep type and your body's rhythm helps you sleep well and age slowly.",
+   "points": [
+    {
+     "h": "First, get to know your sleep type",
+     "p": "With no alarm at the weekend, when do you wake up? Early birds and night owls have different body clocks. **Night owls should be especially careful: staying up scrolling and watching short videos adds up and affects your energy and mood.**",
+     "v": {
+      "t": "scene",
+      "s": "chrono",
+      "cap": "Are you an early bird or a night owl?"
+     }
+    },
+    {
+     "h": "Light controls melatonin",
+     "p": "Melatonin is lowest in the day and released at night; your body makes it on its own. **Scrolling your phone in the dark before bed disrupts this rhythm, so turn off the lights and put your phone away or switch it to night mode.**",
+     "v": {
+      "t": "scene",
+      "s": "bedtime",
+      "cap": "Lights off before bed, phone out of reach"
+     }
+    },
+    {
+     "h": "A racing mind means your sympathetic nerves are too busy",
+     "p": "**When you're stressed or thinking about work, your sympathetic nervous system is wound up and it's hard to fall asleep; only when you relax does the parasympathetic system take over.** Caffeine can also mess up your sleep for days.",
+     "v": {
+      "t": "scene",
+      "s": "busy",
+      "cap": "Nights when your mind won't stop"
+     }
+    },
+    {
+     "h": "Poor sleep affects your whole body",
+     "p": "You get restless, irritable and unfocused; free radicals rise and ageing speeds up. **Research found about 6.4 to 7.8 hours of sleep gives the best body markers. If you often can't sleep for three months in a row, take time to find out why.**",
+     "v": {
+      "t": "stat",
+      "n": "7",
+      "u": "hours",
+      "l": "About 6.4–7.8 hours of sleep gives the best body markers",
+      "pct": 100,
+      "s": "seven"
+     }
+    },
+    {
+     "h": "Can't sleep? Practise belly breathing",
+     "p": "Shallow chest breathing keeps your body tense. **Let your belly rise as you breathe in and relax as you breathe out. Practising this in bed helps your body switch into relaxation mode.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Breathe in, belly rises",
+       "Breathe out, belly relaxes",
+       "Body switches to relax mode"
+      ],
+      "cap": "Belly breathing",
+      "s": "breath"
+     }
+    },
+    {
+     "h": "Nutrients can help you relax",
+     "p": "**Tryptophan (e.g. banana peel extract), ashwagandha (helps regulate stress hormones), magnesium, omega-3, vitamin E, B vitamins and Q10 can be chosen depending on whether you have trouble falling asleep or tend to wake up.**",
+     "v": {
+      "t": "scene",
+      "s": "calm",
+      "cap": "Nutrients that help you relax"
+     }
+    }
+   ],
+   "tips": [
+    "Put down your phone and turn off the lights an hour before bed",
+    "If you can't fall asleep in bed, practise belly breathing",
+    "Cut back on coffee and tea after midday",
+    "Get up at the same time and sleep about 7 hours a day"
+   ],
+   "quote": "Sleep well, age slowly.",
+   "talk": "Sleep Well, Age Slowly: Sleep, Stress and Recovery",
+   "when": "12/5 (Sat) 15:30–16:00",
+   "nutrients": {
+    "items": [
+     [
+      "Tryptophan (banana peel extract)",
+      "Your body uses it to make substances linked to good mood and good sleep"
+     ],
+     [
+      "Magnesium",
+      "Helps your body relax"
+     ],
+     [
+      "Ashwagandha",
+      "An herb the speaker introduced, to help ease stress-related tension"
+     ],
+     [
+      "B vitamins",
+      "Used up faster when you're stressed; helps you stay alert"
+     ],
+     [
+      "Omega-3 fish oil, vitamin E",
+      "Daily wellness nutrients the speaker also mentioned"
+     ],
+     [
+      "Coenzyme Q10",
+      "Supports how cells make energy, so you feel alert by day and rest better at night"
+     ]
+    ]
+   }
+  },
+  {
+   "no": 14,
+   "title": "How should skincare change as I age?",
+   "sub": "Adjust cleansing and moisturising to your own skin",
+   "ready": true,
+   "speaker": {
+    "bio": [
+     "Studied at an image and styling academy in Australia",
+     "**Former stylist for Golden Bell Award-winning productions and TV programs**",
+     "Former stylist for well-known cosmetics brands (L'Oréal, Sassoon, Chanel)",
+     "Served top-tier clients and haute couture bridal companies for many years",
+     "Market Taiwan Motives® Certified Coach, experienced in teaching Motives® training courses",
+     "**Multiple-time winner of Motives® and President's Challenge Awards**, Master UFO Outstanding UnFranchise® Owner"
+    ],
+    "name": "Charleen Kao",
+    "title": "Motives® Business and Training Development Consultant, Market Taiwan",
+    "photo": "kao-chiao-ling.webp"
+   },
+   "intro": "Whether your skincare works comes down to whether your routine suits your age and skin type.",
+   "points": [
+    {
+     "h": "First, get to know your skin type",
+     "p": "Many people think their skin is very dry or very oily but have it wrong, so using the wrong routine means no progress. **About 20 to 30 minutes after washing your face, notice whether your skin feels tight and dry, or starts getting oily.**",
+     "v": {
+      "t": "stat",
+      "n": "20–30",
+      "u": "min",
+      "l": "After washing your face, check whether skin feels tight or oily",
+      "pct": 100,
+      "s": "skintest"
+     }
+    },
+    {
+     "h": "Different skin types need different care",
+     "p": "**Dry skin shows visible texture and flakes easily in winter, so it needs both water and oil; oily skin often gets shiny but is sometimes actually dehydrated; combination skin breaks out in the T-zone while the cheeks are dry; sensitive skin needs gentle, soothing products.**",
+     "v": {
+      "t": "scene",
+      "s": "skintypes",
+      "cap": "Four skin types, four kinds of care"
+     }
+    },
+    {
+     "h": "Different ages need different care",
+     "p": "**Ages 20 to 30: cleanse, control oil and build a sunscreen habit. Ages 30 to 40: start investing in your future skin, gently clear dead skin daily and boost moisture. After 40: add both water and oil, focus on firming and nourishing, and care for your neck too.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Age 20–30: cleanse, sunscreen",
+       "Age 30–40: exfoliate, moisturise",
+       "After 40: firm, nourish"
+      ],
+      "cap": "Skincare focus by age",
+      "s": "age"
+     }
+    },
+    {
+     "h": "Get to know common skincare ingredients",
+     "p": "**Vitamin B3, vitamin C, retinol (supports skin renewal, sensitive to light and air, best used at night), allantoin (soothing), shea butter (nourishing) and more. Knowing ingredients helps you see what you need.**",
+     "v": {
+      "t": "scene",
+      "s": "ingredient",
+      "cap": "Common skincare ingredients"
+     }
+    },
+    {
+     "h": "Sunscreen is the most important anti-ageing step",
+     "p": "UV rays break down collagen and elastin. **Wear sunscreen every day, and reapply when you're out for long.**",
+     "v": {
+      "t": "scene",
+      "s": "sun",
+      "cap": "Sunscreen daily, reapply when out for long"
+     }
+    },
+    {
+     "h": "Your routine and diet show on your face",
+     "p": "**Late nights make skin look dull; what you eat and when you sleep both show on your skin.**",
+     "v": {
+      "t": "scene",
+      "s": "night",
+      "cap": "Your routine shows on your face"
+     }
+    }
+   ],
+   "tips": [
+    "20 to 30 minutes after washing, notice how your skin feels to find your skin type",
+    "Wear sunscreen daily and reapply when out",
+    "Cleanse gently; avoid harsh exfoliation",
+    "Use retinol products at night"
+   ],
+   "quote": "Know yourself, use the right routine, and your skin will naturally improve.",
+   "talk": "How to Choose the Right Skincare for Every Age and Skin Type",
+   "when": "12/5 (Sat) 16:05–16:55",
+   "nutrients": {
+    "items": [
+     [
+      "Collagen, elastin",
+      "The speaker suggests that after 40, besides more moisture, you can start supplementing these"
+     ],
+     [
+      "Topical skincare ingredients",
+      "Vitamin B3, vitamin C, retinol, hyaluronic acid and serums with OPC are the ingredients the speaker introduced for applying to skin"
+     ]
+    ],
+    "note": "This talk focused mainly on topical skincare and mentioned few nutrients to take by mouth."
+   }
+  },
+  {
+   "no": 15,
+   "title": "Do I need supplements?",
+   "sub": "Look at what you eat first, then decide what to add",
+   "ready": true,
+   "speaker": {
+    "name": "Dr. Lu Hui-Ju",
+    "title": "Dietitian · Board Member, Taiwan Vegetarian Nutrition Society",
+    "bio": [
+     "**Department of Nutrition, Cornell University, USA**",
+     "Former dietitian, Food and Nutrition Division, John Tung Foundation",
+     "Specialises in eating behaviour and community nutrition",
+     "**Former member of the TFDA Food Safety and Nutrition Advisory Committee, and principal investigator of the Health Promotion Administration's salt-reduction program**",
+     "Board Member, Taiwan Vegetarian Nutrition Society",
+     "Partner dietitian, Taipei City Community Nutrition Promotion Center",
+     "Market America Senior Director Manager-level UnFranchise® Owner, Product Certified Instructor",
+     "Skilled at linking nutrition to real-life situations and teaching in a simple, practical way"
+    ],
+    "photo": "lu-hui-ju.webp"
+   },
+   "intro": "Dr. Lu starts with eating behaviour: many people know they should eat a balanced diet, but don't manage it in practice. She shares why everyday supplements can help, how to judge a company's quality, and how to plan your care in \"three layers\". Remember: supplements are food, so if you feel unwell, see a doctor first.",
+   "points": [
+    {
+     "h": "Why people today often don't get enough nutrients",
+     "p": "Soil, processing, storage, transport and cooking all reduce the nutrients in food; add a taste for oily, salty, sugary food, plus stress and poor sleep, and the gap gets bigger. **Some of these factors are out of your control, but what you choose to eat is up to you.**",
+     "v": {
+      "t": "scene",
+      "s": "loss",
+      "cap": "Nutrients in food keep dropping along the way"
+     }
+    },
+    {
+     "h": "\"3 veggies, 2 fruits\": fewer than 2 in 10 people manage it",
+     "p": "Most people don't get 150 minutes of exercise a week, or 3 servings of veggies and 2 of fruit a day. **Dietary fibre, calcium, vitamin D and zinc are the nutrients most often lacking at every age.**",
+     "v": {
+      "t": "stat",
+      "n": "2",
+      "u": "in 10",
+      "l": "Fewer than 2 in 10 people eat 3 veggies and 2 fruits a day",
+      "pct": 20,
+      "s": "five"
+     }
+    },
+    {
+     "h": "Nutrients go to \"survival\" first; only what's left goes to daily care",
+     "p": "When your body gets nutrients, it first uses them for basic functions like making energy and keeping blood pressure and blood sugar steady. **If you only get enough for basic functions, there's nothing left over for daily care. This is the idea of \"nutrient triage\".**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Basic functions first",
+       "Leftovers go to daily care"
+      ],
+      "cap": "Nutrient triage",
+      "s": "fountain"
+     }
+    },
+    {
+     "h": "How to judge a company's quality",
+     "p": "The speaker listed some checkpoints: ingredients and amounts meet regulations, made in internationally certified factories, finished products sent for third-party testing, and labelled amounts match the actual content. **Whether the nutrition label is clear, and whether allergens and vegetarian type are listed, are the easiest things for consumers to check themselves.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Meets regulations",
+       "Made in certified factories",
+       "Third-party tested",
+       "Label matches content"
+      ],
+      "cap": "Four quality checkpoints",
+      "s": "quality"
+     }
+    },
+    {
+     "h": "Supplements are food; don't just \"treat the spot that hurts\"",
+     "p": "Don't just add something for each discomfort. **Look at your whole diet and lifestyle first, then build up layer by layer.** If you're seeing a doctor or taking medication, ask your doctor before adding supplements.",
+     "v": {
+      "t": "scene",
+      "s": "tree",
+      "cap": "Look at the whole person first, then build up"
+     }
+    },
+    {
+     "h": "Plan your care in three layers",
+     "p": "Layer 1 is basic nutrition: the vitamins and minerals you should already get from food. Layer 2 adds support for your personal needs, such as antioxidants or digestion. Layer 3 looks at lifestyle, such as stress, poor sleep, weight management or focus. **Start from the innermost layer of basic nutrition, then add outward as needed. You don't have to add everything at once.**",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Layer 1: basic nutrition",
+       "Layer 2: personal needs",
+       "Layer 3: lifestyle"
+      ],
+      "cap": "Build it layer by layer, like an onion",
+      "s": "layers"
+     }
+    },
+    {
+     "h": "A few tips when taking supplements",
+     "p": "**Follow the dose on the label; more isn't always better.** Too much vitamin C at once may upset your stomach, so split it into doses; with caffeinated products, people sensitive to caffeine should watch the timing so it doesn't affect sleep.",
+     "v": {
+      "t": "scene",
+      "s": "remind",
+      "cap": "Tips when taking supplements"
+     }
+    }
+   ],
+   "tips": [
+    "Check the labels on the supplements at home: are ingredients, amounts and allergens clearly listed?",
+    "Log what you eat for three days and count whether you get 3 servings of veggies and 2 of fruit each day.",
+    "First check whether your Layer 1 (basic nutrition) is covered before considering other supplements."
+   ],
+   "quote": "Your body is a precise instrument; it's worth reading its user manual carefully.",
+   "talk": "An Overview of Market America's Nutrition and Wellness Brands",
+   "when": "12/6 (Sun) 15:55–16:45",
+   "nutrients": {
+    "items": [
+     [
+      "Multivitamins and minerals",
+      "The speaker calls this the \"basic nutrition\" layer: cover your everyday basics first"
+     ],
+     [
+      "Calcium + vitamin D",
+      "The speaker said most people in Taiwan don't get enough calcium; aim for about 1,000 mg a day, with vitamin D"
+     ],
+     [
+      "Dietary fibre",
+      "People who eat few fruits and veggies are most likely to lack it"
+     ],
+     [
+      "Vitamin C",
+      "Best split into doses; too much at once may upset your stomach"
+     ],
+     [
+      "Zinc",
+      "One of the nutrients the speaker listed as commonly lacking in Taiwan"
+     ],
+     [
+      "Add more based on your needs",
+      "For example antioxidants (OPC, resveratrol) or digestive enzymes, which belong to layers 2 and 3"
+     ]
+    ]
+   }
+  }
+ ]
+}
