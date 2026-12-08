@@ -88,7 +88,9 @@ function ownerPrivate(o) { return { ...ownerPublic(o), email: o.email }; }
 
 /* ---------- AI 跟進建議：MiniMax（中國站 api.minimaxi.com），金鑰放在 Cloudflare 秘密變數 MINIMAX_KEY ---------- */
 const AI_MODELS = ["MiniMax-M2.5", "MiniMax-M2.1", "MiniMax-M2"];
-const AI_BANNED = /治療|治癒|根治|療效|療程|預防|防止|疾病|病症|藥效|保證|一定會|改善.{0,4}(症|病)/;
+const AI_BANNED = /治療|治癒|根治|療效|療程|預防|防止|疾病|病症|藥效|保證|一定會|改善.{0,4}(症|病)|\b(cures?|cured|curing|treat(s|ed|ing|ment|ments)?|therap(y|ies|eutic)|prevent(s|ed|ing|ion)?|diseases?|guarantee(s|d)?|heal(s|ed|ing)?)\b/i;
+/* 英文版（2026-12-08）：專屬頁的個人信與小幫手改用英文回答，給香港、馬來西亞的朋友看 */
+const EN_RULE = `\n\nLANGUAGE: Write everything in natural, friendly, everyday English that readers in Hong Kong and Malaysia understand easily (short sentences, no slang). Address the reader as "you". Keep product names and brand names exactly as given. Use only gentle wellness wording such as "support", "maintain", "everyday care", "routine" and "eating habits"; never use words like treat, cure, heal, prevent, disease or guarantee. JSON keys stay the same; only the values are in English.`;
 const AI_SYSTEM = `你是台灣美安夥伴的健康保養跟進教練，幫店主規劃如何關心做過「60 秒健康選品」問卷的顧客。
 規則：
 1. 一律使用繁體中文、台灣用語，語氣溫暖、真誠、不推銷感。
@@ -170,6 +172,7 @@ const CHAT_SYSTEM = `你是「專題會小幫手」，代替店主回答朋友�
 4. 對方描述明顯不舒服、正在看醫生或吃藥，請溫和地建議先跟醫師或藥師討論。
 5. 不要推薦或比較任何產品品牌與價格；想了解產品時，請對方直接問店主。
 6. 不要捏造數字、研究或講師沒說過的話。只輸出回答本身。`;
+const CHAT_SAFE_EN = "This question involves your own health, so it's best to talk it over with a doctor or pharmacist first. All the forum notes are on this page, and you're welcome to ask the adviser who invited you — they'll help you find an everyday wellness routine that suits you.";
 const CHAT_SAFE = "這個問題牽涉到個人的身體狀況，建議先跟醫師或藥師聊聊會比較安心。專題會的重點整理都在這一頁，也歡迎直接問邀請您的顧問，他會陪您一起找到適合的日常保養方式。";
 
 async function meRow(env, token) {
@@ -184,7 +187,7 @@ async function aiFirst(env, fn) {
   }
   throw new Error(errs.join(" | "));
 }
-async function meLetter(env, row, content) {
+async function meLetter(env, row, content, lang) {
   const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
   const user = `店主稱呼：${row.host_name || row.store}
 朋友姓名：${row.name}
@@ -192,12 +195,13 @@ async function meLetter(env, row, content) {
 ${picks.map(n => topicBrief(T.find(t => t.no === n) || { no: n, title: "主題 " + n, sub: "" })).join("\n\n")}
 朋友留言「還想多聽」：${row.note || "（沒有留言）"}`;
   return aiFirst(env, async model => {
-    const j = JSON.parse((s => s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1))(stripThink(await aiCall(env, model, user, LETTER_SYSTEM, 1500))));
+    const j = JSON.parse((s => s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1))(stripThink(await aiCall(env, model, user, LETTER_SYSTEM + (lang === "en" ? EN_RULE + " The letter value should be 70 to 130 words; hello under 8 words; each topic line under 25 words; ask under 25 words." : ""), 1500))));
     const ok = x => typeof x === "string" && x.trim() && !AI_BANNED.test(x);
     if (!ok(j.letter)) throw new Error("AI 回覆格式不符或用詞不合規");
-    return { hello: ok(j.hello) ? String(j.hello).slice(0, 40) : "", letter: String(j.letter).slice(0, 400),
-      topics: (Array.isArray(j.topics) ? j.topics : []).filter(x => x && picks.includes(Number(x.no)) && ok(x.line)).map(x => ({ no: Number(x.no), line: String(x.line).slice(0, 80) })),
-      ask: ok(j.ask) ? String(j.ask).slice(0, 80) : "", model, v: content?.version || "" };
+    const k = lang === "en" ? 4 : 1;
+    return { hello: ok(j.hello) ? String(j.hello).slice(0, 40 * k) : "", letter: String(j.letter).slice(0, 400 * (lang === "en" ? 3 : 1)),
+      topics: (Array.isArray(j.topics) ? j.topics : []).filter(x => x && picks.includes(Number(x.no)) && ok(x.line)).map(x => ({ no: Number(x.no), line: String(x.line).slice(0, 80 * k) })),
+      ask: ok(j.ask) ? String(j.ask).slice(0, 80 * k) : "", model, v: content?.version || "", lang: lang === "en" ? "en" : "zh" };
   });
 }
 
@@ -370,12 +374,15 @@ async function api(request, env, url, ctx) {
     const row = await meRow(env, mm[1]);
     if (!row) return err(404, "找不到這個專屬頁");
     const content = await forumContent(env, url.origin);
+    const en = url.searchParams.get("lang") === "en";
     const old = (() => { try { return JSON.parse(row.ai_letter || "null"); } catch (e) { return null; } })();
-    if (old && old.v === (content?.version || "")) return json({ ok: true, letter: old, cached: true });
+    const cur = en ? old?.en : old;   // 英文信存在同一筆的 en 欄位裡
+    if (cur && cur.letter && cur.v === (content?.version || "")) return json({ ok: true, letter: cur, cached: true });
     if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
     try {
-      const letter = await meLetter(env, row, content);
-      await env.DB.prepare("UPDATE forum SET ai_letter = ? WHERE id = ?").bind(JSON.stringify(letter), row.id).run();
+      const letter = await meLetter(env, row, content, en ? "en" : "zh");
+      const save = en ? { ...(old || {}), en: letter } : { ...letter, ...(old?.en ? { en: old.en } : {}) };
+      await env.DB.prepare("UPDATE forum SET ai_letter = ? WHERE id = ?").bind(JSON.stringify(save), row.id).run();
       return json({ ok: true, letter });
     } catch (e) { return err(502, "AI 暫時無法產生：" + String(e.message).slice(0, 300)); }
   }
@@ -393,7 +400,7 @@ async function api(request, env, url, ctx) {
     const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
     const focus = Number(b.topic) || 0;
     const ctxTopics = [...new Set([focus, ...picks].filter(n => n >= 1 && n <= 15))];
-    const sys = CHAT_SYSTEM + `\n\n店主稱呼：${row.host_name || row.store}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
+    const sys = CHAT_SYSTEM + (b.lang === "en" ? EN_RULE + " Each answer 40 to 110 words." : "") + `\n\n店主稱呼：${row.host_name || row.store}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
       ctxTopics.map(n => topicBrief(T.find(t => t.no === n), n === focus || ctxTopics.length <= 3)).filter(Boolean).join("\n\n");
     const { results: hist } = await env.DB.prepare("SELECT role, text FROM forum_chat WHERE forum_id = ? ORDER BY id DESC LIMIT 6").bind(row.id).all();
     const msgs = hist.reverse().map(h => ({ role: h.role === "q" ? "user" : "assistant", content: h.text })).concat({ role: "user", content: q });
@@ -405,7 +412,7 @@ async function api(request, env, url, ctx) {
         return a;
       });
     } catch (e) { return err(502, "小幫手暫時沒有回應，請稍後再試"); }
-    if (AI_BANNED.test(answer)) answer = CHAT_SAFE;
+    if (AI_BANNED.test(answer)) answer = b.lang === "en" ? CHAT_SAFE_EN : CHAT_SAFE;
     const now = Date.now();
     await env.DB.batch([
       env.DB.prepare("INSERT INTO forum_chat (forum_id, role, text, created_at) VALUES (?, 'q', ?, ?)").bind(row.id, q, now),
