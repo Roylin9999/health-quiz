@@ -470,9 +470,9 @@ function topic(n){
       :`<p class="ph">講師分享的 3–5 個重點會整理在這裡，每個重點一句標題加一小段說明。</p>`}
       ${pts.length?`<div class="mk" id="mk"><button class="btn" type="button" id="mkBtn">生成重點圖卡 ${ARROW}</button><p class="hint">把這個主題的重點做成 ${cardGroups(pts).length+(sp.name?1:0)+Math.ceil(((t.nutrients||{}).items||[]).length/4)} 張圖卡（第 1 張是講師介紹${((t.nutrients||{}).items||[]).length?"，最後是建議補充的營養素":""}），可以下載分享給朋友</p></div>`:""}
     </div>
+    ${((t.nutrients||{}).items||[]).length?`<div class="card nut"><div class="sec"><h2>建議補充的營養素</h2><span>NUTRIENTS</span></div><p class="nlead">講師在這場分享中提到的營養素，整理給您參考：</p><ul class="nuts">${t.nutrients.items.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}</ul>${t.nutrients.note?`<p class="nnote">${esc(t.nutrients.note)}</p>`:""}<p class="ndis">以上是講座筆記，供日常保養參考。有在看醫師、吃藥，或是懷孕、哺乳中，補充前請先問過醫師。</p></div>`:""}
     ${(t.tips||[]).length?`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
       :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
-    ${((t.nutrients||{}).items||[]).length?`<div class="card nut"><div class="sec"><h2>建議補充的營養素</h2><span>NUTRIENTS</span></div><p class="nlead">講師在這場分享中提到的營養素，整理給您參考：</p><ul class="nuts">${t.nutrients.items.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}</ul>${t.nutrients.note?`<p class="nnote">${esc(t.nutrients.note)}</p>`:""}<p class="ndis">以上是講座筆記，供日常保養參考。有在看醫師、吃藥，或是懷孕、哺乳中，補充前請先問過醫師。</p></div>`:""}
     ${t.quote?`<blockquote>${esc(t.quote)}${sp.name?`<cite>— ${esc(sp.name)}</cite>`:""}</blockquote>`:""}
     ${me?`<div class="center"><a class="btn" href="/me/${encodeURIComponent(me)}#chat">對這個主題有問題？問問小幫手 ${ARROW}</a></div>`:""}
     <nav class="pager" aria-label="其他主題">
