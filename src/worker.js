@@ -143,6 +143,29 @@ ${Object.entries(an).map(([k, v]) => `- ${k}：${[].concat(v).join("、")}`).joi
   throw new Error(errs.join(" | "));
 }
 
+/* ---------- 分享預覽卡（LINE／FB 不跑 JS）：依網址改寫 og 標籤 ---------- */
+function withMeta(res, m) {
+  const set = v => ({ element(e) { e.setAttribute("content", v); } });
+  let rw = new HTMLRewriter();
+  if (m.title) rw = rw.on("title", { element(e) { e.setInnerContent(m.title); } }).on('meta[property="og:title"]', set(m.title));
+  if (m.desc) rw = rw.on('meta[name="description"]', set(m.desc)).on('meta[property="og:description"]', set(m.desc));
+  if (m.image) rw = rw.on('meta[property="og:image"]', set(m.image));
+  return rw.transform(res);
+}
+async function forumMeta(env, url, fp) {
+  const m = { image: url.origin + "/img/og-topics.jpg" };
+  const tm = fp.match(/^\/topic\/(\d{1,2})$/);
+  if (tm) {
+    const c = await forumContent(env, url.origin);
+    const t = c && (c.topics || []).find(x => x.no === +tm[1]);
+    if (t) {
+      m.title = `主題 ${t.no}｜${t.title}`;
+      m.desc = [t.sub, t.speaker && t.speaker.name ? "講師：" + t.speaker.name : ""].filter(Boolean).join("・") + "｜醫學專題論壇";
+    }
+  }
+  return m;
+}
+
 /* ---------- 專題會個人專屬頁（/me/代碼）：主題內容放在 public/forum/content.json ---------- */
 async function forumContent(env, origin) {
   try { const r = await env.ASSETS.fetch(new Request(origin + "/forum/content.json")); return r.ok ? await r.json() : null; } catch (e) { return null; }
@@ -582,11 +605,15 @@ export default {
       const page = await env.ASSETS.fetch(new Request(url.origin + "/forum.html", { headers: request.headers }));
       if (page.status >= 300 && page.status < 400 && page.headers.get("location")) {
         const r2 = await env.ASSETS.fetch(new Request(new URL(page.headers.get("location"), url.origin), { headers: request.headers }));
-        return new Response(r2.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+        return withMeta(new Response(r2.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } }), await forumMeta(env, url, fp));
       }
-      return new Response(page.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      return withMeta(new Response(page.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } }), await forumMeta(env, url, fp));
     }
-    const res = await env.ASSETS.fetch(request);
+    let res = await env.ASSETS.fetch(request);
+    // 主題調查連結（?s=店舖&v=forum）用專題論壇自己的預覽卡，不顯示「60 秒健康選品」
+    if ((fp === "" || fp === "/index.html") && url.searchParams.get("s") && url.searchParams.get("v") === "forum" && res.status === 200) {
+      res = withMeta(res, { title: "醫學專題論壇｜主題調查", desc: "勾選您想聽的健康主題，填完馬上產生專屬圖卡，回傳給邀請您的夥伴。", image: url.origin + "/img/og-forum.jpg" });
+    }
     const ct = res.headers.get("content-type") || "";
     if (/^text\/(html|css|plain)|javascript/.test(ct) && !/charset/i.test(ct)) {
       const r = new Response(res.body, res);
