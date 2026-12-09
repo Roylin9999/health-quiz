@@ -170,6 +170,8 @@ async function forumMeta(env, url, fp) {
 async function forumContent(env, origin) {
   try { const r = await env.ASSETS.fetch(new Request(origin + "/forum/content.json")); return r.ok ? await r.json() : null; } catch (e) { return null; }
 }
+const LETTER_RULE_V = "L2";   // 改了 AI 信寫法規則就換這個，舊信會重寫
+const ATTEND_RE = /(歡迎|想來|來)參加|現場見|見面聊|到場|welcome to the|see you at|thanks for (joining|attending|coming)|you('ll| will) (join|attend)/i;
 const stripThink = t => String(t).replace(/<think>[\s\S]*?<\/think>/g, "").replace(/```(?:json)?/g, "").trim();
 const topicBrief = (t, full) => {
   if (!t) return "";
@@ -179,14 +181,16 @@ const topicBrief = (t, full) => {
     (pts.length ? `\n分享重點：\n- ${pts.slice(0, full ? 12 : 5).join("\n- ")}` : "\n分享重點：（講師內容整理中，請不要自己編造講師說過的話）") +
     (full && t.tips && t.tips.length ? `\n生活小練習：${t.tips.join("；")}` : "");
 };
-const LETTER_SYSTEM = `你是台灣美安夥伴（店主）的寫作助手。店主邀請朋友參加「醫學專題論壇」產品專題會，朋友事先勾選了想聽的主題。請用店主的口吻，寫一封給這位朋友的個人化短信，放在朋友的專屬網頁最上方。
+const LETTER_SYSTEM = `你是台灣美安夥伴（店主）的寫作助手。店主自己去參加了「醫學專題論壇」產品專題會（已經舉辦完畢）。這位朋友沒有到現場，只是事先在線上勾選了想聽的主題；店主在現場幫朋友聽了這些主題，並把講師重點整理在朋友的專屬網頁。請用店主的口吻，寫一封給這位朋友的個人化短信，放在專屬網頁最上方。
 規則：
 1. 繁體中文、台灣用語，像朋友之間的 LINE 訊息，溫暖、真誠、不推銷。用「您」稱呼對方，不要假設性別。
 2. 只能用「保養、維持、舒緩、日常照顧、作息、飲食習慣」這類說法。絕對不可以出現治療、治癒、療效、預防、疾病、保證效果等字眼。
 3. 只能引用提供給你的講師重點；重點寫「整理中」的主題，不要編造講師說了什麼，只要說專題會後會把重點整理在這頁。
 4. 不要提任何產品名稱或價格。
+5. 朋友沒有來參加，也不會來參加：絕對不要寫「歡迎參加」「想來參加」「現場見」「期待見面聊」這類說法。要寫成「謝謝您勾選想聽的主題，我去聽了，幫您把重點整理好了」的意思。英文也一樣：never say the friend attended, joined or will attend; say the host attended and noted the key points for them.
+6. 店主稱呼是兩個人（名字裡有「和」「與」「、」「&」）時用「我們」，一個人時用「我」。
 只輸出一個 JSON 物件，不要任何其他文字，格式：
-{"hello":"開頭稱呼與問候，20 字內","letter":"信件本文 100 到 180 字，提到對方勾選的主題與對方的留言","topics":[{"no":主題編號,"line":"針對這個主題給對方的一句話，40 字內"}],"ask":"一個輕鬆、開放式的問題，邀請對方回覆，40 字內"}`;
+{"hello":"開頭稱呼與問候，20 字內","letter":"信件本文 100 到 180 字，提到對方勾選的主題與對方的留言","topics":[{"no":主題編號,"line":"針對這個主題給對方的一句話，40 字內"}],"ask":"一個輕鬆、開放式的問題，例如看完重點後最有感的是哪一點，邀請對方回覆，40 字內"}`;
 const CHAT_SYSTEM = `你是「專題會小幫手」，代替店主回答朋友對「醫學專題論壇」主題內容的提問。
 規則：
 1. 繁體中文、台灣用語，口氣親切，每次回答 60 到 160 字，必要時用 2 到 4 個短點列。用「您」稱呼對方，不要假設性別。
@@ -219,12 +223,12 @@ ${picks.map(n => topicBrief(T.find(t => t.no === n) || { no: n, title: "主題 "
 朋友留言「還想多聽」：${row.note || "（沒有留言）"}`;
   return aiFirst(env, async model => {
     const j = JSON.parse((s => s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1))(stripThink(await aiCall(env, model, user, LETTER_SYSTEM + (lang === "en" ? EN_RULE + " The letter value should be 70 to 130 words; hello under 8 words; each topic line under 25 words; ask under 25 words." : ""), 1500))));
-    const ok = x => typeof x === "string" && x.trim() && !AI_BANNED.test(x);
+    const ok = x => typeof x === "string" && x.trim() && !AI_BANNED.test(x) && !ATTEND_RE.test(x);
     if (!ok(j.letter)) throw new Error("AI 回覆格式不符或用詞不合規");
     const k = lang === "en" ? 4 : 1;
     return { hello: ok(j.hello) ? String(j.hello).slice(0, 40 * k) : "", letter: String(j.letter).slice(0, 400 * (lang === "en" ? 3 : 1)),
       topics: (Array.isArray(j.topics) ? j.topics : []).filter(x => x && picks.includes(Number(x.no)) && ok(x.line)).map(x => ({ no: Number(x.no), line: String(x.line).slice(0, 80 * k) })),
-      ask: ok(j.ask) ? String(j.ask).slice(0, 80 * k) : "", model, v: content?.version || "", lang: lang === "en" ? "en" : "zh" };
+      ask: ok(j.ask) ? String(j.ask).slice(0, 80 * k) : "", model, v: (content?.version || "") + "|" + LETTER_RULE_V, lang: lang === "en" ? "en" : "zh" };
   });
 }
 
@@ -392,7 +396,7 @@ async function api(request, env, url, ctx) {
     return json({ ok: true, me: { name: row.name, topics: J(row.topics) || [], note: row.note || "", created_at: row.created_at },
       host: { name: row.host_name || row.store, line: row.host_line || "", slug: row.store }, letter: J(row.ai_letter), chat, ai: !!env.MINIMAX_KEY });
   }
-  // AI 個人信：第一次打開時寫，存起來；主題內容 version 改了才重寫
+  // AI 個人信：第一次打開時寫，存起來；主題內容 version 或 LETTER_RULE_V 改了才重寫
   if (m === "POST" && (mm = p.match(/^\/api\/me\/([^/]+)\/letter$/))) {
     const row = await meRow(env, mm[1]);
     if (!row) return err(404, "找不到這個專屬頁");
@@ -400,7 +404,7 @@ async function api(request, env, url, ctx) {
     const en = url.searchParams.get("lang") === "en";
     const old = (() => { try { return JSON.parse(row.ai_letter || "null"); } catch (e) { return null; } })();
     const cur = en ? old?.en : old;   // 英文信存在同一筆的 en 欄位裡
-    if (cur && cur.letter && cur.v === (content?.version || "")) return json({ ok: true, letter: cur, cached: true });
+    if (cur && cur.letter && cur.v === (content?.version || "") + "|" + LETTER_RULE_V) return json({ ok: true, letter: cur, cached: true });
     if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
     try {
       const letter = await meLetter(env, row, content, en ? "en" : "zh");

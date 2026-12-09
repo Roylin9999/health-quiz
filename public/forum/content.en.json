@@ -1,6 +1,6 @@
 {
  "_說明": "English version of content.json (same structure). Edit content.json first, then update the matching text here. 中文版改了內容，這份英文版也要跟著改。",
- "version": "2026-12-07-n1",
+ "version": "2026-12-09-ppt",
  "event": {
   "name": "Health Talks Forum",
   "tagline": "Health news × nutrition science × everyday living",
@@ -66,7 +66,7 @@
     },
     {
      "h": "Factory 3: cells cleaning themselves",
-     "p": "Old cells that don't retire become “zombie cells” that affect their neighbours, and proteins must be “folded right” to work properly. **Sleep is the best time for cells to clean house — spermidine is released most during sleep.** Glutathione helps with antioxidant work.",
+     "p": "Old cells that don't retire become “zombie cells” that affect their neighbours, and proteins must be “folded right” to work properly. **Sleep is the best time for cells to clean house — spermidine is released most during sleep.** Glutathione helps with antioxidant work. Quercetin and spermidine are the ingredients Dr. Lee places in this \"recycling centre\".",
      "v": {
       "t": "scene",
       "s": "clean",
@@ -74,8 +74,8 @@
      }
     },
     {
-     "h": "Factory 4: the space between cells",
-     "p": "Cells need a comfortable, uncrowded environment. **What the space between cells needs most is water, so always hydrate and moisturise — don't skip this step.** Turmeric and hyaluronic acid also help maintain this environment.",
+     "h": "Factory 4: inflammation control and the space between cells",
+     "p": "Cells need a comfortable, uncrowded environment. **What the space between cells needs most is water, so always hydrate and moisturise — don't skip this step.** Turmeric and hyaluronic acid also help maintain this environment. The 2023 update lists chronic inflammation as a hallmark of its own.",
      "v": {
       "t": "scene",
       "s": "water",
@@ -89,6 +89,23 @@
       "t": "scene",
       "s": "gut",
       "cap": "Good bacteria guard the gut lining, your border gate"
+     }
+    },
+    {
+     "h": "15 ingredients, each supporting one of the six factories",
+     "p": "Dr. Lee maps 15 common anti-ageing ingredients onto the six factories: **DNA (PDRN, NAD+, beetroot), mitochondria (CoQ10, pomegranate extract, resveratrol, pterostilbene), self-cleaning (spermidine, quercetin, glutathione), inflammation control (turmeric, hyaluronic acid), stem cells (snow lotus) and gut (probiotics, fucoidan).** Look after all six together rather than relying on a single ingredient.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "DNA blueprint",
+       "Power plants",
+       "Self-cleaning",
+       "Inflammation control",
+       "Stem cell reserve",
+       "Gut microbes"
+      ],
+      "cap": "Six factories working together",
+      "s": "factory5"
      }
     }
    ],
@@ -130,6 +147,18 @@
      [
       "Probiotics, hyaluronic acid",
       "Everyday care the speaker also mentioned: supporting digestion and staying hydrated"
+     ],
+     [
+      "Spermidine, quercetin",
+      "Linked to cells' self-cleaning — the \"recycling centre\" in the talk"
+     ],
+     [
+      "Beetroot",
+      "Provides betaine, involved in maintaining DNA markers"
+     ],
+     [
+      "Snow lotus, fucoidan",
+      "Matched to the \"stem cell reserve\" and \"gut microbes\" factories"
      ]
     ]
    }
@@ -201,7 +230,7 @@
     },
     {
      "h": "Exercise and diet",
-     "p": "Focus improves after aerobic exercise; sitting for 4 hours straight drops reaction performance by about 30%. **Get up and move every hour, have less sugary food at breakfast, and try a Mediterranean-style diet.**",
+     "p": "Focus improves after aerobic exercise; sitting for 4 hours straight drops reaction performance by about 30%. **Get up and move every hour, have less sugary food at breakfast, and try a Mediterranean-style diet.** In one study, 28 days of a high-glycaemic diet raised fatigue by about 26%; after 30 minutes of moderate aerobic exercise, focus improved by about 20%.",
      "v": {
       "t": "stat",
       "n": "30",
@@ -225,7 +254,7 @@
     },
     {
      "h": "Nutrients can help",
-     "p": "**Take fish oil long enough (about 26 weeks in studies), with both EPA and DHA.** Phosphatidylserine and pine bark extract support brain cells; creatine, taurine, Q10 and NAD+ help with energy; green oat extract, B vitamins and iron relate to neurotransmitters; ashwagandha may help in stressful times.",
+     "p": "**Fish oil needs time (about 26 weeks in studies) and should contain both EPA and DHA.** The speaker matched nutrients to the brain's four needs: healthy brain cells (fish oil, phosphatidylserine, Pycnogenol®), energy (creatine, taurine, CoQ10, NAD+ precursors), neurotransmitters (green oat extract, tyrosine, B vitamins, iron) and stress (magnesium, ashwagandha). Find where you're stuck first, then pick the matching nutrients.",
      "v": {
       "t": "scene",
       "s": "brainfood",
@@ -271,6 +300,18 @@
      [
       "Ashwagandha, green oat extract",
       "Herbs the speaker mentioned to help you relax and stay focused"
+     ],
+     [
+      "Creatine, taurine",
+      "Support the brain's energy needs"
+     ],
+     [
+      "Magnesium",
+      "For stress — listed alongside ashwagandha"
+     ],
+     [
+      "Tyrosine",
+      "One of the building blocks of dopamine"
      ]
     ]
    }
@@ -315,6 +356,38 @@
       ],
       "cap": "Four checkpoints for a good formula",
       "s": "four"
+     }
+    },
+    {
+     "h": "Spotting the warning signs on a label",
+     "p": "**A label that only says \"proprietary blend 500 mg\" without listing each amount may be mostly the cheapest ingredient, with about 1 mg of everything else.** A long ingredient list doesn't mean it works. Ask three things: how much of each? Is it close to the amount used in research? Is it the same trademarked, studied ingredient?",
+     "v": {
+      "t": "bars",
+      "items": [
+       {
+        "l": "Research dose",
+        "n": 100,
+        "s": "100%",
+        "hi": true
+       },
+       {
+        "l": "Ingredient A",
+        "n": 6,
+        "s": "6%"
+       },
+       {
+        "l": "Ingredient B",
+        "n": 10,
+        "s": "10%"
+       },
+       {
+        "l": "Ingredient C",
+        "n": 4,
+        "s": "4%"
+       }
+      ],
+      "cap": "Illustration: a \"good-looking label\" with only a fraction of the research dose",
+      "s": "label5"
      }
     },
     {
@@ -424,7 +497,7 @@
    "points": [
     {
      "h": "Check in on your joints first",
-     "p": "Stiff joints in the morning, trouble going up or down slopes, or getting up after sitting are all warning signs. **Being overweight, having too little muscle, smoking, not exercising and eating little dairy all make bones and joints wear down faster.**",
+     "p": "**The quick self-check from the slides — score 1 point for each \"yes\": stiffness or aches on stairs or when standing up after sitting; getting shorter or stooping in the last 2 years; aches affecting sleep or work; menopause, being under- or overweight, or smoking; strength or weight-bearing activity less than twice a week; rarely eating dairy, soy, small dried fish or dark greens.** 0–1: keep up your habits. 2–3: start paying attention. 4 or more: talk to a health professional about bone density and joint checks. The score is a guide to your next step, not a diagnosis.",
      "v": {
       "t": "scene",
       "s": "jcheck",
@@ -441,8 +514,22 @@
      }
     },
     {
+     "h": "Bone health is more than bone density",
+     "p": "**Bone density only measures quantity. Real bone health means bones that hold up, muscles that move them, and a body that doesn't fall easily.** Joints are like a car's suspension: cartilage is the cushion and hyaluronic-acid-rich joint fluid is the lubricant — and both are affected by inflammation and oxidative stress.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Bones hold up",
+       "Muscles move them",
+       "Fewer falls"
+      ],
+      "cap": "Three parts of bone health",
+      "s": "steady5"
+     }
+    },
+    {
      "h": "Calcium, vitamin D, vitamin K2",
-     "p": "99% of the body's calcium is in bones and teeth; the other 1% handles muscle contraction, nerves and heartbeat — and most people in Taiwan don't get enough. **Vitamin D helps you absorb calcium, and vitamin K2 is like a GPS that guides calcium to your bones instead of letting it wander.** Traditional tofu has more calcium than regular boxed tofu, and magnesium matters too.",
+     "p": "99% of the body's calcium is in bones and teeth; the other 1% handles muscle contraction, nerves and heartbeat — and most people in Taiwan don't get enough. **Vitamin D helps you absorb calcium, and vitamin K2 is like a GPS that guides calcium to your bones instead of letting it wander.** Traditional tofu has more calcium than regular boxed tofu, and magnesium matters too. Weight-bearing exercise such as jumping, tiptoe raises and resistance training also stimulates bone-building cells.",
      "v": {
       "t": "bars",
       "items": [
@@ -599,6 +686,22 @@
      }
     },
     {
+     "h": "Five keys to gut and liver care",
+     "p": "**The speaker sums up gut and liver care in five keys.** Attitude: digest every meal well. Goal: enough fibre every day. Front line: care for the gut lining. Recruit: add good bacteria. Keep it moving: support the gut–liver loop and lighten the liver's load. The next two points show how.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Digest well",
+       "Enough fibre",
+       "Gut lining",
+       "Good bacteria",
+       "Gut–liver loop"
+      ],
+      "cap": "Five keys for gut and liver",
+      "s": "five5"
+     }
+    },
+    {
      "h": "Gut care: digest well and eat enough fibre",
      "p": "Frequent bloating, burping, wind or irregular bowel movements after meals all signal digestion isn't going well. Choose digestive enzymes with many types and labelled activity units. **You need 25 to 35 g of dietary fibre a day — about 10 bowls of vegetables. If you can't eat that much, add soluble fibre to water.**",
      "v": {
@@ -612,7 +715,7 @@
     },
     {
      "h": "Gut care: repair, good bacteria, and lightening the liver's load",
-     "p": "Aloe vera juice (with aloin removed), colostrum and lion's mane fruiting body help look after the gut lining. Yoghurt has few strains, and they don't easily survive to reach the gut. **When choosing probiotics, look for three things: many strains, a high count, and protection technology that gets them through stomach acid and bile.** Artichoke, turmeric (high-absorption) and liquorice can support the liver.",
+     "p": "Aloe vera juice (with aloin removed), colostrum and lion's mane fruiting body help look after the gut lining. Yoghurt has few strains, and they don't easily survive to reach the gut. **When choosing probiotics, look for three things: many strains, a high count, and protection technology that gets them through stomach acid and bile.** Artichoke, turmeric (high-absorption) and liquorice can support the liver. The speaker's guide: for adults, 10 strains and 10 billion CFU; for children, 5 strains and 5 billion — plus protection such as five-layer microencapsulation. Green tea and bilberry were also mentioned for everyday liver care.",
      "v": {
       "t": "scene",
       "s": "care",
@@ -654,6 +757,10 @@
      [
       "Artichoke, turmeric",
       "Herbs the speaker also recommended for comfort after meals"
+     ],
+     [
+      "Green tea, bilberry",
+      "Mentioned for everyday liver care"
      ]
     ]
    }
@@ -680,7 +787,7 @@
    "points": [
     {
      "h": "From France's maritime pines",
-     "p": "Pycnogenol® comes only from maritime pines in south-west France. Two hundred years ago this area was a swamp; it became a forest when pines were planted under Napoleon III, and it's grown without chemical pesticides or fertiliser. Big day-night temperature swings and strong UV make the bark grow about 4 cm thick. **It takes a lot of bark and a patented extraction method to concentrate a small amount of Pycnogenol® — that's what sets it apart from other pine bark extracts.**",
+     "p": "Pycnogenol® comes only from maritime pines in south-west France. Two hundred years ago this area was a swamp; it became a forest when pines were planted under Napoleon III, and it's grown without chemical pesticides or fertiliser. Big day-night temperature swings and strong UV make the bark grow about 4 cm thick. **It takes a lot of bark and a patented extraction method to concentrate a small amount of Pycnogenol® — that's what sets it apart from other pine bark extracts.** The extract is standardised to 70±5% procyanidins and made to pharmaceutical standards.",
      "v": {
       "t": "scene",
       "s": "pine",
@@ -689,19 +796,19 @@
     },
     {
      "h": "A huge body of research",
-     "p": "**Over 50 years of research, more than 170 clinical studies and data from over 15,000 people — and the research keeps growing.** It's sold in 80+ countries; in Taiwan it's a food ingredient with a good safety record and can be taken daily.",
+     "p": "**Over 50 years of research, more than 160 clinical trials, 500+ scientific papers and data from over 15,000 people — and the research keeps growing.** It's sold in 80+ countries; in Taiwan it's a food ingredient with a good safety record and can be taken daily.",
      "v": {
       "t": "stat",
-      "n": "170",
-      "u": "+ studies",
-      "l": "clinical studies over 50+ years",
+      "n": "160",
+      "u": "+ trials",
+      "l": "clinical trials over 50+ years",
       "pct": 100,
       "s": "research"
      }
     },
     {
      "h": "Why it does so much",
-     "p": "Once you take Pycnogenol®, it becomes a metabolite (M1) that many cells in the body actively absorb. **It works inside cells to help fight free radicals and keep inflammation in balance.** Research focuses on four main areas: blood flow, antioxidants, inflammation balance, and connective tissue such as skin and joints.",
+     "p": "Once you take Pycnogenol®, it becomes a metabolite (M1) that many cells in the body actively absorb. **It works inside cells to help fight free radicals and keep inflammation in balance.** Research focuses on four main areas: blood flow, antioxidants, inflammation balance, and connective tissue such as skin and joints. Gut bacteria break its procyanidins into small metabolites, which enter cells through the glucose transporter GLUT1.",
      "v": {
       "t": "scene",
       "s": "m1",
@@ -710,7 +817,7 @@
     },
     {
      "h": "Supporting blood vessels and circulation",
-     "p": "All your blood vessels laid end to end could wrap around the Earth two and a half times, and how well they work depends on a thin inner layer of endothelial cells. **Pycnogenol® helps the body produce nitric oxide, which relaxes blood vessels and keeps blood flowing smoothly — seen in more than 30 clinical studies.** In a Japanese study, healthy adults took 60 mg a day for 4 weeks, and 83% had better capillary blood flow.",
+     "p": "All your blood vessels laid end to end could wrap around the Earth two and a half times, and how well they work depends on a thin inner layer of endothelial cells. **Pycnogenol® helps the body produce nitric oxide, which relaxes blood vessels and keeps blood flowing smoothly — seen in more than 30 clinical studies.** In a Japanese study, healthy adults took 60 mg a day for 4 weeks, and 83% had better capillary blood flow. In a Hiroshima University study, after two weeks the improvement in forearm blood-flow response was about 1.5 times that of placebo; after stopping, the microcirculation benefit lasted about 4 weeks.",
      "v": {
       "t": "stat",
       "n": "83",
@@ -837,7 +944,7 @@
     },
     {
      "h": "Relying only on outside help often means regaining the weight when you stop",
-     "p": "The study the speaker shared: someone who started at 100 kg dropped to 82.7 kg after 68 weeks, then went back up to 94.3 kg a year after stopping. **What matters is whether you also learn how to eat and live during that time.** The original study included diet and lifestyle guidance from professionals.",
+     "p": "The study the speaker shared: someone who started at 100 kg dropped to 82.7 kg after 68 weeks, then went back up to 94.3 kg a year after stopping. **What matters is whether you also learn how to eat and live during that time.** The original study included diet and lifestyle guidance from professionals. In all three large trials on the slides, participants also cut about 500 kcal a day, aimed for at least 150 minutes of activity a week and had professional coaching. The trials show the medicine works — not that lifestyle changes are unnecessary.",
      "v": {
       "t": "bars",
       "items": [
@@ -886,6 +993,22 @@
       "l": "of blood sugar is used by muscle",
       "pct": 82,
       "s": "muscle"
+     }
+    },
+    {
+     "h": "Find your own sticking point",
+     "p": "**Sugary drinks, stress, snacking, needing more stamina, or the occasional carb-heavy meal — different sticking points call for different nutrition.** For stress, calming herbs such as ashwagandha; for snacking, ingredients that help you feel full; for starchy meals, white kidney bean extract and chromium.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Sugary drinks",
+       "Stress",
+       "Snacking",
+       "Stamina",
+       "Carb-heavy meals"
+      ],
+      "cap": "Five common sticking points",
+      "s": "stuck5"
      }
     },
     {
@@ -968,6 +1091,18 @@
      [
       "Green tea extract (catechins)",
       "A metabolism-care ingredient the speaker recommended, alongside exercise and diet changes"
+     ],
+     [
+      "Ashwagandha",
+      "A calming herb for people who snack under stress"
+     ],
+     [
+      "White kidney bean extract",
+      "For meals with more starch"
+     ],
+     [
+      "African mango seed extract",
+      "Helps you feel full"
      ]
     ]
    }
@@ -1083,6 +1218,22 @@
      }
     },
     {
+     "h": "Five daily habits to help blood vessels age slower",
+     "p": "**Eat well, move, watch your waist, sleep well, don't smoke.** At least 150 minutes of moderate aerobic exercise and 2–3 strength sessions a week; get up for 3–5 minutes every 30–60 minutes of sitting; keep your waist under 90 cm (men) or 80 cm (women); sleep 7–9 hours a night.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Eat well",
+       "Move",
+       "Waistline",
+       "Sleep",
+       "No smoking"
+      ],
+      "cap": "Good habits care for both vessel walls and blood",
+      "s": "habits5"
+     }
+    },
+    {
      "h": "Relaxing is the best medicine for life",
      "p": "When you lie in bed, check your hands — are they clenched or open? A clenched fist means today's stress hasn't gone yet. **Before bed, open your hands and relax. Tomorrow's problems can wait — get a good night's sleep first.** Also check your blood test results regularly and get professional help if anything is flagged.",
      "v": {
@@ -1121,6 +1272,22 @@
      [
       "Phytonutrients and antioxidants",
       "Eat vegetables of many colours and drink green tea; the speaker also mentioned antioxidants like OPC"
+     ],
+     [
+      "Artichoke",
+      "Introduced for everyday blood-lipid care"
+     ],
+     [
+      "Rice bran (γ-oryzanol), black seed oil",
+      "Circulation-care ingredients from the slides"
+     ],
+     [
+      "CoQ10, pine bark extract (Pycnogenol®)",
+      "Linked to the vessel lining and nitric oxide"
+     ],
+     [
+      "Grape seed (OPC)",
+      "A member of the polyphenol family that supports antioxidant defences"
      ]
     ]
    }
@@ -1148,6 +1315,20 @@
    },
    "intro": "What Taiwan's latest national nutrition survey says about how we eat: many people eat enough, but not necessarily well.",
    "points": [
+    {
+     "h": "Enough protein, not enough fibre or fruit and veg",
+     "p": "**Taiwan's national nutrition survey shows every age group meets protein recommendations on average, but no age group gets enough fibre.** Few people reach three servings of vegetables and two of fruit a day, though middle-aged and older adults do a little better.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Protein: mostly met",
+       "Fibre: short at every age",
+       "Fruit & veg: few meet it"
+      ],
+      "cap": "Nutrition and Health Survey in Taiwan (2017–2020)",
+      "s": "fiber5"
+     }
+    },
     {
      "h": "Almost everyone is short on calcium and vitamin D",
      "p": "**Calcium is the raw material and vitamin D helps absorb it — you need both.** Many people don't like milk, don't get much sun, and eat out with little fish, which is why intake is low. The body uses calcium first for muscles and nerves and only stores what's left in bones, so you need a bit more for your bones to benefit.",
@@ -1179,7 +1360,7 @@
     },
     {
      "h": "Eating the recommended amount doesn't always mean you have enough",
-     "p": "**Most people get the recommended amount of vitamins B6, B12 and C from food, yet blood tests still show many are low.** Drinking, smoking, poor gut absorption and long-term medication all use up more or affect absorption.",
+     "p": "**Most people get the recommended amount of vitamins B6, B12 and C from food, yet blood tests still show many are low.** Drinking, smoking, poor gut absorption and long-term medication all use up more or affect absorption. The survey also found B12 shortfalls are more common in men than women, especially over 75, and many young men are borderline low in folate.",
      "v": {
       "t": "scene",
       "s": "leak",
@@ -1195,6 +1376,15 @@
       "u": "%",
       "l": "About half of Taiwan's adults are overweight",
       "s": "hidden"
+     }
+    },
+    {
+     "h": "Trace minerals the survey didn't measure",
+     "p": "**Selenium, chromium and molybdenum are needed only in small amounts but matter for antioxidant defences and carbohydrate and energy metabolism — and the national survey didn't measure them.** Get selenium from seafood, eggs and nuts, and chromium from whole grains, beans and nuts.",
+     "v": {
+      "t": "scene",
+      "s": "trace5",
+      "cap": "Where to find selenium and chromium"
      }
     }
    ],
@@ -1228,6 +1418,18 @@
      [
       "Vitamin C, vitamin E",
       "Antioxidant vitamins — watch these if you eat little fruit, veg or nuts"
+     ],
+     [
+      "Dietary fibre",
+      "Short at every age"
+     ],
+     [
+      "Selenium, chromium",
+      "Not measured in the survey — small amounts, big roles"
+     ],
+     [
+      "Folate",
+      "Often borderline low in young men"
      ]
     ]
    }
@@ -1286,8 +1488,17 @@
      }
     },
     {
+     "h": "What research says about blue light and blue-light glasses",
+     "p": "**Blue light from ordinary screens is below the levels studies use for retinal harm, and in short-term studies blue-light glasses didn't clearly reduce eye strain.** What really helps is resting, blinking and adjusting your screen setup.",
+     "v": {
+      "t": "scene",
+      "s": "bluelight5",
+      "cap": "Resting your eyes matters more than the glasses"
+     }
+    },
+    {
      "h": "Lutein and zeaxanthin",
-     "p": "**Studies commonly use 10 mg lutein plus 2 mg zeaxanthin a day (5 to 1).** In people who use screens 6+ hours a day, this helps keep the tear film stable and supports vision recovery after bright light. Food sources are dark leafy greens and eggs.",
+     "p": "**Studies commonly use 10 mg lutein plus 2 mg zeaxanthin a day (5 to 1).** In people who use screens 6+ hours a day, this helps keep the tear film stable and supports vision recovery after bright light. Food sources are dark leafy greens and eggs. Dr. Yang also noted the study saw better tear-film stability but no difference in self-rated eye fatigue; a product with the same 5:1 ratio isn't the same dose, and doubling up on your own isn't advised.",
      "v": {
       "t": "bars",
       "items": [
@@ -1383,7 +1594,7 @@
    "points": [
     {
      "h": "Acute inflammation protects; chronic inflammation needs watching",
-     "p": "Inflammation from an injury or a cold is the body clearing invaders and repairing tissue, usually done within a week or two. **But if the whole body stays in low-grade inflammation for a long time, it slowly affects blood vessels, blood sugar, mood and the brain, and speeds up ageing.**",
+     "p": "Inflammation from an injury or a cold is the body clearing invaders and repairing tissue, usually done within a week or two. **But if the whole body stays in low-grade inflammation for a long time, it slowly affects blood vessels, blood sugar, mood and the brain, and speeds up ageing.** Classic signs of acute inflammation are redness, swelling, heat and pain, and they usually settle on their own fairly quickly.",
      "v": {
       "t": "scene",
       "s": "fire",
@@ -1391,8 +1602,24 @@
      }
     },
     {
+     "h": "What keeps the body in a state of inflammation",
+     "p": "**Poor diet and gut imbalance, excess weight and inactivity, poor sleep, long-term stress and social isolation, smoking and drinking, and long-term exposure to environmental toxins.** Every habit you change helps.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Diet & gut",
+       "Weight & inactivity",
+       "Poor sleep",
+       "Stress & isolation",
+       "Smoking, alcohol, toxins"
+      ],
+      "cap": "Common sources of chronic inflammation",
+      "s": "sources5"
+     }
+    },
+    {
      "h": "Start with your plate: less high-heat cooking, less refined sugar",
-     "p": "**Deep-frying, grilling, baking and other high-heat cooking, plus sweets and sugary drinks, all add to the body's load.** Adding a little lemon juice or vinegar when cooking meat helps too. Eat fruit and veg of many colours, and take a cue from the Mediterranean diet.",
+     "p": "**Deep-frying, grilling, baking and other high-heat cooking, plus sweets and sugary drinks, all add to the body's load.** Adding a little lemon juice or vinegar when cooking meat helps too. Eat fruit and veg of many colours, and take a cue from the Mediterranean diet. High-heat cooking and long-term high blood sugar both create advanced glycation end products (AGEs); steaming, boiling, blanching and stewing help reduce them.",
      "v": {
       "t": "scene",
       "s": "plate",
@@ -1528,7 +1755,7 @@
     },
     {
      "h": "Hormone changes differ for men and women",
-     "p": "**Male hormones peak in puberty, slowly decline after 35 to 40, and are clearly felt at 55 to 65. For women, changes around menopause come faster — hot flushes, poor sleep, mood swings and feeling too hot or cold are common.** Men may also notice less stamina, less muscle and thinning hair.",
+     "p": "**Male hormones peak in puberty, slowly decline after 35 to 40, and are clearly felt at 55 to 65. For women, changes around menopause come faster — hot flushes, poor sleep, mood swings and feeling too hot or cold are common.** Men may also notice less stamina, less muscle and thinning hair. The slides put it this way: for women it's a cliff — oestrogen drops quickly after menopause; for men it's a gentle slope — testosterone falls about 1% a year.",
      "v": {
       "t": "flow",
       "items": [
@@ -1542,7 +1769,7 @@
     },
     {
      "h": "Look after bones and muscles together",
-     "p": "Bone loss speeds up after menopause. **Building muscle through exercise also stimulates your bones; sitting a long time slows circulation, so standing up and sitting down from a chair is great practice.** Take extra care with stairs and slippery bathrooms at home to avoid falls.",
+     "p": "Bone loss speeds up after menopause. **Building muscle through exercise also stimulates your bones; sitting a long time slows circulation, so standing up and sitting down from a chair is great practice.** Take extra care with stairs and slippery bathrooms at home to avoid falls. Dr. Lin stressed that resistance training, with weights or bands, is the most effective way to counter bone and muscle loss.",
      "v": {
       "t": "scene",
       "s": "stand",
@@ -1560,7 +1787,7 @@
     },
     {
      "h": "With supplements, the right dose is enough",
-     "p": "**B vitamins and magnesium help you relax and sleep; take calcium, magnesium and vitamin D3 together. Too much or too little calcium isn't good — first work out how much you get from milk and food.** Talk to your doctor about whether you need hormone therapy after menopause.",
+     "p": "**B vitamins and magnesium help you relax and sleep; take calcium, magnesium and vitamin D3 together. Too much or too little calcium isn't good — first work out how much you get from milk and food.** Talk to your doctor about whether you need hormone therapy after menopause. The core for both men and women: calcium plus magnesium (about 2:1), vitamin D3 (1,000–2,000 IU a day) with K2, and concentrated omega-3. Women may consider soy isoflavones (genistein); men may consider pumpkin seed extract, or arginine with CoQ10.",
      "v": {
       "t": "scene",
       "s": "enough",
@@ -1574,6 +1801,34 @@
       "t": "scene",
       "s": "plate",
       "cap": "White meat and salmon for good protein and omega-3"
+     }
+    },
+    {
+     "h": "A daily supplement timetable",
+     "p": "**The speaker splits supplements into three times of day, following meals and bedtime.** After breakfast: B vitamins, vitamin D3, plant isoflavones. After lunch or dinner: fish oil, lycopene or pumpkin seed oil, vitamin K2 (better absorbed with fat). 30–60 minutes before bed: calcium plus magnesium to help you relax.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Breakfast: B, D3",
+       "Lunch/dinner: fish oil, K2",
+       "Bedtime: Ca + Mg"
+      ],
+      "cap": "The speaker's suggested daily timing",
+      "s": "timeline5"
+     }
+    },
+    {
+     "h": "Stop, look, listen",
+     "p": "**Stop, look, listen — the speaker's three-step guide through menopause.** Stop: understand your hormone changes and don't treat ageing as inevitable. Look: build habits of resistance training and low-GI eating. Listen: talk with your doctor about the timing of hormone therapy, then add nutrition as needed.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Stop: understand",
+       "Look: build habits",
+       "Listen: get advice"
+      ],
+      "cap": "Three steps through menopause",
+      "s": "stoplisten5"
      }
     }
    ],
@@ -1603,6 +1858,18 @@
      [
       "Omega-3 fish oil",
       "A good everyday oil the speaker recommended"
+     ],
+     [
+      "Soy isoflavones",
+      "For women — the talk mentioned genistein"
+     ],
+     [
+      "Pumpkin seed extract, lycopene",
+      "Common choices for men"
+     ],
+     [
+      "Vitamin K2",
+      "Works with D3 to guide calcium to bones"
      ]
     ]
    }
@@ -1639,7 +1906,7 @@
     },
     {
      "h": "Light controls melatonin",
-     "p": "Melatonin is lowest in the day and released at night — your body makes it on its own. **Scrolling your phone in the dark before bed throws this rhythm off, so turn off the lights and put your phone away or switch it to night mode before sleep.**",
+     "p": "Melatonin is lowest in the day and released at night — your body makes it on its own. **Scrolling your phone in the dark before bed throws this rhythm off, so turn off the lights and put your phone away or switch it to night mode before sleep.** In one study, people who often used screens before bed had about 44% more nights a week of trouble falling asleep.",
      "v": {
       "t": "scene",
       "s": "bedtime",
@@ -1669,7 +1936,7 @@
     },
     {
      "h": "Can't sleep? Practise belly breathing",
-     "p": "Shallow chest breathing keeps the body tense. **Belly out as you breathe in, belly relaxed as you breathe out — practising this in bed helps your body switch into relaxation mode.**",
+     "p": "Shallow chest breathing keeps the body tense. **Belly out as you breathe in, belly relaxed as you breathe out — practising this in bed helps your body switch into relaxation mode.** You can also try 4-7-8 breathing: in through the nose for 4 seconds, hold for 7, and breathe out slowly through the mouth for 8.",
      "v": {
       "t": "flow",
       "items": [
@@ -1682,8 +1949,22 @@
      }
     },
     {
+     "h": "Your day decides how well you sleep",
+     "p": "**Stop demanding work and screens 1–2 hours before bed; get up at the same time every day, weekends included, however late you went to bed; and do your most stressful, brain-heavy tasks in the morning.** Tense muscles from the day also keep sleep shallow — try shrugging your shoulders hard for 5 seconds, then let them drop all at once.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Screens off 1–2 h before bed",
+       "Same wake-up time daily",
+       "Hard tasks in the morning"
+      ],
+      "cap": "Keep your body clock steady",
+      "s": "routine5"
+     }
+    },
+    {
      "h": "Nutrients can help you relax",
-     "p": "**Tryptophan (e.g. banana peel extract), ashwagandha (helps regulate stress hormones), magnesium, omega-3, vitamin E, B vitamins and Q10 — choose based on whether you have trouble falling asleep or tend to wake up.**",
+     "p": "**Tryptophan (e.g. banana peel extract), ashwagandha (helps regulate stress hormones), magnesium, omega-3, vitamin E, B vitamins and Q10 — choose based on whether you have trouble falling asleep or tend to wake up.** The body makes melatonin from tryptophan, with help from vitamins B2 and B6, calcium and magnesium; in one study, 100 mg of banana peel extract a day raised melatonin levels by about 43% after 4 weeks.",
      "v": {
       "t": "scene",
       "s": "calm",
@@ -1725,6 +2006,14 @@
      [
       "Coenzyme Q10",
       "Supports how cells make energy — more alert by day, better rest at night"
+     ],
+     [
+      "GABA",
+      "Helps you relax"
+     ],
+     [
+      "Pine bark extract (Pycnogenol®)",
+      "Mentioned for antioxidant support and a balanced inflammatory response"
      ]
     ]
    }
@@ -1750,6 +2039,20 @@
    "intro": "Whether your skincare works depends on whether your routine suits your age and skin type.",
    "points": [
     {
+     "h": "When skincare doesn't work, the direction is often wrong",
+     "p": "**The same serum makes one person's skin better and another break out — often the problem isn't the product but that it doesn't suit you.** Effective skincare considers skin type, age and lifestyle together; avoid buying on trend and switching products all the time.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "Skin type",
+       "Age",
+       "Lifestyle"
+      ],
+      "cap": "Three keys to effective skincare",
+      "s": "three5"
+     }
+    },
+    {
      "h": "Get to know your skin type",
      "p": "Many people think their skin is very dry or very oily but have it wrong — and with the wrong routine, you won't see progress. **20 to 30 minutes after washing your face, notice whether your skin feels tight and dry or starts getting oily.**",
      "v": {
@@ -1763,7 +2066,7 @@
     },
     {
      "h": "Different skin types need different care",
-     "p": "**Dry skin shows visible texture and flakes in winter — it needs both water and oil. Oily skin is often shiny, but sometimes it's actually dehydrated. Combination skin breaks out in the T-zone with drier cheeks. Sensitive skin needs gentle, soothing products.**",
+     "p": "**Dry skin shows visible texture and flakes in winter — it needs both water and oil. Oily skin is often shiny, but sometimes it's actually dehydrated. Combination skin breaks out in the T-zone with drier cheeks. Sensitive skin needs gentle, soothing products.** Her one-line keys: oily skin — control oil gently (over-cleansing makes it oilier); dry skin — hydrate and seal in moisture; combination skin — care for each zone differently; sensitive skin — repair first, calm before beautify.",
      "v": {
       "t": "scene",
       "s": "skintypes",
@@ -1772,7 +2075,7 @@
     },
     {
      "h": "Different ages need different care",
-     "p": "**Age 20 to 30: cleanse, control oil and build a sunscreen habit. Age 30 to 40: start preparing for the future — gently remove dead skin daily and boost moisture. Age 40+: add both water and oil, focus on firming and nourishing, and care for your neck too.**",
+     "p": "**Age 20 to 30: cleanse, control oil and build a sunscreen habit. Age 30 to 40: start preparing for the future — gently remove dead skin daily and boost moisture. Age 40+: add both water and oil, focus on firming and nourishing, and care for your neck too.** As she put it: in your 20s it's \"not anti-ageing, but avoiding faster ageing later\"; after 30, skincare starts to show a return on investment; after 40, \"it's not about using more, but using the right things\".",
      "v": {
       "t": "flow",
       "items": [
@@ -1795,7 +2098,7 @@
     },
     {
      "h": "Sunscreen is the most important anti-ageing step",
-     "p": "UV rays break down collagen and elastin. **Wear sunscreen every day, and reapply when you're out for a long time.**",
+     "p": "UV rays break down collagen and elastin. **Wear sunscreen every day, and reapply when you're out for a long time.** She also cited a sun-ageing case from the New England Journal of Medicine: the side of the face that went unprotected for years had more and deeper wrinkles.",
      "v": {
       "t": "scene",
       "s": "sun",
@@ -1917,7 +2220,7 @@
     },
     {
      "h": "Plan your care in three layers",
-     "p": "Layer 1 is basic nutrition — the vitamins and minerals you should already get from food. Layer 2 adds support for your personal needs, such as antioxidants or digestion. Layer 3 looks at your lifestyle, such as stress, poor sleep, weight management or focus. **Start with basic nutrition at the core, then add outwards as needed — no need to take everything at once.**",
+     "p": "Layer 1 is basic nutrition — the vitamins and minerals you should already get from food. Layer 2 adds support for your personal needs, such as antioxidants or digestion. Layer 3 looks at your lifestyle, such as stress, poor sleep, weight management or focus. **Start with basic nutrition at the core, then add outwards as needed — no need to take everything at once.** On the slides, layer two covers cell environment, digestion, energy, mobility, eyes and complexion; layer three covers sleep, weight, children, women and men.",
      "v": {
       "t": "flow",
       "items": [
@@ -1927,6 +2230,21 @@
       ],
       "cap": "Like an onion, layer by layer",
       "s": "layers"
+     }
+    },
+    {
+     "h": "There's very little sugar in the drink mixes",
+     "p": "**One serving of an isotonic drink mix has about 6.6 g of carbohydrate — roughly a ninth of a bowl of rice or a quarter of a banana — and only about 1.5–2 g of that is sugar.** The sugars and acids in the formula help control stomach emptying and osmolality so nutrients are absorbed better.",
+     "v": {
+      "t": "flow",
+      "items": [
+       "1/9 bowl of rice",
+       "1/2 cup of milk",
+       "1/5 slice of toast",
+       "1/4 banana"
+      ],
+      "cap": "6.6 g of carbohydrate is about…",
+      "s": "sugar5"
      }
     },
     {
