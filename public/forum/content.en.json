@@ -104,7 +104,8 @@
        "Stem cell reserve",
        "Gut microbes"
       ],
-      "cap": "Six factories working together"
+      "cap": "Six factories working together",
+      "s": "factory5"
      }
     }
    ],
@@ -385,7 +386,8 @@
         "s": "4%"
        }
       ],
-      "cap": "Illustration: a \"good-looking label\" with only a fraction of the research dose"
+      "cap": "Illustration: a \"good-looking label\" with only a fraction of the research dose",
+      "s": "label5"
      }
     },
     {
@@ -521,7 +523,8 @@
        "Muscles move them",
        "Fewer falls"
       ],
-      "cap": "Three parts of bone health"
+      "cap": "Three parts of bone health",
+      "s": "steady5"
      }
     },
     {
@@ -694,7 +697,8 @@
        "Good bacteria",
        "Gut–liver loop"
       ],
-      "cap": "Five keys for gut and liver"
+      "cap": "Five keys for gut and liver",
+      "s": "five5"
      }
     },
     {
@@ -1003,7 +1007,8 @@
        "Stamina",
        "Carb-heavy meals"
       ],
-      "cap": "Five common sticking points"
+      "cap": "Five common sticking points",
+      "s": "stuck5"
      }
     },
     {
@@ -1224,7 +1229,8 @@
        "Sleep",
        "No smoking"
       ],
-      "cap": "Good habits care for both vessel walls and blood"
+      "cap": "Good habits care for both vessel walls and blood",
+      "s": "habits5"
      }
     },
     {
@@ -1319,7 +1325,8 @@
        "Fibre: short at every age",
        "Fruit & veg: few meet it"
       ],
-      "cap": "Nutrition and Health Survey in Taiwan (2017–2020)"
+      "cap": "Nutrition and Health Survey in Taiwan (2017–2020)",
+      "s": "fiber5"
      }
     },
     {
@@ -1373,7 +1380,12 @@
     },
     {
      "h": "Trace minerals the survey didn't measure",
-     "p": "**Selenium, chromium and molybdenum are needed only in small amounts but matter for antioxidant defences and carbohydrate and energy metabolism — and the national survey didn't measure them.** Get selenium from seafood, eggs and nuts, and chromium from whole grains, beans and nuts."
+     "p": "**Selenium, chromium and molybdenum are needed only in small amounts but matter for antioxidant defences and carbohydrate and energy metabolism — and the national survey didn't measure them.** Get selenium from seafood, eggs and nuts, and chromium from whole grains, beans and nuts.",
+     "v": {
+      "t": "scene",
+      "s": "trace5",
+      "cap": "Where to find selenium and chromium"
+     }
     }
    ],
    "tips": [
@@ -1477,7 +1489,12 @@
     },
     {
      "h": "What research says about blue light and blue-light glasses",
-     "p": "**Blue light from ordinary screens is below the levels studies use for retinal harm, and in short-term studies blue-light glasses didn't clearly reduce eye strain.** What really helps is resting, blinking and adjusting your screen setup."
+     "p": "**Blue light from ordinary screens is below the levels studies use for retinal harm, and in short-term studies blue-light glasses didn't clearly reduce eye strain.** What really helps is resting, blinking and adjusting your screen setup.",
+     "v": {
+      "t": "scene",
+      "s": "bluelight5",
+      "cap": "Resting your eyes matters more than the glasses"
+     }
     },
     {
      "h": "Lutein and zeaxanthin",
@@ -1596,7 +1613,8 @@
        "Stress & isolation",
        "Smoking, alcohol, toxins"
       ],
-      "cap": "Common sources of chronic inflammation"
+      "cap": "Common sources of chronic inflammation",
+      "s": "sources5"
      }
     },
     {
@@ -1795,7 +1813,8 @@
        "Lunch/dinner: fish oil, K2",
        "Bedtime: Ca + Mg"
       ],
-      "cap": "The speaker's suggested daily timing"
+      "cap": "The speaker's suggested daily timing",
+      "s": "timeline5"
      }
     },
     {
@@ -1808,7 +1827,8 @@
        "Look: build habits",
        "Listen: get advice"
       ],
-      "cap": "Three steps through menopause"
+      "cap": "Three steps through menopause",
+      "s": "stoplisten5"
      }
     }
    ],
@@ -1938,7 +1958,8 @@
        "Same wake-up time daily",
        "Hard tasks in the morning"
       ],
-      "cap": "Keep your body clock steady"
+      "cap": "Keep your body clock steady",
+      "s": "routine5"
      }
     },
     {
@@ -2027,7 +2048,8 @@
        "Age",
        "Lifestyle"
       ],
-      "cap": "Three keys to effective skincare"
+      "cap": "Three keys to effective skincare",
+      "s": "three5"
      }
     },
     {
@@ -2221,7 +2243,8 @@
        "1/5 slice of toast",
        "1/4 banana"
       ],
-      "cap": "6.6 g of carbohydrate is about…"
+      "cap": "6.6 g of carbohydrate is about…",
+      "s": "sugar5"
      }
     },
     {
