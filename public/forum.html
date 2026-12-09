@@ -638,7 +638,8 @@ async function mePage(tok){
   </section>`;
   // AI 個人信
   const L=window.LANG==="en"?(d.letter&&d.letter.en):d.letter;
-  const fallback=()=>({hello:`${me.name}，您好：`,letter:`謝謝您願意抽空參加這次的${C.event.name}，也謝謝您告訴我想聽哪些主題。我把您勾選的${picks.length}個主題，講師的介紹和分享重點都整理在下面，有空的時候慢慢看就好。${me.note?`\n\n您提到「${me.note}」，我也記下來了，之後有相關的資料再跟您分享。`:""}\n\n看完如果有想法或疑問，可以在下面直接問小幫手，或是隨時傳訊息給我。`,topics:[],ask:""});
+  const WE=/[和與、&]/.test(host.name||"")?"我們":"我";   // 店主是兩個人（例如「忠嶢和Ella」）就用「我們」
+  const fallback=()=>({hello:`${me.name}，您好：`,letter:`謝謝您告訴${WE}想聽哪些主題。這次的${C.event.name}${WE}去現場聽了，您勾選的${picks.length}個主題，講師的介紹和分享重點都整理在下面，有空的時候慢慢看就好。${me.note?`\n\n您提到「${me.note}」，${WE}也記下來了，之後有相關的資料再跟您分享。`:""}\n\n看完如果有想法或疑問，可以在下面直接問小幫手，或是隨時傳訊息給${WE}。`,topics:[],ask:""});
   const showLetter=l=>{
     document.getElementById("lbody").innerHTML=`<p class="hello">${esc(l.hello||`${me.name}，您好：`)}</p><p class="body">${esc(l.letter)}</p><p class="sign">${esc(host.name)}</p>`;
     (l.topics||[]).forEach(x=>{ const el=document.querySelector(`.mt[data-n="${x.no}"] .say`); if(el){ el.textContent=x.line; el.hidden=false; } });

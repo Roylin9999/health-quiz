@@ -1366,7 +1366,7 @@ async function forumPanel(owner, sess){
   const order=cnt.map((c,k)=>[c,k]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
   const total=rows.length, pct=c=>Math.round(c/total*100);
   const meLink=r=>r.token?location.origin+"/me/"+r.token:"";
-  const meMsg=r=>`${r.name}您好，謝謝您參加${"醫學專題論壇"}！我把您勾選的主題、講師介紹和分享重點整理在您的專屬頁，有問題也可以直接在頁面上問：\n${meLink(r)}`;
+  const meMsg=r=>`${r.name}您好，謝謝您勾選想聽的專題會主題！我去現場聽了，把講師介紹和分享重點整理在您的專屬頁，有問題也可以直接在頁面上問：\n${meLink(r)}`;
   const allLinks=()=>rows.filter(r=>r.token).map(r=>`${r.name}：${meLink(r)}`).join("\n");
   const summary=()=>`專題會主題調查（共 ${total} 人填寫）\n`+order.filter(([c])=>c).map(([c,k],x)=>`${x+1}. ${FORUM_TOPICS[k][0]}：${c} 人（${pct(c)}%）`).join("\n");
   res.innerHTML=`<div class="ohd"><h3><span class="ostep">2</span>大家想聽什麼</h3><p class="note">共 ${total} 人填寫，依勾選人數排序：</p></div>
