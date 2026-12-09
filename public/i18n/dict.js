@@ -956,7 +956,7 @@ window.I18N_EN={
 "益生菌": "Probiotics",
 "朝鮮薊": "Artichoke",
 "黏膜、好菌、肝臟一起顧": "Look after the gut lining, good bacteria and liver together",
-"170+ 篇研究": "170+ studies",
+"160+ 試驗": "160+ trials",
 "1.5 萬人以上": "15,000+ people",
 "80 多國": "80+ countries",
 "燥熱、睡不好": "Hot flushes",
