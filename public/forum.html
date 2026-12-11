@@ -640,6 +640,11 @@ async function mePage(tok){
       <div class="prog" aria-hidden="true"><i style="width:${picks.length?Math.round(read.length/picks.length*100):0}%"></i></div>
     </div>
     <div class="mine" id="mine">${picks.map(n=>mcard(T(n),tok,read.includes(n),null)).join("")}</div>
+    ${host.slug?`<div class="card catalog">
+      <div class="sec"><h2>獨家代理產品目錄</h2><span>線上翻閱</span></div>
+      <p class="muted" style="line-height:1.8;margin:0 0 14px">美安台灣獨家代理的產品都在這本目錄裡，有興趣的可以慢慢翻；看到想了解的，直接問 ${esc(host.name)} 就好。</p>
+      <div class="center"><a class="btn" href="https://marketamerica.dcatalog.com/v/twn_catalog/?agentid=${encodeURIComponent(host.slug)}" target="_blank" rel="noopener">翻閱產品目錄 ${ARROW}</a></div>
+    </div>`:""}
     <div class="card" id="chat">
       <div class="sec"><h2>有問題，問問小幫手</h2><span>依您的主題回答</span></div>
       <div class="chat" id="log"></div>
