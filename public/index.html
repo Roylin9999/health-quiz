@@ -536,40 +536,40 @@ const SHOP = "https://www.markettaiwan.com.tw/products/";
 const CDN = "https://cdn.shopify.com/s/files/1/0945/2850/4109/files/";
 
 /* Products: real items from markettaiwan.com.tw (products.json, 2026-11-26).
+   p = 零售價（官網 variant 名稱不帶 "-U" 的最低價；"-U" 是店主價，不要用）。2026-12-12 更新。
    d = official description sentence (verbatim). t = relevance weights by need. */
 const P = [
- {h:"prime-smart-release-magnesium-tablets",n:"Prime™鎂力錠",v:"Prime™",p:750,img:"5627c0842e9048c105d52280dc67ae4034e3bee7_5826112twn_en_US.jpg",d:"強健骨骼。放鬆肌肉。幫助入睡。",t:{sleep:3,muscle:3,stress:1.5,joint:1,exercise:1}},
- {h:"gotrim-acts-with-ashwagandha",n:"全新生活™舒衡配方錠狀食品含南非醉茄根葉萃取物",v:"GoTrim",p:1750,img:"e906d6b47366db2f7bceaf59e4f165cf786b8215_3519641twn_en_US.jpg",d:"現代人生活步調快、工作繁忙，更需要加強保養。",t:{stress:3,sleep:2}},
- {h:"limited-edition-rise-rest-system",n:"日活夜寧保養計畫",v:"Isotonix®",p:1380,img:"e49ba7ed7bee95925c8693b15876210115f92a17_5826985twn_en_US.jpg",d:"透過精心搭配的重要營養補充，陪伴您從白天到夜晚，建立規律且平衡的生活節奏。",t:{sleep:2.5,energy:2,joint:.5},kit:1},
- {h:"prime-creatine-monohydrate-with-taurine",n:"Prime™肌酸牛磺酸粉末",v:"Prime™",p:1150,img:"852d5ae370fafc965e90383d117914aa6bdb15aa_5826025twn_en_US.jpg",d:"它更是您促進專注力、活力與韌性的每日支援。",t:{energy:2.5,exercise:2.5,focus:2}},
- {h:"prime-colostrum-with-lion-s-mane",n:"Prime™牛初乳粉（含猴頭菇）",v:"Prime™",p:1270,img:"d9c3ab9188701d4fcea8569d1d344c0a323e8908_5823696twn_en_US.jpg",d:"融合了初乳與猴頭菇兩大成分，有助於保護力與思緒保健。",t:{immune:3,focus:3,energy:1,stress:.5}},
+ {h:"prime-smart-release-magnesium-tablets",n:"Prime™鎂力錠",v:"Prime™",p:1050,img:"5627c0842e9048c105d52280dc67ae4034e3bee7_5826112twn_en_US.jpg",d:"強健骨骼。放鬆肌肉。幫助入睡。",t:{sleep:3,muscle:3,stress:1.5,joint:1,exercise:1}},
+ {h:"gotrim-acts-with-ashwagandha",n:"全新生活™舒衡配方錠狀食品含南非醉茄根葉萃取物",v:"GoTrim",p:2450,img:"e906d6b47366db2f7bceaf59e4f165cf786b8215_3519641twn_en_US.jpg",d:"現代人生活步調快、工作繁忙，更需要加強保養。",t:{stress:3,sleep:2}},
+ {h:"limited-edition-rise-rest-system",n:"日活夜寧保養計畫",v:"Isotonix®",p:1915,img:"e49ba7ed7bee95925c8693b15876210115f92a17_5826985twn_en_US.jpg",d:"透過精心搭配的重要營養補充，陪伴您從白天到夜晚，建立規律且平衡的生活節奏。",t:{sleep:2.5,energy:2,joint:.5},kit:1},
+ {h:"prime-creatine-monohydrate-with-taurine",n:"Prime™肌酸牛磺酸粉末",v:"Prime™",p:1610,img:"852d5ae370fafc965e90383d117914aa6bdb15aa_5826025twn_en_US.jpg",d:"它更是您促進專注力、活力與韌性的每日支援。",t:{energy:2.5,exercise:2.5,focus:2}},
+ {h:"prime-colostrum-with-lion-s-mane",n:"Prime™牛初乳粉（含猴頭菇）",v:"Prime™",p:1780,img:"d9c3ab9188701d4fcea8569d1d344c0a323e8908_5823696twn_en_US.jpg",d:"融合了初乳與猴頭菇兩大成分，有助於保護力與思緒保健。",t:{immune:3,focus:3,energy:1,stress:.5}},
  {h:"shopping-annuity-brand-premium-protect-plus",n:"樂優選™紫錐菊複方膠囊食品",v:"Market America",p:1040,img:"17a7ebe112b74af1863c7e739428ecda037752c3_5820846.jpg",d:"每份含有專為保健而設計的成分：紫錐菊、靈芝、西洋蔘、維生素C及鋅。",t:{immune:3}},
  {h:"the-usuals-vitamin-c-citrus-plus-chewable-tablets-5824004twn",n:"樂優選™維生素C咀嚼錠",v:"The Usuals",p:465,img:"a97631523038b1de268b41e23ae590e9030ef561_T1160_The_Usuals_Vitamin_C_White_Cap_Front_White_7bcfadef-707e-462b-9293-3952342e00b7.jpg",d:"最令人熟知的，就是維生素C具有抗氧化作用。",t:{immune:2,diet:1,skin:.5}},
- {h:"opc-3-burst",n:"OPC-3® 雙層Q心嚼粒",v:"Isotonix®",p:900,img:"e1c880e54e7411d470c2169055507eef48c5dc88_5826140twn_en_US.jpg",d:"含有多種植物萃取成分的科研配方，包括源自於山桑子、葡萄籽、紅酒、松樹皮。",t:{immune:1.5,heart:1.5,skin:.5}},
- {h:"vision-health-care-kit",n:"優適保健組合",v:"Isotonix®",p:2180,img:"6c233c9d3723fdfe3b2de08dcb863f5e0cb4374b_5817136twn_en_US.jpg",d:"含有2項商品：愛尚它®適明配方粉末與紅藻精華膠囊食品(含蝦紅素)。",t:{eye:3.5},kit:1},
- {h:"prime-red-algae-extract-softgel-contains-astaxanthin",n:"紅藻精華軟膠囊食品(含蝦紅素)",v:"Prime™",p:1180,img:"51feabf010babce8a290f17b38c57fd52e2854fe_4038999twn_en_US.jpg",d:"含有AstaReal®蝦紅素。",t:{eye:3,skin:.5}},
- {h:"isotonix-red-algae-extract-powder-contains-astaxanthin-packet",n:"愛尚它®紅藻萃取精華粉末(含蝦紅素)隨身包",v:"Isotonix®",p:1380,img:"cd206739192fa2a1052facdfbaa67830b15770b9_5819557twn_en_US.jpg",d:"一款使用蝦紅素(來自AstaReal®)的純素配方。",t:{eye:2.8}},
- {h:"joint-maintenance-kit",n:"行動力保健組合",v:"Isotonix®",p:5000,img:"",d:"含有3項商品：愛尚它®固可寧配方粉末、愛尚它®鳳梨酵素粉末與易善™魚油含維生素E軟膠囊食品。",t:{joint:4},kit:1},
- {h:"essential-omega-iii-fish-oil-contains-vitamin-e-softgel",n:"易善™魚油含維生素E軟膠囊食品",v:"Essential",p:1495,img:"32648f7e834ba8c9a8da23daa92e22b2d4f2cd66_5197twn_en_US.jpg",d:"內含EPA和DHA、Omega-3脂肪酸及維生素E，能幫助維持健康。",t:{heart:3,joint:1.5,eye:.8,diet:1}},
- {h:"isotonix-opc-3-beauty-blend",n:"愛尚它®美妍配方粉末",v:"Isotonix®",p:2180,img:"f32d6e9b6842ad2e3bc356852331fde97fc3a22e_2252twn_en_US.jpg",d:"一種從內到外幫助美麗及健康的膳食補充品。",t:{skin:3.5}},
- {h:"prime-nad-contains-nicotinamide-and-d-ribose-tran-resveratrol",n:"Prime™菸鹼醯胺D-核糖複方凍",v:"Prime™",p:1295,img:"ddb83fea1c29c106dc51c5badbbb07d34058f1ee_5822690twn_en_US.jpg",d:"解鎖青春美麗和健康活力的秘密。",t:{aging:3,energy:1.5,skin:1.5}},
- {h:"chuchos-100-years-young-regimen",n:"Chucho百歲養生套組",v:"Isotonix®",p:5485,img:"a63f42b6ee7a5709a1e0951f8a8ccacb1ae7af98_5826760twn_en_US.jpg",d:"「為年月增加生命。」",t:{aging:3.5,heart:1,energy:1},kit:1},
- {h:"isotonix-greens-powder",n:"愛尚它®樂活蔬果精華粉末",v:"Isotonix®",p:1320,img:"585b7c958620789350e203e511dde65b7753e4ca_4871497twn_en_US.jpg",d:"萃取自小麥草、大麥草、苜蓿草、螺旋藻、綠藻、綠花椰菜、菠菜與甘藍菜。",t:{diet:3,digest:1,detox:1.5}},
+ {h:"opc-3-burst",n:"OPC-3® 雙層Q心嚼粒",v:"Isotonix®",p:1300,img:"e1c880e54e7411d470c2169055507eef48c5dc88_5826140twn_en_US.jpg",d:"含有多種植物萃取成分的科研配方，包括源自於山桑子、葡萄籽、紅酒、松樹皮。",t:{immune:1.5,heart:1.5,skin:.5}},
+ {h:"vision-health-care-kit",n:"優適保健組合",v:"Isotonix®",p:3055,img:"6c233c9d3723fdfe3b2de08dcb863f5e0cb4374b_5817136twn_en_US.jpg",d:"含有2項商品：愛尚它®適明配方粉末與紅藻精華膠囊食品(含蝦紅素)。",t:{eye:3.5},kit:1},
+ {h:"prime-red-algae-extract-softgel-contains-astaxanthin",n:"紅藻精華軟膠囊食品(含蝦紅素)",v:"Prime™",p:1655,img:"51feabf010babce8a290f17b38c57fd52e2854fe_4038999twn_en_US.jpg",d:"含有AstaReal®蝦紅素。",t:{eye:3,skin:.5}},
+ {h:"isotonix-red-algae-extract-powder-contains-astaxanthin-packet",n:"愛尚它®紅藻萃取精華粉末(含蝦紅素)隨身包",v:"Isotonix®",p:1935,img:"cd206739192fa2a1052facdfbaa67830b15770b9_5819557twn_en_US.jpg",d:"一款使用蝦紅素(來自AstaReal®)的純素配方。",t:{eye:2.8}},
+ {h:"joint-maintenance-kit",n:"行動力保健組合",v:"Isotonix®",p:7000,img:"",d:"含有3項商品：愛尚它®固可寧配方粉末、愛尚它®鳳梨酵素粉末與易善™魚油含維生素E軟膠囊食品。",t:{joint:4},kit:1},
+ {h:"essential-omega-iii-fish-oil-contains-vitamin-e-softgel",n:"易善™魚油含維生素E軟膠囊食品",v:"Essential",p:2095,img:"32648f7e834ba8c9a8da23daa92e22b2d4f2cd66_5197twn_en_US.jpg",d:"內含EPA和DHA、Omega-3脂肪酸及維生素E，能幫助維持健康。",t:{heart:3,joint:1.5,eye:.8,diet:1}},
+ {h:"isotonix-opc-3-beauty-blend",n:"愛尚它®美妍配方粉末",v:"Isotonix®",p:3055,img:"f32d6e9b6842ad2e3bc356852331fde97fc3a22e_2252twn_en_US.jpg",d:"一種從內到外幫助美麗及健康的膳食補充品。",t:{skin:3.5}},
+ {h:"prime-nad-contains-nicotinamide-and-d-ribose-tran-resveratrol",n:"Prime™菸鹼醯胺D-核糖複方凍",v:"Prime™",p:1815,img:"ddb83fea1c29c106dc51c5badbbb07d34058f1ee_5822690twn_en_US.jpg",d:"解鎖青春美麗和健康活力的秘密。",t:{aging:3,energy:1.5,skin:1.5}},
+ {h:"chuchos-100-years-young-regimen",n:"Chucho百歲養生套組",v:"Isotonix®",p:7685,img:"a63f42b6ee7a5709a1e0951f8a8ccacb1ae7af98_5826760twn_en_US.jpg",d:"「為年月增加生命。」",t:{aging:3.5,heart:1,energy:1},kit:1},
+ {h:"isotonix-greens-powder",n:"愛尚它®樂活蔬果精華粉末",v:"Isotonix®",p:1850,img:"585b7c958620789350e203e511dde65b7753e4ca_4871497twn_en_US.jpg",d:"萃取自小麥草、大麥草、苜蓿草、螺旋藻、綠藻、綠花椰菜、菠菜與甘藍菜。",t:{diet:3,digest:1,detox:1.5}},
  {h:"isotonix-digestive-enzymes-with-probiotics-packets",n:"愛尚它®益生消化酵素粉末 - 隨身包",v:"Isotonix®",p:1450,img:"a3f70fb362064054a8a583410b62b4fc80eb5e59_2227twn_en_US.jpg",d:"含有成分DigeZyme™，能提供澱粉酵素、蛋白酵素、纖維素酵素、乳糖酵素與脂肪酵素。",t:{digest:3.5,detox:.5}},
- {h:"shopping-annuity-brand-premium-balanctea-5821476twn",n:"購物年金™精選舒暢草本茶",v:"Market America",p:485,img:"556e445afa5206fb70e45c38a16a93d3944682e7_5821476twn_en_US.jpg",d:"帶有洛神花的淡雅、清甜口感，加上其它13種草本成分。",t:{digest:2.5,weight:.5,detox:1.5}},
- {h:"gotrim-detox-kit",n:"全新生活™體內環保組",v:"GoTrim",p:2980,img:"c8d43f19af4f89338a942fbd62e3ea883a9bcd04_5667281twn_en_US.jpg",d:"提供維生素C、E、礦物質、硒、及維持健康所需之膳食纖維。",t:{detox:3.5,digest:2.5,weight:1.5},kit:1},
- {h:"gotrim-nutrition-shakes",n:"全新生活™即享雪克",v:"GoTrim",p:1175,img:"167ad5c27589d38a73ffbfdda17bda082c603a41_6585twn_en_US.jpg",d:"想在兩餐之間滿足飢餓感嗎？全新生活即享雪克不僅美味滑順、簡單沖調，還能提供多種營養素。",t:{weight:3,diet:1,exercise:.5}},
- {h:"gotrim-core",n:"全新生活™纖盈錠狀食品",v:"GoTrim",p:1880,img:"dc4d51b7bf887a5f7ad1c5c2d9593049ecef02e4_3632634twn_en_US.jpg",d:"主要含有植物性的成分白腎豆萃取物及LeptiCore™專利配方成分、苦瓜萃取物、以及維生素A(來自β-胡蘿蔔素)。",t:{weight:3.2}},
- {h:"gotrim-fyf-challenge-kit",n:"全新生活™窈窕挑戰組合",v:"GoTrim",p:4015,img:"a7ebc84759ca65ef6cb70c49c95601240c0ec024_5797192twn_en_US.jpg",d:"包含全新生活™纖盈錠狀食品、全新生活™即享雪克-濃醇香草口味、全新生活™即享雪克-香濃巧克力口味。",t:{weight:3.6},kit:1},
- {h:"gotrim-30-day-jump-start-kit",n:"全新生活™30天啟動窈窕組合",v:"GoTrim",p:6450,img:"5126539a783b271a41f3ffac02a9c85f51503e5c_5819435twn_en_US.jpg",d:"專為短期追求健康窈窕目標所設計的組合。",t:{weight:3.8},kit:1},
- {h:"tower-essential-amino-acids",n:"Tower+™必需胺基酸粉末食品",v:"Tower",p:1015,img:"fe4079c807c47ed07e15bf76f46e3c7eafa1945a_T6651_7c972bb6-9284-44da-a3fb-300c86c6ca15.jpg",d:"本產品提供完整的9種必需胺基酸，並含有100%每日建議攝取量的生物素。",t:{exercise:3.2,weight:1}},
- {h:"hydro1",n:"水素1含氫水",v:"HYDRO1",p:670,img:"ad4efe2e314c19ee2edf9a0e45e2b9dc4f01ffe1_5826860twn_en_US.jpg",d:"採用特殊且精密的溶解氫氣技術製成。",t:{exercise:1.5,energy:.5}},
+ {h:"gotrim-detox-kit",n:"全新生活™體內環保組",v:"GoTrim",p:4180,img:"c8d43f19af4f89338a942fbd62e3ea883a9bcd04_5667281twn_en_US.jpg",d:"提供維生素C、E、礦物質、硒、及維持健康所需之膳食纖維。",t:{detox:3.5,digest:2.5,weight:1.5},kit:1},
+ {h:"gotrim-nutrition-shakes",n:"全新生活™即享雪克",v:"GoTrim",p:1645,img:"167ad5c27589d38a73ffbfdda17bda082c603a41_6585twn_en_US.jpg",d:"想在兩餐之間滿足飢餓感嗎？全新生活即享雪克不僅美味滑順、簡單沖調，還能提供多種營養素。",t:{weight:3,diet:1,exercise:.5}},
+ {h:"gotrim-core",n:"全新生活™纖盈錠狀食品",v:"GoTrim",p:2635,img:"dc4d51b7bf887a5f7ad1c5c2d9593049ecef02e4_3632634twn_en_US.jpg",d:"主要含有植物性的成分白腎豆萃取物及LeptiCore™專利配方成分、苦瓜萃取物、以及維生素A(來自β-胡蘿蔔素)。",t:{weight:3.2}},
+ {h:"gotrim-fyf-challenge-kit",n:"全新生活™窈窕挑戰組合",v:"GoTrim",p:5625,img:"a7ebc84759ca65ef6cb70c49c95601240c0ec024_5797192twn_en_US.jpg",d:"包含全新生活™纖盈錠狀食品、全新生活™即享雪克-濃醇香草口味、全新生活™即享雪克-香濃巧克力口味。",t:{weight:3.6},kit:1},
+ {h:"gotrim-30-day-jump-start-kit",n:"全新生活™30天啟動窈窕組合",v:"GoTrim",p:9035,img:"5126539a783b271a41f3ffac02a9c85f51503e5c_5819435twn_en_US.jpg",d:"專為短期追求健康窈窕目標所設計的組合。",t:{weight:3.8},kit:1},
+ {h:"tower-essential-amino-acids",n:"Tower+™必需胺基酸粉末食品",v:"Tower",p:1420,img:"fe4079c807c47ed07e15bf76f46e3c7eafa1945a_T6651_7c972bb6-9284-44da-a3fb-300c86c6ca15.jpg",d:"本產品提供完整的9種必需胺基酸，並含有100%每日建議攝取量的生物素。",t:{exercise:3.2,weight:1}},
+ {h:"hydro1",n:"水素1含氫水",v:"HYDRO1",p:935,img:"ad4efe2e314c19ee2edf9a0e45e2b9dc4f01ffe1_5826860twn_en_US.jpg",d:"採用特殊且精密的溶解氫氣技術製成。",t:{exercise:1.5,energy:.5}},
  /* skin care, only via the follow-up skin question */
- {h:"lumiere-de-vie-brightening-c-serum",n:"若美芙™維他命C美白緊緻精華液",v:"Lumière de Vie®",p:1660,img:"4bd2ce72b0eb1b1e67bb67452b2d6d47e719ebde_5819150twn_en_US.jpg",d:"恰如其分地為肌膚補充維他命C，以幫助煥亮膚色。",t:{s_dull:4}},
- {h:"lumiere-de-vie-retinol-creme",n:"若美芙™A醇抗皺修護精華乳",v:"Lumière de Vie®",p:1430,img:"d6fdb46d1607412d5ef3ee8155148bd8c4b17e44_5819184twn_en_US.jpg",d:"讓您感受A醇賦活新生的魅力。",t:{s_lines:4}},
- {h:"lumiere-de-vie-ghk-cu-peptide-renewal-complex",n:"若美芙藍銅胜肽活膚精華乳",v:"Lumière de Vie®",p:1370,img:"6f46f94980ff203c3fdfc5ed42d02e0a670b6305_T12277_en_US.jpg",d:"多數胜肽精華僅著重於透過單一修護機制，打造更顯年輕的肌膚。",t:{s_lines:3.6,s_dry:1}},
- {h:"lumiere-de-vie-hydrating-aloe-cream",n:"若美芙™清新保濕蘆薈霜",v:"Lumière de Vie®",p:655,img:"02efad8ec96e540cf8ac01c03ec61a477a9311e5_5817722twn_en_US.jpg",d:"一款質地超輕盈的保濕霜，能滋潤柔滑肌膚。",t:{s_dry:4}},
- {h:"lumiere-de-vie-daily-brightening-broad-spectrum-spf-50",n:"若美芙™極致亮白防曬乳SPF50",v:"Lumière de Vie®",p:1500,img:"38fb73df1463fb58802e913d5f45ed60932c7cf0_5819618twn_en_US.jpg",d:"提供肌膚防禦屏障與細緻呵寵，隔離紫外線。",t:{s_sun:4,s_dull:1}}
+ {h:"lumiere-de-vie-brightening-c-serum",n:"若美芙™維他命C美白緊緻精華液",v:"Lumière de Vie®",p:2325,img:"4bd2ce72b0eb1b1e67bb67452b2d6d47e719ebde_5819150twn_en_US.jpg",d:"恰如其分地為肌膚補充維他命C，以幫助煥亮膚色。",t:{s_dull:4}},
+ {h:"lumiere-de-vie-retinol-creme",n:"若美芙™A醇抗皺修護精華乳",v:"Lumière de Vie®",p:2000,img:"d6fdb46d1607412d5ef3ee8155148bd8c4b17e44_5819184twn_en_US.jpg",d:"讓您感受A醇賦活新生的魅力。",t:{s_lines:4}},
+ {h:"lumiere-de-vie-ghk-cu-peptide-renewal-complex",n:"若美芙藍銅胜肽活膚精華乳",v:"Lumière de Vie®",p:1915,img:"6f46f94980ff203c3fdfc5ed42d02e0a670b6305_T12277_en_US.jpg",d:"多數胜肽精華僅著重於透過單一修護機制，打造更顯年輕的肌膚。",t:{s_lines:3.6,s_dry:1}},
+ {h:"lumiere-de-vie-hydrating-aloe-cream",n:"若美芙™清新保濕蘆薈霜",v:"Lumière de Vie®",p:915,img:"02efad8ec96e540cf8ac01c03ec61a477a9311e5_5817722twn_en_US.jpg",d:"一款質地超輕盈的保濕霜，能滋潤柔滑肌膚。",t:{s_dry:4}},
+ {h:"lumiere-de-vie-daily-brightening-broad-spectrum-spf-50",n:"若美芙™極致亮白防曬乳SPF50",v:"Lumière de Vie®",p:2100,img:"38fb73df1463fb58802e913d5f45ed60932c7cf0_5819618twn_en_US.jpg",d:"提供肌膚防禦屏障與細緻呵寵，隔離紫外線。",t:{s_sun:4,s_dull:1}}
 ];
 
 /* "能幫您": short benefit phrases taken from each product's official description and tags */
@@ -592,7 +592,6 @@ const BEN = {
  "chuchos-100-years-young-regimen":["為年月增加生命","熟齡全方位保養套組"],
  "isotonix-greens-powder":["小麥草、螺旋藻等8種蔬果萃取","植化素：有助維持消化道健康","抗氧化，支援體內環保"],
  "isotonix-digestive-enzymes-with-probiotics-packets":["蛋白、澱粉、脂肪、乳糖等多種消化酵素","含益生菌，維持腸道菌相","天然植物酵素，遇胃酸不失活性"],
- "shopping-annuity-brand-premium-balanctea-5821476twn":["洛神花等14種草本","無咖啡因","清甜好入口"],
  "gotrim-detox-kit":["維持健康所需的膳食纖維","維生素C、E、硒","體內環保"],
  "gotrim-nutrition-shakes":["每份20克蛋白質、10克膳食纖維","24種維生素與礦物質","兩餐之間滿足飢餓感"],
  "gotrim-core":["可溶性膳食纖維：增加飽足感","白腎豆萃取物：澱粉酵素抑制劑","LeptiCore® 專利配方：幫助體態管理"],
@@ -667,7 +666,7 @@ const Q = [
    {l:"4–8 小時",add:{eye:1.5},why:"您每天看螢幕 4 到 8 小時，所以我們也把眼睛的日常保養列入考量。"},
    {l:"8 小時以上",add:{eye:3},why:"您每天看螢幕的時間達 8 小時以上，因此在這次挑選裡，我們特別留意了眼睛保養。"}]},
  {id:"budget",title:"如果要把保養放進生活裡，您想從哪種方式開始？",opts:[
-   {l:"先試單品",sub:"NT$1,500 以內為主",b:"single"},
+   {l:"先試單品",sub:"NT$2,000 以內為主",b:"single"},
    {l:"直接用組合方案",sub:"一次搭配好",b:"kit"},
    {l:"看推薦再決定",b:"any"}]}
 ];
@@ -695,7 +694,7 @@ const FORM = {
  "joint-maintenance-kit":"box","essential-omega-iii-fish-oil-contains-vitamin-e-softgel":"bottle","isotonix-opc-3-beauty-blend":"bottle",
  "prime-nad-contains-nicotinamide-and-d-ribose-tran-resveratrol":"sachet","chuchos-100-years-young-regimen":"box",
  "isotonix-greens-powder":"bottle",
- "isotonix-digestive-enzymes-with-probiotics-packets":"box","shopping-annuity-brand-premium-balanctea-5821476twn":"box",
+ "isotonix-digestive-enzymes-with-probiotics-packets":"box",
  "gotrim-detox-kit":"box","gotrim-nutrition-shakes":"jar","gotrim-core":"bottle","gotrim-fyf-challenge-kit":"box","gotrim-30-day-jump-start-kit":"box",
  "tower-essential-amino-acids":"sachet","hydro1":"can","lumiere-de-vie-brightening-c-serum":"dropper","lumiere-de-vie-retinol-creme":"tube",
  "lumiere-de-vie-ghk-cu-peptide-renewal-complex":"tube","lumiere-de-vie-hydrating-aloe-cream":"jar","lumiere-de-vie-daily-brightening-broad-spectrum-spf-50":"tube"
@@ -849,7 +848,7 @@ function followPlan(r){
   if(/外食|甜食|炸物|宵夜/.test(di)) notes.push(`飲食：${di}，適合分享簡單好做到的飲食小撇步。`);
   if(/幾乎不運動/.test(mv)) notes.push("活動量：幾乎不運動，鼓勵從每天散步 10 分鐘開始。");
   if(sym.includes("心跳不規則")) notes.push("提到心跳不規則：請溫和提醒先給醫師看看，不要用產品回應這件事。");
-  if(/單品/.test(bg)) notes.push("想先試單品（NT$1,500 以內）：建議從首選單品開始，不急著推組合。");
+  if(/單品/.test(bg)) notes.push("想先試單品（NT$2,000 以內）：建議從首選單品開始，不急著推組合。");
   else if(/組合/.test(bg)) notes.push("願意直接用組合：可以介紹搭配好的組合方案與優惠。");
   const steps=[
     {d:"今天",t:`把「推薦產品」圖卡傳給${nm}，謝謝對方花時間填問卷，問問最在意的是哪一項。`},
@@ -1608,7 +1607,7 @@ function score(){
   const ranked = P.map(p=>{
     let s=0; const contrib=[];
     for(const [tag,w] of Object.entries(p.t)){ const c=(need[tag]||0)*w; if(c>0){s+=c;contrib.push([tag,c]);} }
-    if(budget==="single"){ if(p.p<=1500) s*=1.15; if(p.p>3000) s*=.6; }
+    if(budget==="single"){ if(p.p<=2000) s*=1.15; if(p.p>4200) s*=.6; }
     if(budget==="kit"){ if(p.kit) s*=1.25; }
     contrib.sort((a,b)=>b[1]-a[1]);
     const main = Object.entries(p.t).sort((a,b)=>b[1]-a[1])[0][0];
