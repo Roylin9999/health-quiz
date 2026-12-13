@@ -405,6 +405,8 @@ window.I18N_EN={
 "{}・NT$ {} 起": "{} · from NT$ {}",
 "店主專區：管理店主與 QR Code": "Store owner area: manage owners and QR codes",
 "店主專區": "Store Owners",
+"店主登入": "Owner login",
+"店主登入：管理店主與 QR Code": "Owner login: manage owners and QR codes",
 "載入中…": "Loading…",
 "顧客看到的稱呼（例如 Roy、宛真姐）": "Name customers will see (e.g. Roy, Auntie May)",
 "會員編號（選填，連結中 credit_user= 後面那段）": "Member ID (optional — the part after credit_user= in your link)",
