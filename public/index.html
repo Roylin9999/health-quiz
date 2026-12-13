@@ -517,6 +517,16 @@ footer.note .textlink{font-size:13px}
 .otopics b{font:600 16px/1.35 var(--f-serif)}
 .otopics small{font-size:13px;color:var(--muted);line-height:1.45}
 @media (min-width:640px){.onav{grid-template-columns:repeat(4,minmax(0,1fr))}.otile{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 10px}.otile img{width:72px;height:72px}.otile .ot{align-items:center}.odash{max-width:720px}}
+/* 店主登入按鈕 */
+.owner-tg{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border:1.5px solid var(--moss);border-radius:999px;background:var(--moss-soft);color:var(--moss);font:700 14px/1 var(--f-sans);letter-spacing:.08em;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,transform .18s var(--ease)}
+.owner-tg[hidden]{display:none}
+.owner-tg:active{transform:scale(.96)}
+@media (hover:hover){.owner-tg:hover{background:var(--moss);color:var(--moss-ink)}}
+.owner-tg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.owner-wrap{margin-top:20px}
+footer.note .owner-foot{padding:13px 24px;font-size:14px;letter-spacing:.06em;gap:9px;color:var(--moss);border-color:var(--moss);border-width:1.5px;background:rgba(255,255,255,.4)}
+@media (hover:hover){footer.note .owner-foot:hover{background:var(--moss);color:var(--moss-ink)}}
+@media (max-width:440px){.owner-tg{min-height:36px;padding:0 13px;font-size:13.5px;letter-spacing:.04em}footer.note .owner-foot{width:100%;justify-content:center}}
 </style>
 
 <div class="wrap">
@@ -1003,10 +1013,21 @@ function cardsWire(root){
         .then(()=>{ delete b._cards[2]; showCard(b,2); }); return; }
     if(e.target.closest("[data-ccopy]")){ const pl=b._cards?.[2]?.pl; if(pl) copyText(pl.opener,"已複製開場訊息，可以再依自己的語氣修改"); } });
 }
+/* 店主登入：首頁右上角一顆顯眼的膠囊按鈕（手機、桌機都在第一屏），頁尾再放一顆同樣的按鈕。顧客從店主連結（?s=）進來時不顯示 */
+const KEY_SVG=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>`;
 function ownerLink(){
-  const f=document.querySelector("footer.note"); let b=document.getElementById("ownerbtn");
-  if(!b){ b=document.createElement("button"); b.id="ownerbtn"; b.className="textlink"; b.textContent="店主專區：管理店主與 QR Code";
-    b.onclick=()=>setup(); const w=document.createElement("p"); w.style.marginTop="12px"; w.appendChild(b); f.appendChild(w); }
+  const h=document.querySelector("header.top");
+  if(h && !document.getElementById("ownertop")){
+    let box=h.querySelector(".tools"); if(!box){ box=document.createElement("div"); box.className="tools"; h.appendChild(box); }
+    const t=document.createElement("button"); t.type="button"; t.id="ownertop"; t.className="owner-tg";
+    t.innerHTML=`${KEY_SVG}<span>店主登入</span>`; t.onclick=()=>setup(); box.prepend(t);
+    new MutationObserver(()=>{ t.hidden=!app.querySelector(".intro2"); }).observe(app,{childList:true});
+  }
+  const f=document.querySelector("footer.note");
+  if(!document.getElementById("ownerbtn")){
+    const b=document.createElement("button"); b.type="button"; b.id="ownerbtn"; b.className="btn ghost owner-foot";
+    b.innerHTML=`${KEY_SVG}<span>店主登入：管理店主與 QR Code</span>`;
+    b.onclick=()=>setup(); const w=document.createElement("p"); w.className="owner-wrap"; w.appendChild(b); f.appendChild(w); }
 }
 
 function owners(){ try{
