@@ -1068,7 +1068,7 @@ async function setup(){
 
 function ownerFields(o={}, create){
   return `${create?`<div class="field"><label for="slug">店舖網址</label>
-      <div class="prefix"><span>markettaiwan.com.tw/</span><input id="slug" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="dkstore"></div>
+      <div class="prefix"><span>markettaiwan.com.tw/</span><input id="slug" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="店主店名"></div>
       <span class="err" id="e-slug"></span></div>`:""}
     <div class="field"><label for="dname">顧客看到的稱呼（例如 Roy、宛真姐）</label>
       <input id="dname" autocomplete="nickname" maxlength="20" value="${esc(o.name||"")}" placeholder="Roy"><span class="err" id="e-dname"></span></div>
@@ -1077,7 +1077,7 @@ function ownerFields(o={}, create){
     <div class="field"><label for="mail">接收測驗結果的 Email</label>
       <input id="mail" type="email" autocomplete="email" value="${esc(o.email||"")}" placeholder="name@example.com"><span class="err" id="e-mail"></span></div>
     <div class="field"><label for="line">LINE ID（選填，顧客可以直接用 LINE 找您要優惠）</label>
-      <input id="line" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(o.line||"")}" placeholder="例如 dkstore 或 @dkstore"><span class="err" id="e-line"></span></div>
+      <input id="line" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(o.line||"")}" placeholder="您的 LINE ID"><span class="err" id="e-line"></span></div>
     <div class="field"><label for="pw">${create?"設定登入密碼（至少 6 個字）":"新密碼（不改請留空）"}</label>
       <input id="pw" type="password" autocomplete="new-password"><span class="err" id="e-pw"></span></div>`;
 }
@@ -1120,7 +1120,7 @@ function cloudHome(view, prefill){
   } else if(tab==="login"){
     body.innerHTML=`<form id="lf" class="sform" novalidate>
       <div class="field"><label for="lslug">店舖網址</label><div class="prefix"><span>markettaiwan.com.tw/</span>
-        <input id="lslug" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(prefill||"")}" placeholder="dkstore"></div></div>
+        <input id="lslug" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(prefill||"")}" placeholder="店主店名"></div></div>
       <div class="field"><label for="lpw">密碼</label><input id="lpw" type="password" autocomplete="current-password"></div>
       <span class="err" id="e-login"></span>
       <div class="actions"><button class="btn" type="submit">登入 ${ARROW}</button></div></form>`;
@@ -1483,7 +1483,7 @@ function setupLocal(editIx){
     <form id="sf" novalidate class="sform">
       <h3>${editing?`編輯 ${esc(editing.s)}`:(list.length?"新增店主":"建立第一位店主")}</h3>
       <div class="field"><label for="slug">店舖網址</label>
-        <div class="prefix"><span>markettaiwan.com.tw/</span><input id="slug" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(o.s||"")}" placeholder="dkstore"></div>
+        <div class="prefix"><span>markettaiwan.com.tw/</span><input id="slug" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(o.s||"")}" placeholder="店主店名"></div>
         <span class="err" id="e-slug"></span></div>
       <div class="field"><label for="dname">顧客看到的稱呼（例如 Roy、宛真姐）</label>
       <input id="dname" autocomplete="nickname" maxlength="20" value="${esc(o.name||"")}" placeholder="Roy"><span class="err" id="e-dname"></span></div>
@@ -1492,7 +1492,7 @@ function setupLocal(editIx){
       <div class="field"><label for="mail">接收測驗結果的 Email</label>
         <input id="mail" type="email" autocomplete="email" value="${esc(o.m||"")}" placeholder="name@example.com"><span class="err" id="e-mail"></span></div>
       <div class="field"><label for="line">LINE ID（選填，顧客可以直接用 LINE 找您要優惠）</label>
-        <input id="line" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(o.l||"")}" placeholder="例如 dkstore 或 @dkstore"><span class="err" id="e-line"></span></div>
+        <input id="line" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(o.l||"")}" placeholder="您的 LINE ID"><span class="err" id="e-line"></span></div>
       <div class="actions"><button class="btn" type="submit">${editing?"儲存並顯示 QR Code":"儲存並產生 QR Code"} ${ARROW}</button>
         <button class="back" type="button" id="sb">${editing?"取消":"← 回首頁"}</button></div>
     </form>
