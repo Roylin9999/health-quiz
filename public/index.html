@@ -517,6 +517,13 @@ footer.note .textlink{font-size:13px}
 .otopics b{font:600 16px/1.35 var(--f-serif)}
 .otopics small{font-size:13px;color:var(--muted);line-height:1.45}
 @media (min-width:640px){.onav{grid-template-columns:repeat(4,minmax(0,1fr))}.otile{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 10px}.otile img{width:72px;height:72px}.otile .ot{align-items:center}.odash{max-width:720px}}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+.ctas .btn{flex:1 1 100%}
+.btn.owner-main{gap:10px;color:var(--moss);border:2px solid var(--moss);background:rgba(255,255,255,.55);box-shadow:none}
+@media (hover:hover){.btn.owner-main:hover{background:var(--moss-soft);color:var(--moss)}}
+@media (min-width:820px){.ptext{min-width:0}.ctas{gap:10px}.ctas .btn{flex:0 0 auto;padding-inline:24px;white-space:nowrap}.ctas .owner-main{padding-inline:20px}}
+@media (min-width:1100px){.poster .art{width:43%}}
+.btn.owner-main svg{width:20px;height:20px}
 /* 店主登入按鈕 */
 .owner-tg{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border:1.5px solid var(--moss);border-radius:999px;background:var(--moss-soft);color:var(--moss);font:700 14px/1 var(--f-sans);letter-spacing:.08em;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,transform .18s var(--ease)}
 .owner-tg[hidden]{display:none}
@@ -764,6 +771,7 @@ function sendMail(to, data){
 const app = document.getElementById("app");
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const visible = ()=>Q.filter(q=>!q.when||q.when(ans));
+const KEY_SVG=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>`;
 const ARROW = `<span class="arrow" aria-hidden="true"></span>`;
 function setTimer(s){document.getElementById("timer").textContent=s}
 
@@ -779,7 +787,7 @@ function intro(){
         ${STORE?`<p class="host">這次陪您挑選的健康顧問是 <b class="hostname">${esc(hostName())}</b></p>
         <div class="field"><label for="cname">您的姓名</label><input id="cname" autocomplete="name" maxlength="30" value="${esc(custName)}" placeholder="例如：王小明"><span class="err" id="cerr"></span>
         <p class="note">請填寫您的姓名。完成問卷後，您的姓名與結果會傳給這位顧問，方便對方依照您的回答，為您說明每一樣選品。</p></div>`:""}
-        <button class="btn" id="go">開始我的保養問卷 ${ARROW}</button>
+        <div class="ctas"><button class="btn" id="go">開始我的保養問卷 ${ARROW}</button>${STORE?"":`<button class="btn ghost owner-main" id="ownermain" type="button">${KEY_SVG}<span>店主登入</span></button>`}</div>
         <p class="meta"><span>約 <b>60</b>秒</span><i></i><span><b>9</b>道日常提問</span><i></i><span><b>3</b>樣為您挑選的產品</span></p>
       </div>
     </div>
@@ -791,7 +799,7 @@ function intro(){
     t0=performance.now();go(0)};
   setTimer("");
   if(STORE){ const c=document.getElementById("cname"); c.oninput=()=>{document.getElementById("cerr").textContent=""}; c.onkeydown=e=>{if(e.key==="Enter")document.getElementById("go").click()}; }
-  else ownerLink();
+  else { ownerLink(); document.getElementById("ownermain").onclick=()=>setup(); }
 }
 
 /* 一筆顧客紀錄：點開可以看每一題的作答與三樣推薦 */
@@ -1014,7 +1022,6 @@ function cardsWire(root){
     if(e.target.closest("[data-ccopy]")){ const pl=b._cards?.[2]?.pl; if(pl) copyText(pl.opener,"已複製開場訊息，可以再依自己的語氣修改"); } });
 }
 /* 店主登入：首頁右上角一顆顯眼的膠囊按鈕（手機、桌機都在第一屏），頁尾再放一顆同樣的按鈕。顧客從店主連結（?s=）進來時不顯示 */
-const KEY_SVG=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>`;
 function ownerLink(){
   const h=document.querySelector("header.top");
   if(h && !document.getElementById("ownertop")){
