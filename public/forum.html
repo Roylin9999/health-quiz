@@ -248,7 +248,7 @@ html[data-lang=en] .mt .say::before{content:"A note for you  "}
 .more[open]>summary::after{content:" －"}
 footer{font-size:12.5px;line-height:1.85;text-align:center;color:var(--muted);opacity:.9;max-width:42em;margin:12px auto 0;padding-top:44px;background:url(/img/divider.webp) center top/min(340px,80%) auto no-repeat}
 .bgm{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid #D9C49B;background:rgba(252,248,238,.94);color:var(--moss);font-size:19px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(60,45,20,.16);z-index:8;cursor:pointer;padding:0}
-.vid video{display:block;width:min(100%,320px);height:auto;aspect-ratio:9/16;margin:6px auto 10px;border-radius:18px;border:1px solid #D9C49B;background:#F3ECDC;box-shadow:0 6px 18px rgba(84,58,18,.12)}.vid .hint{font-size:13.5px;color:var(--muted,#6B6654);margin:0;text-align:center}
+.vid video{display:block;width:min(100%,320px);height:auto;aspect-ratio:9/16;margin:6px auto 10px;border-radius:18px;border:1px solid #D9C49B;background:#F3ECDC;box-shadow:0 6px 18px rgba(84,58,18,.12)}.vid .hint{font-size:13.5px;color:var(--muted,#6B6654);margin:0;text-align:center}.vid .dl{display:inline-block;margin-left:6px;padding:2px 10px;border:1px solid #D9C49B;border-radius:999px;font-size:12.5px;color:#2F4F3E;text-decoration:none;background:#FCF8EE}
 .bgm.show{display:flex}.bgm.off{color:#A99F8B}.bgm.off::after{content:"";position:absolute;width:26px;height:2px;background:#A99F8B;transform:rotate(-45deg);border-radius:2px}
 /* 分享圖卡：重點做成 1080×1350 圖片，夥伴下載分享 */
 .mk{margin-top:22px;padding-top:20px;border-top:1px dashed var(--hair);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -478,7 +478,7 @@ function topic(n){
     ${t.ready?`<div class="card vid">
       <div class="sec"><h2>${window.LANG==="en"?"Two-minute recap":"兩分鐘看重點"}</h2><span>VIDEO</span></div>
       <video controls playsinline preload="none" poster="/forum/video/topic-${pad(n)}.jpg" src="/forum/video/topic-${pad(n)}.mp4" width="720" height="1280"></video>
-      <p class="hint">${window.LANG==="en"?"Recap video in Mandarin. The voices are AI versions of the two hosts; the content is their own notes.":"忠嶢和 Ella 幫您整理的重點影片。聲音是 AI 模擬，內容是親自整理的。"}</p>
+      <p class="hint">${window.LANG==="en"?"Recap video in Mandarin.":"這一場的重點，兩分鐘看完。"} <a class="dl" href="/forum/video/topic-${pad(n)}.mp4" download="${esc(t.title).replace(/[？?、，]/g,"")}_重點整理.mp4">${window.LANG==="en"?"Download":"下載影片"}</a></p>
     </div>`:""}
     <div class="card">
       <div class="sec"><h2>講師介紹</h2><span>SPEAKER</span></div>
