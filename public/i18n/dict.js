@@ -3,7 +3,7 @@
 window.I18N_EN={
 /* 產品論壇搶答（2026-12-23） */
 "搶答遊戲": "Quiz game",
-"選主題、分四隊，邊玩邊複習論壇重點": "Pick a topic, form four teams and review the forum as you play",
+"團隊戰或個人戰，邊玩邊複習論壇重點": "Team or solo. Review the forum while you play",
 "開始玩": "Play",
 "用這個主題玩搶答": "Play a quiz on this topic",
 /* 跨國店舖（2026-12-22） */
