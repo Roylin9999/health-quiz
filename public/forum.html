@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/forum-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/forum-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/forum-180.png">
+<script src="/regions.js"></script>
 <script src="/i18n/dict.js"></script>
 <script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -630,6 +631,7 @@ async function mePage(tok){
   const c=document.getElementById("crumb"); c.href="/topics"; c.textContent="全部主題";
   const read=getRead(tok).filter(n=>picks.includes(n));
   const lineUrl=!host.line?"":host.line.startsWith("@")?"https://line.me/R/ti/p/"+encodeURIComponent(host.line):"https://line.me/ti/p/~"+encodeURIComponent(host.line);
+  const RG=REGIONS[host.region]?host.region:"tw", rgName=REGIONS[RG][window.LANG==="en"?"en":"zh"];   /* 朋友點的是哪一國的連結 */
   app.innerHTML=`<section class="wrap fade" style="gap:22px">
     <div class="hero">
       <span class="label">FOR ${esc(me.name).toUpperCase()}</span>
@@ -646,11 +648,15 @@ async function mePage(tok){
       <div class="prog" aria-hidden="true"><i style="width:${picks.length?Math.round(read.length/picks.length*100):0}%"></i></div>
     </div>
     <div class="mine" id="mine">${picks.map(n=>mcard(T(n),tok,read.includes(n),null)).join("")}</div>
-    ${host.slug?`<div class="card catalog">
+    ${host.slug?(REGIONS[RG].catalog?`<div class="card catalog">
       <div class="sec"><h2>獨家代理產品目錄</h2><span>線上翻閱</span></div>
       <p class="muted" style="line-height:1.8;margin:0 0 14px">美安台灣獨家代理的產品都在這本目錄裡，有興趣的可以慢慢翻；看到想了解的，直接問 ${esc(host.name)} 就好。</p>
-      <div class="center"><a class="btn" href="https://marketamerica.dcatalog.com/v/twn_catalog/?agentid=${encodeURIComponent(host.slug)}" target="_blank" rel="noopener">翻閱產品目錄 ${ARROW}</a></div>
-    </div>`:""}
+      <div class="center"><a class="btn" href="${REGIONS[RG].catalog}${encodeURIComponent(host.shop||host.slug)}" target="_blank" rel="noopener">翻閱產品目錄 ${ARROW}</a></div>
+    </div>`:`<div class="card catalog">
+      <div class="sec"><h2>${esc(host.name)} 的線上商店</h2><span>${esc(rgName)}</span></div>
+      <p class="muted" style="line-height:1.8;margin:0 0 14px">在${esc(rgName)}可以直接從這家店選購，價格與供應以當地官網為準；看到想了解的，直接問 ${esc(host.name)} 就好。</p>
+      <div class="center"><a class="btn" href="${esc(shopUrl(RG,host.shop))}" target="_blank" rel="noopener">逛逛線上商店 ${ARROW}</a></div>
+    </div>`):""}
     <div class="card" id="chat">
       <div class="sec"><h2>有問題，問問小幫手</h2><span>依您的主題回答</span></div>
       <div class="chat" id="log"></div>
@@ -660,6 +666,7 @@ async function mePage(tok){
         <button class="btn" id="qs" type="submit">送出</button></form>
       <p class="muted" style="font-size:12.5px;margin-top:10px;line-height:1.7">小幫手由 AI 依專題會重點回答，只提供一般保養觀念；您問的問題 ${esc(host.name)} 也看得到，方便之後跟您聊。</p>
     </div>
+    ${host.wa?`<div class="center"><a class="btn ghost" href="https://wa.me/${esc(host.wa)}" target="_blank" rel="noopener">想直接聊聊？用 WhatsApp 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
     ${lineUrl?`<div class="center"><a class="btn ghost" href="${lineUrl}" target="_blank" rel="noopener">想直接聊聊？用 LINE 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
     ${others.length?`<details class="more card"><summary>其他 ${others.length} 個主題也可以看看</summary><div class="grid" style="margin-top:12px">${others.map(t=>tcard(t,tok)).join("")}</div></details>`:""}
   </section>`;

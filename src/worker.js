@@ -1,7 +1,22 @@
 // 60 秒健康選品 — Worker：網頁（public/）＋ API（/api/*）＋ D1 資料庫
 // 資料庫繫結名稱：DB。沒有綁定時，網頁照常運作，只是不會存雲端紀錄。
 
-const SLUG_RE = /^[A-Za-z0-9_-]{2,40}$/;
+// 各國／地區官網（跟 public/regions.js 一致；新增國家兩邊都要改）
+const REGIONS = {
+  tw: { zh: "台灣", host: "www.markettaiwan.com.tw" },
+  hk: { zh: "香港", host: "www.markethongkong.com.hk" },
+  sg: { zh: "新加坡", host: "www.marketsingapore.com.sg" },
+  my: { zh: "馬來西亞", host: "www.marketmalaysia.com.my" },
+  id: { zh: "印尼", host: "www.marketindonesia.id" }
+};
+const isRegion = k => Object.hasOwn(REGIONS, k);
+const STORE_RE = /^[A-Za-z0-9_-]{2,40}$/;   // 官網上的店名
+// 帳號代碼（資料庫的 slug）：台灣店＝店名（dkstore）；其他國家註冊的店＝國碼.店名（hk.abc），避免不同國家同名的店撞在一起
+const SLUG_RE = /^(?:(?:hk|sg|my|id)\.)?[A-Za-z0-9_-]{2,40}$/;
+const accountKey = (rg, store) => (rg === "tw" ? "" : rg + ".") + store.toLowerCase();
+const homeOf = slug => { const k = String(slug).match(/^([a-z]{2})\./)?.[1]; return isRegion(k) ? k : "tw"; };
+const bareOf = slug => String(slug).replace(/^[a-z]{2}\./, "");
+const WA_RE = /^[1-9]\d{7,14}$/;   // WhatsApp：國碼開頭的純數字，例如 60123456789
 const UID_RE = /^[A-Za-z0-9]{2,20}$/;
 const MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LINE_RE = /^@?[A-Za-z0-9._-]{2,30}$/;
@@ -47,6 +62,11 @@ async function ensureSchema(db) {
      id INTEGER PRIMARY KEY AUTOINCREMENT, forum_id INTEGER NOT NULL,
      role TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS forum_chat_f ON forum_chat (forum_id, created_at)").run();
+  // 跨國店舖（2026-12-22）：stores＝其他國家的店名 {"hk":"roylin99"}、whatsapp、每筆紀錄來自哪一國的連結
+  await db.prepare("ALTER TABLE owners ADD COLUMN stores TEXT").run().catch(() => {});
+  await db.prepare("ALTER TABLE owners ADD COLUMN whatsapp TEXT").run().catch(() => {});
+  await db.prepare("ALTER TABLE results ADD COLUMN region TEXT").run().catch(() => {});
+  await db.prepare("ALTER TABLE forum ADD COLUMN region TEXT").run().catch(() => {});
   const { results: noTok } = await db.prepare("SELECT id FROM forum WHERE token IS NULL LIMIT 2000").all();
   if (noTok.length) await db.batch(noTok.map(r => db.prepare("UPDATE forum SET token = ? WHERE id = ?").bind(newMeToken(), r.id)));
   schemaReady = true;
@@ -82,7 +102,39 @@ async function readJson(request, max = 20000) {
 }
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 
-function ownerPublic(o) { return { slug: o.slug, credit_user: o.credit_user || "", line: o.line_id || "", name: o.display_name || "" }; }
+// 這位店主在各國的店名（含註冊時的那一國）
+function storesOf(o) {
+  let j = {}; try { j = JSON.parse(o.stores || "{}") || {}; } catch (e) {}
+  const out = {};
+  for (const k of Object.keys(REGIONS)) if (typeof j[k] === "string" && STORE_RE.test(j[k])) out[k] = j[k];
+  out[homeOf(o.slug)] = bareOf(o.slug);
+  return out;
+}
+// 店主沒有填那一國的店時，退回註冊的那一國
+const pickRegion = (o, want) => { const st = storesOf(o), k = String(want || "").toLowerCase(); return st[k] ? k : homeOf(o.slug); };
+const ownerName = o => o.display_name || bareOf(o.slug);
+function ownerPublic(o) { return { slug: o.slug, home: homeOf(o.slug), stores: storesOf(o), credit_user: o.credit_user || "", line: o.line_id || "", wa: o.whatsapp || "", name: o.display_name || "" }; }
+// 檢查店主送來的欄位；有問題回傳錯誤文字
+function readContact(b, home) {
+  const f = { credit: clip(b.credit_user, 20).toUpperCase(), email: clip(b.email, 120), line: clip(b.line, 31), name: clip(b.name, 20),
+    wa: b.wa === undefined ? undefined : clip(b.wa, 30).replace(/[\s()+-]/g, "") };
+  if (f.credit && !UID_RE.test(f.credit)) return { bad: "會員編號格式不正確" };
+  if (!MAIL_RE.test(f.email)) return { bad: "Email 格式不正確" };
+  if (f.line && !LINE_RE.test(f.line)) return { bad: "LINE ID 格式不正確" };
+  if (f.wa && !WA_RE.test(f.wa)) return { bad: "WhatsApp 號碼要從國碼開始，例如 60123456789" };
+  if (b.stores !== undefined) {
+    if (!b.stores || typeof b.stores !== "object" || Array.isArray(b.stores)) return { bad: "店舖資料格式不正確" };
+    const st = {};
+    for (const k of Object.keys(REGIONS)) {
+      const v = clip(b.stores[k], 41).toLowerCase();
+      if (!v || k === home) continue;
+      if (!STORE_RE.test(v)) return { bad: `${REGIONS[k].zh}的店舖名稱格式不正確` };
+      st[k] = v;
+    }
+    f.stores = JSON.stringify(st);
+  }
+  return f;
+}
 function ownerPrivate(o) { return { ...ownerPublic(o), email: o.email }; }
 
 
@@ -128,8 +180,8 @@ function aiParse(txt) {
 async function aiFollow(env, owner, row) {
   const J = v => { try { return JSON.parse(v || "null"); } catch (e) { return null; } };
   const an = J(row.answers) || {}, rc = J(row.recommendations) || [], f = J(row.focus) || [];
-  const user = `店主稱呼：${owner.display_name || owner.slug}
-顧客姓名：${row.customer}
+  const user = `店主稱呼：${ownerName(owner)}
+顧客姓名：${row.customer}${row.region && row.region !== "tw" && isRegion(row.region) ? `\n顧客所在地：${REGIONS[row.region].zh}（開場訊息像 WhatsApp 私訊，不要提到台灣或 LINE）` : ""}
 保養重點（依序）：${f.join("、") || "無"}
 系統推薦產品：${rc.map((x, i) => `${i + 1}. ${x.name}`).join("；") || "無"}
 問卷作答：
@@ -204,7 +256,12 @@ const CHAT_SAFE = "這個問題牽涉到個人的身體狀況，建議先跟醫�
 
 async function meRow(env, token) {
   if (!ME_RE.test(token)) return null;
-  return env.DB.prepare("SELECT f.*, o.display_name AS host_name, o.line_id AS host_line FROM forum f LEFT JOIN owners o ON o.slug = f.store WHERE f.token = ?").bind(token).first();
+  return env.DB.prepare("SELECT f.*, o.display_name AS host_name, o.line_id AS host_line, o.whatsapp AS host_wa, o.stores AS host_stores FROM forum f LEFT JOIN owners o ON o.slug = f.store WHERE f.token = ?").bind(token).first();
+}
+// 專屬頁上的店主資訊：依朋友當初點的連結，帶那一國的店舖
+function meHost(row) {
+  const o = { slug: row.store, stores: row.host_stores }, region = pickRegion(o, row.region);
+  return { name: row.host_name || bareOf(row.store), line: row.host_line || "", wa: row.host_wa || "", slug: row.store, region, shop: storesOf(o)[region] };
 }
 async function aiFirst(env, fn) {
   const errs = [];
@@ -216,7 +273,7 @@ async function aiFirst(env, fn) {
 }
 async function meLetter(env, row, content, lang) {
   const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
-  const user = `店主稱呼：${row.host_name || row.store}
+  const user = `店主稱呼：${row.host_name || bareOf(row.store)}
 朋友姓名：${row.name}
 朋友勾選的主題：
 ${picks.map(n => topicBrief(T.find(t => t.no === n) || { no: n, title: "主題 " + n, sub: "" })).join("\n\n")}
@@ -290,6 +347,9 @@ async function sendMail(to, data, origin) {
 // 伺服器寄信失敗時（FormSubmit 常擋掉伺服器發出的請求），把信件內容交給瀏覽器改從前端寄
 const mailJob = (to, data) => ({ to, data });
 
+// 推薦連結只收各國美安官網
+const isShopUrl = u => { try { const x = new URL(String(u || "")); return x.protocol === "https:" && Object.values(REGIONS).some(r => r.host === x.host); } catch (e) { return false; } };
+
 function isAdmin(request, env) {
   const key = request.headers.get("x-admin-key") || "";
   return !!env.ADMIN_KEY && safeEqual(key, env.ADMIN_KEY);
@@ -311,18 +371,18 @@ async function api(request, env, url, ctx) {
   // 建立店主
   if (m === "POST" && p === "/api/owners") {
     const b = await readJson(request);
-    const slug = clip(b.slug, 40).toLowerCase(), credit = clip(b.credit_user, 20).toUpperCase(), email = clip(b.email, 120),
-          line = clip(b.line, 31), name = clip(b.name, 20), pw = String(b.password || "");
-    if (!SLUG_RE.test(slug)) return err(400, "店舖名稱格式不正確");
-    if (credit && !UID_RE.test(credit)) return err(400, "會員編號格式不正確");
-    if (!MAIL_RE.test(email)) return err(400, "Email 格式不正確");
-    if (line && !LINE_RE.test(line)) return err(400, "LINE ID 格式不正確");
+    const rg = b.region === undefined ? "tw" : String(b.region).toLowerCase(), store = clip(b.slug, 41), pw = String(b.password || "");
+    if (!isRegion(rg)) return err(400, "請選擇國家／地區");
+    if (!STORE_RE.test(store)) return err(400, "店舖名稱格式不正確");
+    const f = readContact(b, rg);
+    if (f.bad) return err(400, f.bad);
     if (pw.length < 6) return err(400, "密碼至少 6 個字");
+    const slug = accountKey(rg, store);
     const exists = await env.DB.prepare("SELECT slug FROM owners WHERE slug = ?").bind(slug).first();
     if (exists) return err(409, "這個店舖已經建立過了，請直接登入");
     const salt = randHex(16), now = Date.now();
-    await env.DB.prepare(`INSERT INTO owners (slug, credit_user, email, line_id, display_name, pw_salt, pw_hash, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(slug, credit || null, email, line || null, name || null, salt, await pbkdf2(pw, salt), now, now).run();
+    await env.DB.prepare(`INSERT INTO owners (slug, credit_user, email, line_id, display_name, whatsapp, stores, pw_salt, pw_hash, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(slug, f.credit || null, f.email, f.line || null, f.name || null, f.wa || null, f.stores || null, salt, await pbkdf2(pw, salt), now, now).run();
     const o = await env.DB.prepare("SELECT * FROM owners WHERE slug = ?").bind(slug).first();
     return json({ ok: true, owner: ownerPrivate(o), token: await newToken(env, o.slug) });
   }
@@ -330,8 +390,15 @@ async function api(request, env, url, ctx) {
   // 店主登入
   if (m === "POST" && p === "/api/owners/login") {
     const b = await readJson(request);
-    const o = await env.DB.prepare("SELECT * FROM owners WHERE slug = ?").bind(clip(b.slug, 40)).first();
-    if (!o || !safeEqual(await pbkdf2(String(b.password || ""), o.pw_salt), o.pw_hash)) return err(401, "店舖名稱或密碼不正確");
+    const rg = b.region === undefined ? "tw" : String(b.region).toLowerCase(), store = clip(b.slug, 41).toLowerCase();
+    if (!isRegion(rg) || !STORE_RE.test(store)) return err(401, "店舖名稱或密碼不正確");
+    // 先找在這一國註冊的帳號，再找把這一國的店填進設定裡的帳號（例如用香港店名登入台灣註冊的帳號）
+    const key = accountKey(rg, store);
+    const { results: cand } = await env.DB.prepare(
+      "SELECT * FROM owners WHERE slug = ?1 OR (json_valid(stores) AND json_extract(stores, ?2) = ?3) ORDER BY (slug = ?1) DESC, created_at LIMIT 4").bind(key, "$." + rg, store).all();
+    let o = null;
+    for (const c of cand) if (safeEqual(await pbkdf2(String(b.password || ""), c.pw_salt), c.pw_hash)) { o = c; break; }
+    if (!o) return err(401, "店舖名稱或密碼不正確");
     return json({ ok: true, owner: ownerPrivate(o), token: await newToken(env, o.slug) });
   }
 
@@ -341,11 +408,12 @@ async function api(request, env, url, ctx) {
     if (!o) return err(401, "請重新登入");
     if (m === "GET") return json({ ok: true, owner: ownerPrivate(o) });
     const b = await readJson(request);
-    const credit = clip(b.credit_user, 20).toUpperCase(), email = clip(b.email, 120), line = clip(b.line, 31), name = clip(b.name, 20);
-    if (credit && !UID_RE.test(credit)) return err(400, "會員編號格式不正確");
-    if (!MAIL_RE.test(email)) return err(400, "Email 格式不正確");
-    if (line && !LINE_RE.test(line)) return err(400, "LINE ID 格式不正確");
-    let sql = "UPDATE owners SET credit_user = ?, email = ?, line_id = ?, display_name = ?, updated_at = ?", args = [credit || null, email, line || null, name || null, Date.now()];
+    const f = readContact(b, homeOf(o.slug));
+    if (f.bad) return err(400, f.bad);
+    let sql = "UPDATE owners SET credit_user = ?, email = ?, line_id = ?, display_name = ?, updated_at = ?", args = [f.credit || null, f.email, f.line || null, f.name || null, Date.now()];
+    // 舊版頁面不會送這兩欄：沒送就不動，避免把資料清掉
+    if (f.wa !== undefined) { sql += ", whatsapp = ?"; args.push(f.wa || null); }
+    if (f.stores !== undefined) { sql += ", stores = ?"; args.push(f.stores); }
     if (b.password) {
       if (String(b.password).length < 6) return err(400, "密碼至少 6 個字");
       const salt = randHex(16); sql += ", pw_salt = ?, pw_hash = ?"; args.push(salt, await pbkdf2(String(b.password), salt));
@@ -360,7 +428,7 @@ async function api(request, env, url, ctx) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
     const { results } = await env.DB.prepare(
-      "SELECT id, customer, focus, recommendations, answers, emailed, created_at FROM results WHERE store = ? ORDER BY created_at DESC LIMIT 500"
+      "SELECT id, customer, focus, recommendations, answers, emailed, created_at, region FROM results WHERE store = ? ORDER BY created_at DESC LIMIT 500"
     ).bind(o.slug).all();
     return json({ ok: true, results });
   }
@@ -370,7 +438,7 @@ async function api(request, env, url, ctx) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
     const { results } = await env.DB.prepare(
-      "SELECT id, name, topics, note, created_at, token FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
+      "SELECT id, name, topics, note, created_at, token, region FROM forum WHERE store = ? ORDER BY created_at DESC LIMIT 1000"
     ).bind(o.slug).all();
     const { results: qs } = await env.DB.prepare(
       "SELECT c.forum_id, c.text, c.created_at FROM forum_chat c JOIN forum f ON f.id = c.forum_id WHERE f.store = ? AND c.role = 'q' ORDER BY c.created_at DESC LIMIT 3000"
@@ -394,7 +462,7 @@ async function api(request, env, url, ctx) {
     const { results: chat } = await env.DB.prepare("SELECT role, text, created_at FROM forum_chat WHERE forum_id = ? ORDER BY id LIMIT 200").bind(row.id).all();
     const J = v => { try { return JSON.parse(v || "null"); } catch (e) { return null; } };
     return json({ ok: true, me: { name: row.name, topics: J(row.topics) || [], note: row.note || "", created_at: row.created_at },
-      host: { name: row.host_name || row.store, line: row.host_line || "", slug: row.store }, letter: J(row.ai_letter), chat, ai: !!env.MINIMAX_KEY });
+      host: meHost(row), letter: J(row.ai_letter), chat, ai: !!env.MINIMAX_KEY });
   }
   // AI 個人信：第一次打開時寫，存起來；主題內容 version 或 LETTER_RULE_V 改了才重寫
   if (m === "POST" && (mm = p.match(/^\/api\/me\/([^/]+)\/letter$/))) {
@@ -427,7 +495,7 @@ async function api(request, env, url, ctx) {
     const picks = JSON.parse(row.topics || "[]"), T = content?.topics || [];
     const focus = Number(b.topic) || 0;
     const ctxTopics = [...new Set([focus, ...picks].filter(n => n >= 1 && n <= 15))];
-    const sys = CHAT_SYSTEM + (b.lang === "en" ? EN_RULE + " Each answer 40 to 110 words." : "") + `\n\n店主稱呼：${row.host_name || row.store}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
+    const sys = CHAT_SYSTEM + (b.lang === "en" ? EN_RULE + " Each answer 40 to 110 words." : "") + `\n\n店主稱呼：${row.host_name || bareOf(row.store)}\n朋友姓名：${row.name}\n朋友勾選的主題與講師重點：\n\n` +
       ctxTopics.map(n => topicBrief(T.find(t => t.no === n), n === focus || ctxTopics.length <= 3)).filter(Boolean).join("\n\n");
     const { results: hist } = await env.DB.prepare("SELECT role, text FROM forum_chat WHERE forum_id = ? ORDER BY id DESC LIMIT 6").bind(row.id).all();
     const msgs = hist.reverse().map(h => ({ role: h.role === "q" ? "user" : "assistant", content: h.text })).concat({ role: "user", content: q });
@@ -460,9 +528,9 @@ async function api(request, env, url, ctx) {
     if (!topics.length) return err(400, "請至少勾選 1 個主題");
     const note = clip(b.note, 300);   // 不再收聯絡方式（Roy 2026-12-04）
     const token = newMeToken();
-    const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at, token) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now(), token).run();
-    const data = { _subject: `【專題會調查｜${owner.display_name || owner.slug}】${name} 想聽的主題`, _template: "table", _captcha: "false",
+    const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at, token, region) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now(), token, pickRegion(owner, b.region)).run();
+    const data = { _subject: `【專題會調查｜${ownerName(owner)}】${name} 想聽的主題`, _template: "table", _captcha: "false",
       "姓名": name,
       "填寫時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
       "有興趣的主題": topics.map(n => `${n}. ${FORUM_TOPICS[n - 1]}`).join("\n"), "想多聽的內容": note || "（未填）" };
@@ -474,8 +542,8 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && (mm = p.match(/^\/api\/owners\/([^/]+)\/test-mail$/))) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
-    const data = { _subject: `【健康選品｜${o.display_name || o.slug}】測試信`, _template: "table", _captcha: "false",
-      "店主": o.display_name || o.slug, "店舖": o.slug, "說明": "這是測試信。收到這封信代表顧客的測驗結果可以正常寄到您的信箱。" };
+    const data = { _subject: `【健康選品｜${ownerName(o)}】測試信`, _template: "table", _captcha: "false",
+      "店主": ownerName(o), "店舖": Object.entries(storesOf(o)).map(([k, v]) => REGIONS[k].host.replace("www.", "") + "/" + v).join("、"), "說明": "這是測試信。收到這封信代表顧客的測驗結果可以正常寄到您的信箱。" };
     const ok = await sendMail(o.email, data, url.origin).catch(() => false);
     return json({ ok: true, sent: ok, mail: ok ? undefined : mailJob(o.email, data) });
   }
@@ -495,17 +563,18 @@ async function api(request, env, url, ctx) {
     const owner = store ? await env.DB.prepare("SELECT * FROM owners WHERE slug = ?").bind(store).first() : null;
     const focus = Array.isArray(b.focus) ? b.focus.slice(0, 6).map(x => clip(x, 20)) : [];
     const recs = Array.isArray(b.recommendations) ? b.recommendations.slice(0, 3).map(r => ({
-      name: clip(r.name, 80), url: /^https:\/\/www\.markettaiwan\.com\.tw\//.test(String(r.url || "")) ? clip(r.url, 300) : "", match: Number(r.match) || 0
+      name: clip(r.name, 80), url: isShopUrl(r.url) ? clip(r.url, 300) : "", match: Number(r.match) || 0
     })) : [];
+    const region = owner ? pickRegion(owner, b.region) : (isRegion(b.region) ? b.region : "tw");
     const answers = b.answers && typeof b.answers === "object" ? b.answers : {};
     const ins = await env.DB.prepare(
-      "INSERT INTO results (store, customer, focus, recommendations, answers, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(owner ? owner.slug : store, customer, JSON.stringify(focus), JSON.stringify(recs), JSON.stringify(answers).slice(0, 8000), Date.now()).run();
+      "INSERT INTO results (store, customer, focus, recommendations, answers, created_at, region) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(owner ? owner.slug : store, customer, JSON.stringify(focus), JSON.stringify(recs), JSON.stringify(answers).slice(0, 8000), Date.now(), region).run();
     const id = ins.meta?.last_row_id;
     let emailed = false, mailData = null;
     if (owner) {
-      const data = mailData = { _subject: `【健康選品｜${owner.display_name || owner.slug}】${customer} 的測驗結果`, _template: "table", _captcha: "false",
-        "店主": owner.display_name || owner.slug, "店舖": owner.slug, "顧客姓名": customer,
+      const data = mailData = { _subject: `【健康選品｜${ownerName(owner)}】${customer} 的測驗結果`, _template: "table", _captcha: "false",
+        "店主": ownerName(owner), "國家／地區": REGIONS[region].zh, "店舖": REGIONS[region].host.replace("www.", "") + "/" + storesOf(owner)[region], "顧客姓名": customer,
         "測驗時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
         "保養重點": focus.join("、") };
       recs.forEach((r, i) => data[`推薦 ${i + 1}`] = `${r.name}（符合 ${r.match}%） ${r.url}`);
@@ -537,7 +606,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && (mm = p.match(/^\/api\/owners\/([^/]+)\/results\/(\d+)\/ai-follow$/))) {
     const o = await authOwner(request, env, decodeURIComponent(mm[1]));
     if (!o) return err(401, "請重新登入");
-    const row = await env.DB.prepare("SELECT id, customer, focus, recommendations, answers, ai_follow FROM results WHERE id = ? AND store = ?").bind(+mm[2], o.slug).first();
+    const row = await env.DB.prepare("SELECT id, customer, focus, recommendations, answers, ai_follow, region FROM results WHERE id = ? AND store = ?").bind(+mm[2], o.slug).first();
     if (!row) return err(404, "找不到這筆紀錄");
     if (row.ai_follow && !url.searchParams.get("again")) return json({ ok: true, plan: JSON.parse(row.ai_follow), cached: true });
     if (!env.MINIMAX_KEY) return err(503, "還沒有設定 AI 金鑰（MINIMAX_KEY）");
@@ -568,8 +637,8 @@ async function api(request, env, url, ctx) {
   if (m === "GET" && p === "/api/admin/results") {
     if (!isAdmin(request, env)) return err(401, "管理密鑰不正確");
     const { results } = await env.DB.prepare(
-      "SELECT id, store, customer, focus, recommendations, answers, emailed, created_at FROM results ORDER BY created_at DESC LIMIT 1000").all();
-    const owners = (await env.DB.prepare("SELECT slug, display_name, credit_user, email, line_id, created_at FROM owners ORDER BY created_at").all()).results;
+      "SELECT id, store, customer, focus, recommendations, answers, emailed, created_at, region FROM results ORDER BY created_at DESC LIMIT 1000").all();
+    const owners = (await env.DB.prepare("SELECT slug, display_name, credit_user, email, line_id, stores, whatsapp, created_at FROM owners ORDER BY created_at").all()).results;
     return json({ ok: true, owners, results });
   }
 
