@@ -1,6 +1,11 @@
 /* 中英對照表（i18n.js 會讀）。I18N_EN：中文原文 → 英文；I18N_ZH：中文模式下把英文小標換成中文。
    產品名稱、品牌名稱不放進來，畫面上會保留原文。 */
 window.I18N_EN={
+/* 產品論壇搶答（2026-12-23） */
+"搶答遊戲": "Quiz game",
+"選主題、分四隊，邊玩邊複習論壇重點": "Pick a topic, form four teams and review the forum as you play",
+"開始玩": "Play",
+"用這個主題玩搶答": "Play a quiz on this topic",
 /* 跨國店舖（2026-12-22） */
 "台灣、香港、新加坡、馬來西亞、印尼的店主都從這裡登入。登入後可以顯示專屬 QR Code、查看顧客的測驗紀錄。資料存在網站的資料庫，換手機或電腦登入就能看到。": "Store owners in Taiwan, Hong Kong, Singapore, Malaysia and Indonesia all log in here. Show your own QR code and see your customers' quiz records. Your data is saved online, so you can log in from any phone or computer.",
 "問卷連結（也可以貼到 LINE、WhatsApp 給顧客）": "Quiz link (you can also send it to customers on WhatsApp or LINE)",

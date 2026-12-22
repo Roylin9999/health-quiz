@@ -447,6 +447,7 @@ function hub(){
       <i class="rule" aria-hidden="true"></i>
       <p class="lead">${esc(C.event.dates||"")}${C.event.place?`・${esc(C.event.place)}`:""}<br>15 個主題，<span class="nb">每一個都有講師介紹</span><span class="nb">與分享重點整理。</span></p>
     </div>
+    <a class="tcard" href="/play"><img src="/forum/anim/a4-03-partner-medal.webp" alt="" width="64" height="64" style="object-fit:contain"><span class="tx">搶答遊戲<small>選主題、分四隊，邊玩邊複習論壇重點</small></span><span class="st ok">開始玩</span></a>
     <div class="sec"><h2>15 大健康主題</h2><span>點進去看重點</span></div>
     <div class="grid">${C.topics.map(t=>tcard(t)).join("")}</div>
   </section>`;
@@ -499,6 +500,7 @@ function topic(n){
       :`<div class="card"><div class="sec"><h2>生活小練習</h2><span>TRY THIS</span></div><p class="ph">回家就能做的 2–3 個小習慣。</p></div>`}
     ${t.quote?`<blockquote>${esc(t.quote)}${sp.name?`<cite>— ${esc(sp.name)}</cite>`:""}</blockquote>`:""}
     ${me?`<div class="center"><a class="btn" href="/me/${encodeURIComponent(me)}#chat">對這個主題有問題？問問小幫手 ${ARROW}</a></div>`:""}
+    <a class="btn ghost" href="/play?topic=${n}#host" style="align-self:center">用這個主題玩搶答</a>
     <nav class="pager" aria-label="其他主題">
       ${prev?`<a href="/topic/${prev.no}${q}"><small>← 上一個主題</small>${esc(prev.title)}</a>`:"<span></span>"}
       ${next?`<a class="next" href="/topic/${next.no}${q}"><small>下一個主題 →</small>${esc(next.title)}</a>`:"<span></span>"}
