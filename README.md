@@ -63,3 +63,12 @@ wrangler.jsonc      Worker 設定（D1 繫結）
 - 改了畫面上的中文字，記得在 `dict.js` 補上新的英文，不然英文版會顯示中文。
 - 專屬頁的 AI 個人信與小幫手：英文模式會用英文回答（個人信的英文版另外存，不會蓋掉中文版）。
 - 寄給店主的 Email、存進資料庫的作答內容一律維持中文。
+
+## 各國版本（台灣、香港、新加坡、馬來西亞、印尼）
+
+- 一個店主帳號可以填多國店名（店主設定 → 各國店舖網址）。登入時選國家＋那一國的店名即可。顧客連結用 `c=` 帶國家、`lang=en` 帶英文，例如 `?s=dkstore&c=my&lang=en`；專題會調查再加 `&v=forum`。沒有 `c=` 的舊連結照舊是台灣。
+- 國家設定有兩份，要一起改：前端 `public/regions.js`、後端 `src/worker.js` 的 `REGIONS`。
+- 海外註冊的帳號代碼前面會加國碼（`hk.abc`），避免跟台灣同名的店撞在一起。
+- 產品清單：台灣在 `public/index.html` 的 `P_TW`；其他國家在 `public/products/<國碼>.json`，由 `tools/products-data.py`（品名、價格、圖）與 `tools/build-products.py`（文案、權重）產生，改完執行 `python3 tools/build-products.py`。
+- **價格一律用顧客原價**：官網規格名稱結尾是 `-U` 的是店主價，不要用；沒有 `-U` 的才是顧客價，有折扣時取 `compare_at_price`。更新後也要改 `index.html` 的 `PRICE_DATE`。
+- 加新國家（例如澳洲）：上面兩份設定各加一筆、`index.html` 的 `SLUG_RE` 與 `PRICE_DATE` 加上國碼、補產品清單。
