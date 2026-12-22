@@ -1,6 +1,8 @@
 // 60 秒健康選品 — Worker：網頁（public/）＋ API（/api/*）＋ D1 資料庫
 // 資料庫繫結名稱：DB。沒有綁定時，網頁照常運作，只是不會存雲端紀錄。
 
+import { playApi } from "./play.js";   // 產品論壇搶答遊戲（/play）
+
 // 各國／地區官網（跟 public/regions.js 一致；新增國家兩邊都要改）
 const REGIONS = {
   tw: { zh: "台灣", host: "www.markettaiwan.com.tw" },
@@ -664,6 +666,10 @@ async function api(request, env, url, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/play/")) {
+      try { return await playApi(request, env, url); }
+      catch (e) { console.error("play", e); return new Response('{"error":"server"}', { status: 500, headers: { "content-type": "application/json" } }); }
+    }
     if (url.pathname.startsWith("/api/")) {
       try { return await api(request, env, url, ctx); }
       catch (e) {
