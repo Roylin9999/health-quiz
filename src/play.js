@@ -8,10 +8,13 @@ const RULES = {
   ITEM_MAX: 2,     // 每人最多同時拿幾張
   ICE_MS: 3000,    // 冰凍卡讓對手隊伍幾毫秒不能作答
   TEAM_GAP: 1,     // 各隊人數最多只能差幾人
+  STREAK_PTS: 100, // 個人戰：連對第 2 題起，每多連對一題多加幾分
+  STREAK_MAX: 500, // 個人戰：連對加分最多幾分
   HARD_MULT: 1.5,  // 難題的得分倍數
   READY_MS: 4000,  // 出題後先看題目幾毫秒才開放作答（讓每支手機都收到題目，起跑公平）
 };
 const ITEMS = ["cut", "dbl", "ice", "shield", "boom", "save", "mirror"];   // 刪去、雙倍、冰凍、護盾、炸彈、救援、反射
+const SOLO_ITEMS = ["cut", "dbl"];   // 個人戰只發對自己有用的卡
 const KEEP_MS = 2 * 86400000;   // 房間保留兩天
 // =============================================
 const T4 = [0, 1, 2, 3];
@@ -37,8 +40,11 @@ async function teamCounts(db, code, exceptSeat = -1) {
   const r = (await db.prepare("SELECT team, COUNT(*) AS c FROM play_players WHERE code=? AND seat<>? GROUP BY team").bind(code, exceptSeat).all()).results;
   const c = [0, 0, 0, 0]; r.forEach(x => { if (x.team >= 0 && x.team < 4) c[x.team] = x.c; }); return c;
 }
+const isSolo = room => !!jp(room.cfg, {}).solo;   // 個人戰：沒有隊伍和地盤，team 一律存 -1
+const rankOf = (ps, score) => ps.filter(x => x.score > score).length + 1;
 const canPick = (cnt, t) => cnt[t] + 1 - Math.min(...cnt) <= RULES.TEAM_GAP;
 const smallest = cnt => { const m = Math.min(...cnt), a = T4.filter(t => cnt[t] === m); return a[Math.floor(Math.random() * a.length)]; };
+const streakPts = n => Math.min(RULES.STREAK_MAX, Math.max(0, n - 1) * RULES.STREAK_PTS);
 // 地盤格依序排成 cols 欄，上下左右算相鄰
 const adj = (cfg, a, b) => { const i = cfg.cells.indexOf(a), j = cfg.cells.indexOf(b), c = cfg.cols; return i >= 0 && j >= 0 && Math.abs(i % c - j % c) + Math.abs(Math.floor(i / c) - Math.floor(j / c)) === 1; };
 // 隊伍分數 = 隊員平均分 + 地盤 + 加成
@@ -80,7 +86,7 @@ export async function playApi(req, env, url) {
     const cells = [...new Set((Array.isArray(body.cells) ? body.cells : []).map(String))].filter(s => /^\d{1,2}(-\d{1,2})?$/.test(s)).slice(0, 30);
     const topics = [...new Set((Array.isArray(body.topics) ? body.topics : []).map(Number))].filter(n => n >= 1 && n <= 15);
     if (!cells.length || !topics.length) return E("bad");
-    const cfg = { cells, topics, cols: Math.max(2, Math.min(8, Math.floor(+body.cols) || 4)) };
+    const cfg = { cells, topics, cols: Math.max(2, Math.min(8, Math.floor(+body.cols) || 4)), solo: body.solo === true };
     const total = Math.max(1, Math.min(50, Math.floor(+body.total) || 10)), key = rid(12);
     for (let i = 0; i < 20; i++) {
       const code = String(1000 + Math.floor(Math.random() * 9000));
@@ -96,6 +102,22 @@ export async function playApi(req, env, url) {
     const room = await getRoom(body.code); if (!room) return E("noroom", 404);
     const name = [...String(body.name || "").replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g, "").trim()].slice(0, 10).join("");
     if (!name) return E("noname");
+    const solo = isSolo(room);
+    if (solo) {
+      const old = body.token ? await db.prepare("SELECT * FROM play_players WHERE code=? AND token=?").bind(room.code, String(body.token)).first() : null;
+      // 個人戰看名字認人：同名的人自動加上數字
+      const used = new Set((await db.prepare("SELECT name FROM play_players WHERE code=? AND seat<>?").bind(room.code, old ? old.seat : -1).all()).results.map(x => x.name));
+      let nm = name; for (let i = 2; used.has(nm); i++) nm = [...name].slice(0, 10 - String(i).length).join("") + i;
+      if (old) {
+        await db.prepare("UPDATE play_players SET name=? WHERE code=? AND seat=?").bind(nm, room.code, old.seat).run();
+        return J({ token: old.token, team: -1, seat: old.seat, name: nm });
+      }
+      if (room.phase === "end") return E("ended", 409);
+      if (used.size >= 200) return E("full", 409);
+      const token = rid(10);
+      const r = await db.prepare("INSERT INTO play_players(code,seat,token,team,name,items) SELECT ?1, COALESCE(MAX(seat),0)+1, ?2, -1, ?3, '[]' FROM play_players WHERE code=?1 RETURNING seat").bind(room.code, token, nm).first();
+      return J({ token, team: -1, seat: r.seat, name: nm });
+    }
     const auto = body.team === "auto", pick = auto ? -1 : Math.floor(+body.team);
     if (!auto && !T4.includes(pick)) return E("noteam");
     const p = body.token ? await db.prepare("SELECT * FROM play_players WHERE code=? AND token=?").bind(room.code, String(body.token)).first() : null;
@@ -123,7 +145,7 @@ export async function playApi(req, env, url) {
   if (path === "teams" && get) {
     const room = await getRoom(url.searchParams.get("code")); if (!room) return E("noroom", 404);
     const cnt = await teamCounts(db, room.code);
-    return J({ counts: cnt, ok: T4.map(t => canPick(cnt, t)), phase: room.phase, topics: jp(room.cfg, {}).topics || [] });
+    return J({ solo: isSolo(room), counts: cnt, ok: T4.map(t => canPick(cnt, t)), phase: room.phase, topics: jp(room.cfg, {}).topics || [] });
   }
 
   /* ---------- 玩家手機輪詢 ---------- */
@@ -132,13 +154,13 @@ export async function playApi(req, env, url) {
     const p = await getPlayer(room.code, url.searchParams.get("seat"));
     if (!p || p.token !== url.searchParams.get("token")) return E("kicked", 403);
     const answered = p.aq === room.qi && room.qi >= 0;
-    const out = { phase: room.phase, qi: room.qi, total: room.total, team: p.team, answered, choice: answered ? p.choice : null, items: jp(p.items, []), rules: RULES };
+    const solo = isSolo(room), out = { solo, phase: room.phase, qi: room.qi, total: room.total, team: p.team, answered, choice: answered ? p.choice : null, items: jp(p.items, []), rules: RULES };
     if (room.phase === "lobby") {
-      const c = await teamCounts(db, room.code, p.seat);
-      out.pickOk = T4.map(t => t === p.team || canPick(c, t)); out.topics = jp(room.cfg, {}).topics;
+      if (!solo) { const c = await teamCounts(db, room.code, p.seat); out.pickOk = T4.map(t => t === p.team || canPick(c, t)); }
+      out.topics = jp(room.cfg, {}).topics;
     } else if (room.phase === "question") {
       out.q = jp(room.q, {}); out.wait = Math.max(0, room.qstart - now); out.remain = Math.max(0, room.qstart + room.dur - now); out.dur = room.dur;
-      out.frozen = frzLeft(room)[p.team];
+      out.frozen = frzLeft(room)[p.team] || 0;
       out.dbl = p.dbl === room.qi; out.cut = p.cut === room.qi ? cutOf(room.answer, p.seat, room.qi) : null;
       if (out.items.length) { out.land = jp(room.land, {}); out.shield = jp(room.shield, {}); }
     } else {
@@ -148,7 +170,13 @@ export async function playApi(req, env, url) {
         out.gain = p.gq === room.qi ? p.gi : null; out.cap = jp(room.cap, null);
       }
       const ps = await allPlayers(room.code);
-      out.rank = ps.filter(x => x.score > p.score).length + 1; out.n = ps.length; out.teams = teamTotals(room, ps);
+      out.rank = rankOf(ps, p.score); out.n = ps.length;
+      if (solo) {
+        const by = [...ps].sort((a, b) => b.score - a.score), up = by.filter(x => x.score > p.score).pop();
+        out.top = by.slice(0, 3).map(x => ({ seat: x.seat, name: x.name, score: x.score, rank: rankOf(ps, x.score) }));
+        out.ahead = up ? { name: up.name, gap: up.score - p.score } : null;   // 前一名是誰、差幾分
+        out.sb = out.ok ? streakPts(p.streak) : 0;
+      } else out.teams = teamTotals(room, ps);
       if (room.phase === "end") out.topics = jp(room.cfg, {}).topics;
     }
     return J(out);
@@ -167,10 +195,10 @@ export async function playApi(req, env, url) {
     const fz = frzLeft(room)[p.team]; if (fz > 300) return E("frozen", 409, { frozen: fz });
     const choice = Math.floor(+body.choice); if (!T4.includes(choice)) return E("bad");
     const ok = choice === room.answer, t = Math.min(1, Math.max(0, elapsed) / room.dur);
-    const pts = ok ? Math.round((500 + 500 * (1 - t)) * (p.dbl === room.qi ? 2 : 1) * (jp(room.q, {}).hard ? RULES.HARD_MULT : 1)) : 0;
-    const streak = ok ? p.streak + 1 : 0;
+    const streak = ok ? p.streak + 1 : 0, solo = isSolo(room), pool = solo ? SOLO_ITEMS : ITEMS;
+    const pts = ok ? Math.round((500 + 500 * (1 - t)) * (p.dbl === room.qi ? 2 : 1) * (jp(room.q, {}).hard ? RULES.HARD_MULT : 1)) + (solo ? streakPts(streak) : 0) : 0;
     let items = jp(p.items, []), gq = p.gq, gi = p.gi;
-    if (ok && streak % RULES.ITEM_EVERY === 0 && items.length < RULES.ITEM_MAX) { gi = ITEMS[Math.floor(Math.random() * ITEMS.length)]; items = [...items, gi]; gq = room.qi; }
+    if (ok && streak % RULES.ITEM_EVERY === 0 && items.length < RULES.ITEM_MAX) { gi = pool[Math.floor(Math.random() * pool.length)]; items = [...items, gi]; gq = room.qi; }
     await db.prepare("UPDATE play_players SET aq=?, choice=?, pts=?, ok=?, score=score+?, streak=?, items=?, gq=?, gi=? WHERE code=? AND seat=? AND aq<>?")
       .bind(room.qi, choice, pts, ok ? 1 : 0, pts, streak, JSON.stringify(items), gq, gi, room.code, p.seat, room.qi).run();
     return J({ ok: true });
@@ -251,9 +279,9 @@ export async function playApi(req, env, url) {
     }
     const r2 = post ? await getRoom(code) : room, ps = await allPlayers(room.code), open = r2.phase === "question";
     return J({
-      phase: r2.phase, qi: r2.qi, total: r2.total, wait: open ? Math.max(0, r2.qstart - now) : 0, remain: open ? Math.max(0, r2.qstart + r2.dur - now) : 0, dur: r2.dur,
+      solo: isSolo(r2), phase: r2.phase, qi: r2.qi, total: r2.total, wait: open ? Math.max(0, r2.qstart - now) : 0, remain: open ? Math.max(0, r2.qstart + r2.dur - now) : 0, dur: r2.dur,
       rules: RULES, land: jp(r2.land, {}), shield: jp(r2.shield, {}), teams: teamTotals(r2, ps), frozen: frzLeft(r2), ev: jp(r2.ev, []).filter(e => e.qi === r2.qi), cap: jp(r2.cap, null),
-      players: ps.map(p => { const an = p.aq === r2.qi && r2.qi >= 0; return { seat: p.seat, name: p.name || "", team: p.team, score: p.score - (open && an ? p.pts : 0), answered: an, choice: !open && an ? p.choice : null, ok: !open && an ? !!p.ok : null }; }),
+      players: ps.map(p => { const an = p.aq === r2.qi && r2.qi >= 0; return { seat: p.seat, name: p.name || "", team: p.team, score: p.score - (open && an ? p.pts : 0), answered: an, choice: !open && an ? p.choice : null, ok: !open && an ? !!p.ok : null, pts: !open && an ? p.pts : 0, streak: !open && an && p.ok ? p.streak : 0 }; }),
     });
   }
   return E("notfound", 404);
@@ -261,6 +289,7 @@ export async function playApi(req, env, url) {
 
 // 公布答案時結算：佔領地盤、全隊答對加成
 async function settle(db, room) {
+  if (isSolo(room)) { await db.prepare("UPDATE play_rooms SET rq=? WHERE code=?").bind(room.qi, room.code).run(); return; }
   const ps = (await db.prepare("SELECT * FROM play_players WHERE code=?").bind(room.code).all()).results;
   const cfg = jp(room.cfg, { cells: [], cols: 4 }), land = jp(room.land, {}), tb = jp(room.tb, [0, 0, 0, 0]), shield = jp(room.shield, {}), cell = room.cell;
   const saves = jp(room.ev, []).filter(e => e.qi === room.qi && e.item === "save");
