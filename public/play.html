@@ -174,7 +174,7 @@ const CONFIG={
   HARD_EXTRA_SEC:5,       // 難題多給幾秒
   POLL_HOST:1000,         // 大螢幕多久更新一次（毫秒）
   POLL_PLAYER:2000,       // 手機多久更新一次（毫秒）；拉長可以省 Cloudflare 免費額度
-  MUSIC_VOL:0.35, SFX_VOL:0.9,
+  MUSIC_VOL:0.42, SFX_VOL:0.9,
   PLAYER_SFX:true,        // 手機要不要有答對／答錯音效
 };
 const TEAMS=[{zh:'松樹隊',en:'Team Pine',art:'team-pine'},{zh:'牡丹隊',en:'Team Peony',art:'team-peony'},{zh:'金盞花隊',en:'Team Marigold',art:'team-marigold'},{zh:'莓果隊',en:'Team Berry',art:'team-berry'}];
@@ -235,14 +235,25 @@ function qrSVG(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q
 const SEG=(()=>{try{return new Intl.Segmenter('zh-Hant',{granularity:'word'})}catch(e){return null}})();
 const phr=t=>{t=String(t??'');if(LANG==='en'||!SEG)return esc(t);let o='';for(const x of SEG.segment(t)){const p=/^[、，。？！：；）」』%～–\-・）]/.test(x.segment)||/[（「『]$/.test(o);o+=(o&&!p?'\u0001':'')+x.segment}return`<span class="zh">${esc(o).replace(/\u0001/g,'<wbr>')}</span>`};
 /* ---------- 音樂音效 ---------- */
-const SND=(()=>{
-  const src=n=>n==='lobby'?'/forum/bgm.mp3':`/play/sfx/${n}.mp3`,cache={};let cur=null,name='',muted=LS.get('mute',false);
-  const get=n=>{if(!cache[n]){const a=new Audio(src(n));a.preload='auto';a.onerror=()=>{a.bad=true};cache[n]=a}return cache[n]};
-  const start=()=>{if(cur&&!muted)cur.play().catch(()=>{})};
-  document.addEventListener('pointerdown',()=>{if(cur&&cur.paused&&!cur.ended)start()});   // 瀏覽器要先點過畫面才能出聲
-  return{music(n){if(n===name)return;if(cur)cur.pause();name=n;cur=null;if(!n)return;const a=get(n);if(a.bad)return;a.loop=n!=='final';a.volume=CONFIG.MUSIC_VOL;a.currentTime=0;cur=a;start()},
-    fx(n){if(muted)return;const a=get(n);if(a.bad)return;const c=a.cloneNode();c.volume=CONFIG.SFX_VOL;c.play().catch(()=>{})},
-    toggle(){muted=!muted;LS.set('mute',muted);if(cur)muted?cur.pause():start();return muted},get muted(){return muted},stop(){if(cur)cur.pause();cur=null;name=''},preload(){['lobby','question','board','final','join','tick','timeup','reveal'].forEach(get)}};
+const SND=(()=>{   // 用 WebAudio：循環不斷拍、換曲淡入淡出、音效響起時音樂先讓一下
+  // loop：循環的起點和終點（秒），前面的前奏只播一次；question 的重拍落在第 4 秒，正好是開放作答的時候
+  const MUS={lobby:{loop:[.99,96.99]},question:{loop:[7,80.8461]},board:{loop:[10.45,91.6808]},final:{once:true}};
+  // 音效來自 Mixkit（免費授權，可商用、不用標示來源）
+  const FX=['join','tick','timeup','open','reveal','drum','clap','power','ice','boom','cut'],AC=window.AudioContext||window.webkitAudioContext,buf={};
+  let ac=null,bus,cur=null,name='',want=0,muted=LS.get('mute',false);
+  const ctx=()=>{if(!ac&&AC){ac=new AC();bus=ac.createGain();bus.connect(ac.destination)}return ac};
+  const get=n=>buf[n]||(buf[n]=fetch(`/play/${MUS[n]?'music':'sfx'}/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no))).catch(()=>{delete buf[n];return null}));
+  const wake=()=>{if(!muted&&ctx()&&ac.state!=='running')ac.resume().catch(()=>{})};
+  ['pointerdown','pointerup','keydown'].forEach(e=>document.addEventListener(e,wake));   // 瀏覽器要先點過畫面才能出聲
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+  const fade=(c,sec)=>{const t=ac.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,sec/4);c.s.stop(t+sec*1.5)};
+  const node=(b,v,out)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(out);return{s,g}};
+  return{music(n,delay=0){if(n===name)return;name=n;const id=++want;if(!ctx())return;if(cur){fade(cur,n?.5:.3);cur=null}if(!n)return;const at=ac.currentTime+delay;
+      get(n).then(b=>{if(!b||id!==want)return;const m=MUS[n],c=node(b,0,bus),t=Math.max(at,ac.currentTime);c.s.loop=!m.once;if(m.loop)[c.s.loopStart,c.s.loopEnd]=m.loop;c.g.gain.setValueAtTime(0,t);c.g.gain.linearRampToValueAtTime(CONFIG.MUSIC_VOL,t+(m.once?.02:.25));c.s.start(t);cur=c})},
+    // rate：音高倍率；duck：音樂讓開幾秒
+    fx(n,{rate=1,duck=0,delay=0}={}){if(muted||!ctx())return;wake();const asked=ac.currentTime;get(n).then(b=>{if(!b||muted||ac.state!=='running'||ac.currentTime-asked>.6)return;const c=node(b,CONFIG.SFX_VOL,ac.destination),t=ac.currentTime;c.s.playbackRate.value=rate;c.s.start(t+delay);
+      if(duck){const g=bus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.3,t,.03);g.setTargetAtTime(1,t+duck,.25)}})},
+    toggle(){muted=!muted;LS.set('mute',muted);if(ctx())muted?ac.suspend():ac.resume();return muted},get muted(){return muted},stop(){this.music('')},preload(host){(host?[...FX,...Object.keys(MUS)]:['tap','correct','wrong','gain','power']).forEach(get)}}
 })();
 /* ---------- 計時器管理：每次換畫面 gen+1，舊的輪詢自動停 ---------- */
 let gen=0,timers=[];
@@ -300,7 +311,7 @@ function onState(s){
   const prev=st;st=s;if(!s.solo&&s.team!==me.team){me.team=s.team;LS.set('me',me)}
   if(sent&&sent.qi===s.qi&&s.phase==='question'&&!s.answered){s.answered=true;s.choice=sent.choice}
   if(s.phase==='question'){openAt=Date.now()+s.wait;endAt=Date.now()+s.remain;if(s.frozen>300)frzEnd=Date.now()+s.frozen;wasOpen=!s.wait;if(!prev||prev.qi!==s.qi)aiming='';}else frzEnd=0;
-  if(CONFIG.PLAYER_SFX&&s.phase==='reveal'&&prev&&prev.phase!=='reveal')SND.fx(s.answered&&s.ok?'correct':'wrong');
+  if(CONFIG.PLAYER_SFX&&s.phase==='reveal'&&prev&&prev.phase!=='reveal'){const ok=s.answered&&s.ok;SND.fx(ok?'correct':'wrong');if(ok&&s.gain)SND.fx('gain',{delay:.75})}
   const n=JSON.stringify([s.phase,s.qi,s.answered,s.items,s.pickOk,s.cut,s.dbl,frzEnd>0,wasOpen,aiming&&[s.land,s.shield]]);if(n!==sig){sig=n;draw()}
 }
 const teamBox=s=>`<div class="tb">${TEAMS.map((t,k)=>`<div data-team="${k}" class="${k===me.team?'me':''}">${teamName(k)}<b>${s.teams[k].total}</b><small>${_('地盤','Plots')} ${s.teams[k].cells}</small></div>`).join('')}</div>`;
@@ -347,7 +358,7 @@ app.addEventListener('click',async ev=>{if(!st||!$('pv'))return;const s=st,b=ev.
   if(b.classList.contains('o')){const choice=+b.dataset.i;sent={qi:s.qi,choice};s.answered=true;aiming='';if(CONFIG.PLAYER_SFX)SND.fx('tap');draw();
     const go=async n=>{try{await call('answer',{...id,choice})}catch(e){if((e.code==='net'||e.code==='server'||e.code==='early')&&n){await new Promise(r=>setTimeout(r,500));return go(n-1)}
       if(st===s||st.qi===s.qi){sent=null;st.answered=false;if(e.code==='frozen')frzEnd=Date.now()+(e.data.frozen||3000);else toast(errText(e));draw()}}};go(3);return}
-  const use=async(it,target)=>{try{const r=await call('use',{...id,item:it,target});s.items.splice(s.items.indexOf(it),1);if(it==='cut')s.cut=r.cut;if(it==='dbl')s.dbl=true;if(CONFIG.PLAYER_SFX)SND.fx('tap');
+  const use=async(it,target)=>{try{const r=await call('use',{...id,item:it,target});s.items.splice(s.items.indexOf(it),1);if(it==='cut')s.cut=r.cut;if(it==='dbl')s.dbl=true;if(CONFIG.PLAYER_SFX)SND.fx('power');
       toast(r.ev.reflected||r.ev.blocked?_('被對方的反射卡擋回來了','Their mirror bounced it back'):_(`${L(ITEM[it])}生效了`,`${L(ITEM[it])} is on`))}catch(e){toast(errText(e))}draw()};
   if(b.dataset.use){const it=b.dataset.use;if(['ice','shield','boom'].includes(it)){aiming=it;draw()}else{b.disabled=true;use(it)}return}
   if(b.dataset.tg!=null){const it=aiming,tg=b.dataset.tg;aiming='';if(tg==='x')return draw();use(it,it==='ice'?+tg:tg)}
@@ -387,19 +398,19 @@ function hostRun(){
   stopAll();st=null;hs=null;hsig='';prevPh='';prevN=0;prevEv=0;busy=false;seen.clear();document.body.classList.add('host');app.className='stage';
   const mt=()=>SND.muted?_('開聲音','Sound on'):_('靜音','Mute');
   app.innerHTML=`${header(`<span class="pill">${_('房號','Room')} <b>${H.code}</b></span><button class="ghost" id="mute">${mt()}</button><button class="ghost" id="fs">${_('全螢幕','Full screen')}</button><button class="ghost" id="quit">${_('結束','End')}</button>`)}<main id="hv"></main>`;
-  SND.preload();$('mute').onclick=()=>{SND.toggle();$('mute').textContent=mt()};
+  SND.preload(true);$('mute').onclick=()=>{SND.toggle();$('mute').textContent=mt()};
   $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
   $('quit').onclick=async()=>{const b=$('quit');if(b.dataset.arm){await hostDo('end');LS.del('host');hostSetup()}else{b.dataset.arm=1;b.textContent=_('確定結束？','End now?');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=_('結束','End')}},3500)}};
   navigator.wakeLock?.request('screen').catch(()=>{});
   let fails=0;
   loop(async alive=>{try{const r=await call(`host?code=${H.code}&key=${H.key}`);fails=0;if(alive()&&!busy)setHost(r)}catch(e){if(!alive())return;if(e.code==='gone'||e.code==='forbidden'){LS.del('host');hostSetup()}else if(++fails>=2)toast(errText({code:'net'}))}},CONFIG.POLL_HOST);
   timers.push(setInterval(()=>{if(!hs||hs.phase!=='question')return;const now=Date.now(),open=now>=hOpen,r=Math.max(0,hEnd-now),sec=Math.ceil(r/1000);
-    if(open!==hs.open){hs.open=open;renderHost(true)}
+    if(open!==hs.open){hs.open=open;if(open)SND.fx('open',{duck:.5});renderHost(true)}
     const t=$('hclock');if(t)t.textContent=open?sec:Math.max(1,Math.ceil((hOpen-now)/1000));const b=$('hbar');if(b){b.style.transform=`scaleX(${open?Math.min(1,r/hs.dur):1})`;b.parentNode.classList.toggle('hot',open&&r<5000)}
-    if(open&&sec<=5&&sec!==lastSec){lastSec=sec;SND.fx(sec>0?'tick':'timeup')}
+    if(open&&sec<=5&&sec!==lastSec){lastSec=sec;sec>0?SND.fx('tick',{rate:2**((5-sec)/12)}):SND.fx('timeup',{duck:.9})}   // 最後 5 秒每秒升半音
     const n=hs.players.length,a=hs.players.filter(p=>p.answered).length;if(!busy&&open&&(now>hEnd+700||(n>0&&a===n)))hostDo('reveal')},200));
 }
-function setHost(r){hs=r;const now=Date.now();if(r.phase==='question'){hOpen=now+r.wait;hEnd=now+r.remain;r.open=!r.wait}renderHost();}
+function setHost(r){const was=hs;hs=r;const now=Date.now();if(r.phase==='question'){hOpen=now+r.wait;hEnd=now+r.remain;r.open=!r.wait;if(r.open&&was&&was.qi===r.qi&&!was.open)SND.fx('open',{duck:.5})}renderHost();}
 async function hostDo(action,extra={}){if(busy)return;busy=true;const g=gen;for(let i=0;i<4;i++){try{const r=await call('host',{code:H.code,key:H.key,action,...extra});busy=false;if(g===gen)setHost(r);return}catch(e){if(i===3){toast(errText(e));break}await new Promise(x=>setTimeout(x,600))}}busy=false;}
 function nextQ(){const qi=hs.qi+1,q=H.qs[qi];if(!q)return;hostDo('question',{qi,q:{id:q.id,hard:q.hard,q:q.q,opts:q.opts},answer:q.answer,cell:q.cell,dur:H.dur+(q.hard?CONFIG.HARD_EXTRA_SEC*1000:0)});}
 function evText(e){const Tn=teamName,c=e.cell?cellName(e.cell):'';
@@ -410,8 +421,11 @@ function evText(e){const Tn=teamName,c=e.cell?cellName(e.cell):'';
 const mapHTML=hl=>`<div class="map" style="grid-template-columns:repeat(${H.cols},minmax(0,1fr));--fs:${H.cells.length>12?1:1.3}">${H.cells.map(c=>{const t=hs.land[c],own=t!=null;return`<div class="cell ${own?'own':''} ${c===hl?'hl':''}" ${own?`data-team="${t}"`:''}><img class="a" src="${cellImg(c)}" alt=""><b>${esc(cellName(c))}</b>${own?`<img class="f" src="${art(TEAMS[t].art)}" alt="">`:''}${hs.shield[c]?`<img class="s" src="${art('item-shield')}" alt="${_('有護盾','Shielded')}">`:''}</div>`}).join('')}</div>`;
 function renderHost(force){
   const v=$('hv');if(!v||!hs)return;const ps=hs.players,q=hs.qi>=0?H.qs[hs.qi]:null,ph=hs.phase+hs.qi;
-  if(ph!==prevPh){SND.music({lobby:'lobby',question:'question',board:'board',end:'final'}[hs.phase]||'');if(hs.phase==='reveal')SND.fx('reveal');lastSec=-1;prevPh=ph}
-  if((hs.phase==='lobby'&&ps.length>prevN)||(hs.phase==='question'&&hs.ev.length>prevEv))SND.fx('join');prevN=ps.length;prevEv=hs.ev.length;
+  if(ph!==prevPh){const end=hs.phase==='end'&&prevPh;SND.music({lobby:'lobby',question:'question',board:'board',end:'final'}[hs.phase]||'',end?1.6:0);if(hs.phase==='reveal')SND.fx('reveal');if(end){SND.fx('drum');SND.fx('clap',{delay:2})}   // 頒獎：先滾鼓再進音樂和掌聲
+  lastSec=-1;prevPh=ph}
+  if(hs.phase==='lobby'&&ps.length>prevN)SND.fx('join',{rate:2**([0,3,5,7,10][ps.length%5]/12)});
+  if(hs.phase==='question'&&hs.ev.length>prevEv){const it=hs.ev[hs.ev.length-1].item;SND.fx(['ice','boom','cut'].includes(it)?it:'power',{duck:.6})}
+  prevN=ps.length;prevEv=hs.ev.length;
   const frz=hs.phase==='question'?hs.frozen.map(f=>f>300):[],n=JSON.stringify([ph,hs.open,ps.map(p=>[p.seat,p.team,p.answered]),hs.ev.length,frz]);if(!force&&n===hsig)return;hsig=n;
   const cnt=k=>ps.filter(p=>p.team===k),num=q?_(`第 ${hs.qi+1} / ${hs.total} 題`,`Question ${hs.qi+1} / ${hs.total}`):'';let h='';
   const solo=hs.solo,rank=p=>ps.filter(x=>x.score>p.score).length+1,ck=q?(solo?'':_('這題爭奪：','Playing for: '))+esc(cellName(q.cell)):'';
