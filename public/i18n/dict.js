@@ -1,6 +1,8 @@
 /* 中英對照表（i18n.js 會讀）。I18N_EN：中文原文 → 英文；I18N_ZH：中文模式下把英文小標換成中文。
    產品名稱、品牌名稱不放進來，畫面上會保留原文。 */
 window.I18N_EN={
+/* 簡體版（2026-12-28） */
+"簡體版給大陸顧客用：不顯示台幣價格、LINE 和官網連結，顧客會複製訊息回微信問您。": "The Simplified Chinese version is for customers in mainland China: no NT$ prices, LINE or shop links. Customers copy a message and ask you on WeChat.",
 /* 產品論壇搶答（2026-12-23） */
 "搶答遊戲": "Quiz game",
 "團隊戰或個人戰，邊玩邊複習論壇重點": "Team or solo. Review the forum while you play",

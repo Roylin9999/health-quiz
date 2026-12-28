@@ -1,4 +1,4 @@
-/* 中英雙語（2026-12-08）
+/* 中英雙語（2026-12-08）＋簡體版（2026-12-28，lang=cn，給大陸顧客；對照表在 /i18n/cn.js，頁面 <head> 判斷是簡體才載入）
    - 預設繁體中文；右上角「中／EN」切換，選擇存在 localStorage（hq:lang），下次打開維持。
    - 英文模式：畫面上新出現的中文文字，依 /i18n/en.js 的對照表換成英文（產品名、品牌名不翻）。
    - 中文模式：把畫面上的英文小標換成中文（ZH 對照表）。
@@ -9,10 +9,13 @@
   "use strict";
   var KEY = "hq:lang";
   var lang = "zh";
-  try { var q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "zh") localStorage.setItem(KEY, q); } catch (e) {}
-  try { lang = localStorage.getItem(KEY) === "en" ? "en" : "zh"; } catch (e) {}
+  var OK = /^(zh|en|cn)$/, q = null;
+  try { q = new URLSearchParams(location.search).get("lang"); if (!OK.test(q)) q = null; } catch (e) {}
+  if (q) lang = q; else try { var sv = localStorage.getItem(KEY); if (OK.test(sv)) lang = sv; } catch (e) {}
+  if (lang === "cn" && !window.I18N_CN_T) lang = "zh";   /* 簡體對照表沒載入：先顯示繁體，不要整頁壞掉 */
+  try { if (q) localStorage.setItem(KEY, q); if (lang === "cn") localStorage.setItem("hq:cn", "1"); } catch (e) {}
   window.LANG = lang;
-  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.documentElement.lang = lang === "en" ? "en" : lang === "cn" ? "zh-Hans" : "zh-Hant";
   document.documentElement.setAttribute("data-lang", lang);
 
   var CJK = /[㐀-鿿！-～　-〿]/;
@@ -34,7 +37,17 @@
   }
   var src = lang === "en" ? (window.I18N_EN || {}) : (window.I18N_ZH || {});
   Object.keys(src).forEach(function(k){ addEntry(k, src[k]); });
+  if (lang === "cn") Object.keys(window.I18N_CN).forEach(function(k){ addEntry(k, window.I18N_CN[k]); });
   PATS.sort(function(a, b){ return b.n - a.n; });
+
+  /* 繁體 → 簡體：先換用詞，再逐字換；「著」除了顯著、著名這類都是「着」。對已經是簡體的字再跑一次也不會變 */
+  var CMAP = null;
+  function simp(s){
+    if (!CMAP) { CMAP = Object.create(null); for (var i = 0; i < window.I18N_CN_T.length; i++) CMAP[window.I18N_CN_T[i]] = window.I18N_CN_S[i]; }
+    window.I18N_CN_WORDS.forEach(function(w){ if (s.indexOf(w[0]) >= 0) s = s.split(w[0]).join(w[1]); });
+    s = s.replace(/(^|[^顯显名原論论土])著(?![名作稱称])/g, "$1着");
+    return s.replace(/[\u3400-\u9fff]/g, function(c){ return CMAP[c] || c; });
+  }
 
   function fill(v, args){
     var i = 0;
@@ -42,6 +55,11 @@
   }
   /* 回傳翻好的字；查不到回傳 null */
   function tr(s, loose){
+    if (lang !== "cn" || s == null) return tr0(s, loose);
+    var t = simp(String(tr0(s, true) == null ? s : tr0(s, true)));
+    return t !== String(s) || loose ? t : null;
+  }
+  function tr0(s, loose){
     if (s == null) return null;
     s = String(s);
     var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), pre = m[1], core = m[2], post = m[3];
@@ -52,7 +70,7 @@
       var r = core.match(PATS[i].re);
       if (r) return pre + fill(PATS[i].v, r.slice(1)) + post;
     }
-    if (lang === "zh") return loose ? s : null;
+    if (lang !== "en") return loose ? s : null;
     /* 前面有項目符號「・」的，拿掉再查一次 */
     var bm = core.match(/^([・•·]\s*)([\s\S]+)$/);
     if (bm) { var bt = tr(bm[2]); if (bt != null) return pre + "• " + bt.trim() + post; }
@@ -137,7 +155,10 @@
   mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 
   /* 跳出的提示框、複製到剪貼簿的文字 */
-  if (lang === "en") {
+  if (lang === "cn" && window.CanvasRenderingContext2D) {   /* 圖卡是用 canvas 畫的，文字也要換 */
+    ["fillText", "strokeText", "measureText"].forEach(function(f){ var o = CanvasRenderingContext2D.prototype[f]; CanvasRenderingContext2D.prototype[f] = function(t){ var a = [].slice.call(arguments); a[0] = window.L(String(t)); return o.apply(this, a); }; });
+  }
+  if (lang !== "zh") {
     ["alert", "confirm", "prompt"].forEach(function(f){ var o = window[f]; if (!o) return; window[f] = function(m){ var a = [].slice.call(arguments); a[0] = window.L(m); return o.apply(window, a); }; });
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -151,18 +172,27 @@
     } catch (e) {}
   }
 
-  /* 切換鈕 */
+  /* 切換鈕：平常是「中／EN」；開過簡體版的瀏覽器多一個「简」 */
   function addToggle(){
     if (document.getElementById("langTg")) return;
     var h = document.querySelector("header.top"); if (!h) return;
-    var b = document.createElement("button");
-    b.id = "langTg"; b.type = "button"; b.className = "lang-tg"; b.setAttribute("data-noi18n", "");
-    b.setAttribute("aria-label", lang === "en" ? "切換成中文" : "Switch to English");
-    b.innerHTML = '<span class="' + (lang === "zh" ? "on" : "") + '">中</span><i>／</i><span class="' + (lang === "en" ? "on" : "") + '">EN</span>';
-    b.addEventListener("click", function(){
-      try { localStorage.setItem(KEY, lang === "en" ? "zh" : "en"); } catch (e) {}
-      var u = new URL(location.href); u.searchParams.delete("lang"); location.replace(u.toString());
-    });
+    var cn = lang === "cn"; try { cn = cn || localStorage.getItem("hq:cn") === "1"; } catch (e) {}
+    var set = cn ? [["cn", "简"], ["zh", "繁"], ["en", "EN"]] : [["zh", "中"], ["en", "EN"]];
+    var b = document.createElement(cn ? "div" : "button");
+    b.id = "langTg"; b.className = "lang-tg"; b.setAttribute("data-noi18n", "");
+    var go = function(to){
+      try { localStorage.setItem(KEY, to); } catch (e) {}
+      var u = new URL(location.href); u.searchParams.delete("lang"); if (to === "cn") u.searchParams.set("lang", "cn"); location.replace(u.toString());
+    };
+    if (cn) {
+      b.setAttribute("role", "group"); b.setAttribute("aria-label", "语言 Language");
+      b.innerHTML = set.map(function(x){ return '<button type="button" data-l="' + x[0] + '" aria-pressed="' + (x[0] === lang) + '" class="' + (x[0] === lang ? "on" : "") + '">' + x[1] + "</button>"; }).join("");
+      b.addEventListener("click", function(e){ var t = e.target.closest("[data-l]"); if (t && t.dataset.l !== lang) go(t.dataset.l); });
+    } else {
+      b.type = "button"; b.setAttribute("aria-label", lang === "en" ? "切換成中文" : "Switch to English");
+      b.innerHTML = set.map(function(x){ return '<span class="' + (x[0] === lang ? "on" : "") + '">' + x[1] + "</span>"; }).join("<i>／</i>");
+      b.addEventListener("click", function(){ go(lang === "en" ? "zh" : "en"); });
+    }
     var box = h.querySelector(".tools"); if (!box) { box = document.createElement("div"); box.className = "tools"; h.appendChild(box); }
     box.appendChild(b);
   }
@@ -171,6 +201,9 @@
     "header.top .tools{display:flex;align-items:center;gap:12px;margin-left:auto;flex:none}" +
     ".lang-tg{display:inline-flex;align-items:center;gap:1px;min-height:34px;padding:0 12px;border:1px solid rgba(156,122,69,.45);border-radius:999px;background:rgba(255,255,255,.55);color:#8A8470;font:500 13px/1 'Noto Sans TC',system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}" +
     ".lang-tg i{font-style:normal;opacity:.5;margin:0 2px}.lang-tg span.on{color:#2B2A22;font-weight:700}" +
+    "div.lang-tg{padding:0 5px}.lang-tg button{appearance:none;background:none;border:0;min-height:34px;padding:0 8px;color:inherit;font:inherit;cursor:pointer}.lang-tg button.on{color:#2B2A22;font-weight:700}" +
+    /* 簡體版不載入 Google 字體（大陸連不穩），改用手機內建的簡體字 */
+    "html[data-lang=cn]{--f-serif:'Songti SC','Noto Serif SC','Source Han Serif SC',STSong,serif;--f-sans:'PingFang SC','HarmonyOS Sans SC','MiSans','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;--f-num:Georgia,'Times New Roman',serif}" +
     ".lang-tg:focus-visible{outline:2px solid #9C7A45;outline-offset:2px}" +
     "html[data-lang=en] body{word-break:normal;overflow-wrap:break-word;hyphens:manual}" +
     "html[data-lang=en] .nb,html[data-lang=en] nobr{white-space:normal!important}" +
