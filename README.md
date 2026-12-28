@@ -69,7 +69,7 @@ wrangler.jsonc      Worker 設定（D1 繫結）
 
 - 連結加 `lang=cn`，例如 `https://health-quiz.wellstoryhall.com/?s=dkstore&lang=cn`；店主後台「顧客看到的語言」選「简体（大陆）」也會產生。**不要給大陸顧客 workers.dev 的網址，那邊打不開。**
 - 文字由 `public/i18n.js` 自動繁轉簡，新加的中文不用另外翻；要改成大陸說法就加進 `public/i18n/cn.js`。
-- 簡體版不載入 Google 字體，不顯示 LINE、WhatsApp、官網連結、台幣價格；產品圖由 Worker 的 `/pimg/` 轉送。
+- 簡體版不載入 Google 字體，不顯示 LINE、WhatsApp、官網連結、台幣價格；產品圖放在站內 `public/img/p/`；**換產品或換圖後要執行 `python3 tools/fetch-product-images.py`**，沒下載到的會顯示插圖。
 - 存進資料庫的作答維持繁體，紀錄裡會多一行「問卷版本：大陸簡體版」。
 
 ## 各國版本（台灣、香港、新加坡、馬來西亞、印尼）
