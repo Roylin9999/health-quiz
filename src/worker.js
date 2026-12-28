@@ -26,6 +26,15 @@ const LINE_RE = /^@?[A-Za-z0-9._-]{2,30}$/;
 // 專題會 15 大健康主題（順序＝編號，資料庫只存編號；改字不影響舊資料，但不要調換順序）
 const FORUM_TOPICS = ["年紀漸長，怎麼保有體力？", "常忘東忘西、容易分心？", "保健食品怎麼挑？", "上下樓梯，膝蓋卡卡？", "排便總是不順？", "常聽到的「抗氧化」是什麼？", "瘦下來，怎麼維持？", "平常怎麼照顧心臟？", "吃飽了，營養就夠嗎？", "看手機看到眼睛累？", "什麼是慢性發炎？", "更年期會有什麼變化？", "壓力大，晚上睡不好？", "年紀變了，皮膚怎麼顧？", "我需要補充營養品嗎？"];
 
+const cleanTopics = v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= FORUM_TOPICS.length))].sort((a, c) => a - c);
+// 存一筆主題調查回覆（主題調查表單、60 秒問卷最後一題共用），回傳編號與專屬頁代碼
+async function saveForum(env, owner, { name, topics, note, region }) {
+  const token = newMeToken();
+  const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at, token, region) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now(), token, pickRegion(owner, region)).run();
+  return { id: ins.meta?.last_row_id, token };
+}
+
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS owners (
      slug TEXT PRIMARY KEY COLLATE NOCASE,
@@ -526,18 +535,16 @@ async function api(request, env, url, ctx) {
     const store = SLUG_RE.test(String(b.store || "")) ? String(b.store).toLowerCase() : "";
     const owner = store ? await env.DB.prepare("SELECT * FROM owners WHERE slug = ?").bind(store).first() : null;
     if (!owner) return err(404, "找不到這個店舖");
-    const topics = [...new Set((Array.isArray(b.topics) ? b.topics : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= FORUM_TOPICS.length))].sort((a, c) => a - c);
+    const topics = cleanTopics(b.topics);
     if (!topics.length) return err(400, "請至少勾選 1 個主題");
     const note = clip(b.note, 300);   // 不再收聯絡方式（Roy 2026-12-04）
-    const token = newMeToken();
-    const ins = await env.DB.prepare("INSERT INTO forum (store, name, contact, topics, note, created_at, token, region) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(owner.slug, name, null, JSON.stringify(topics), note || null, Date.now(), token, pickRegion(owner, b.region)).run();
+    const { id, token } = await saveForum(env, owner, { name, topics, note, region: b.region });
     const data = { _subject: `【專題會調查｜${ownerName(owner)}】${name} 想聽的主題`, _template: "table", _captcha: "false",
       "姓名": name,
       "填寫時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
       "有興趣的主題": topics.map(n => `${n}. ${FORUM_TOPICS[n - 1]}`).join("\n"), "想多聽的內容": note || "（未填）" };
     const emailed = await sendMail(owner.email, data, url.origin).catch(() => false);
-    return json({ ok: true, id: ins.meta?.last_row_id, token, emailed, mail: emailed ? undefined : mailJob(owner.email, data) });
+    return json({ ok: true, id, token, emailed, mail: emailed ? undefined : mailJob(owner.email, data) });
   }
 
   // 店主：寄測試信
@@ -573,6 +580,10 @@ async function api(request, env, url, ctx) {
       "INSERT INTO results (store, customer, focus, recommendations, answers, created_at, region) VALUES (?, ?, ?, ?, ?, ?, ?)"
     ).bind(owner ? owner.slug : store, customer, JSON.stringify(focus), JSON.stringify(recs), JSON.stringify(answers).slice(0, 8000), Date.now(), region).run();
     const id = ins.meta?.last_row_id;
+    // 最後一題勾選的健康主題：同時存進「專題會調查」，顧客不用再填一次
+    const topics = cleanTopics(b.topics);
+    const me = owner && topics.length
+      ? await saveForum(env, owner, { name: customer, topics, note: clip(b.note, 300), region }).then(x => x.token, () => undefined) : undefined;
     let emailed = false, mailData = null;
     if (owner) {
       const data = mailData = { _subject: `【健康選品｜${ownerName(owner)}】${customer} 的測驗結果`, _template: "table", _captcha: "false",
@@ -580,12 +591,12 @@ async function api(request, env, url, ctx) {
         "測驗時間": new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
         "保養重點": focus.join("、") };
       recs.forEach((r, i) => data[`推薦 ${i + 1}`] = `${r.name}（符合 ${r.match}%） ${r.url}`);
-      for (const [k, v] of Object.entries(answers).slice(0, 15)) data["作答｜" + clip(k, 40)] = Array.isArray(v) ? v.map(x => clip(x, 40)).join("、") : clip(v, 80);
+      for (const [k, v] of Object.entries(answers).slice(0, 15)) data["作答｜" + clip(k, 40)] = Array.isArray(v) ? v.map(x => clip(x, 40)).join("、") : clip(v, 300);
       emailed = await sendMail(owner.email, data, url.origin).catch(() => false);
       if (emailed && id) await env.DB.prepare("UPDATE results SET emailed = 1 WHERE id = ?").bind(id).run();
     }
     const synced = owner ? await syncToPlan(env, owner.slug, { id, customer, focus, recs, answers }).catch(() => false) : false;
-    return json({ ok: true, id, emailed, synced, store: owner ? owner.slug : null,
+    return json({ ok: true, id, emailed, synced, me, store: owner ? owner.slug : null,
       mail: owner && !emailed ? mailJob(owner.email, mailData) : undefined });
   }
 

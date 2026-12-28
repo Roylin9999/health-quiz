@@ -281,6 +281,15 @@ details.edit summary{cursor:pointer;font:600 17px var(--f-serif)}
 .fz-done{text-align:center;align-items:center}
 .fz-picked{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left;font:600 16px/1.5 var(--f-serif)}
 .fz-picked li{display:flex;align-items:center;gap:12px}
+/* 60 秒問卷最後一題（主題勾選）與結果頁的主題清單 */
+.q.qt{max-width:680px}
+.q.qt .dock .btn{white-space:nowrap;flex:none}
+.qtopics{margin:0;max-width:none}
+.qtopics .opt[aria-pressed="false"] .mk svg{visibility:hidden}
+.rtopics .note{padding-bottom:12px}
+.rtopics .more img{width:44px;height:44px}
+.rtopics .actions{padding-top:18px;justify-content:center}
+.rtopics .actions[hidden]{display:none}
 .nb{white-space:nowrap}
 .fz-head .lead,.fz-head h1,.fz-card-t{text-wrap:balance}
 .fz-card{background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:20px;display:flex;flex-direction:column;gap:14px}
@@ -653,6 +662,26 @@ const NEED = {
   s_dull:"膚色暗沉", s_lines:"細紋與彈性", s_dry:"乾燥缺水", s_sun:"日曬防護"
 };
 
+/* 專題會 15 大健康主題：主題調查（?v=forum）和 60 秒問卷最後一題共用 */
+/* 順序＝編號，後端只存編號；可以改字，但不要調換順序（src/worker.js 的 FORUM_TOPICS 也要一起改） */
+const FORUM_TOPICS = [
+  ["年紀漸長，怎麼保有體力？","聊聊吃飯、走路和作息的小習慣"],
+  ["常忘東忘西、容易分心？","認識記憶力，聊聊怎麼照顧大腦"],
+  ["保健食品怎麼挑？","學看成分、用量和包裝上的提醒"],
+  ["上下樓梯，膝蓋卡卡？","聊聊怎麼照顧骨頭和關節"],
+  ["排便總是不順？","從每天怎麼吃，談腸道和肝臟保養"],
+  ["常聽到的「抗氧化」是什麼？","從一盤彩色蔬果認識抗氧化"],
+  ["瘦下來，怎麼維持？","聊聊怎麼吃、怎麼動，留住肌肉"],
+  ["平常怎麼照顧心臟？","從飲食和活動習慣談血管保養"],
+  ["吃飽了，營養就夠嗎？","看看便當裡少了哪一類食物"],
+  ["看手機看到眼睛累？","聊聊看螢幕時怎麼讓眼睛休息"],
+  ["什麼是慢性發炎？","一起弄懂身體的發炎反應"],
+  ["更年期會有什麼變化？","聊聊男女到了中年常有的感受"],
+  ["壓力大，晚上睡不好？","從睡前習慣談怎麼放鬆、好好休息"],
+  ["年紀變了，皮膚怎麼顧？","依自己的膚況調整清潔和保濕"],
+  ["我需要補充營養品嗎？","先看看平常吃什麼，再談要補什麼"]
+];
+
 /* Each option adds points to needs, and records a short reason phrase. */
 const Q = [
  {id:"age",title:"請問您目前的年齡層是？",hint:"年齡是挑選時的參考之一，我們也想聽聽您自己在意什麼。",opts:[
@@ -707,7 +736,10 @@ const Q = [
  {id:"budget",title:"如果要把保養放進生活裡，您想從哪種方式開始？",opts:[
    {l:"先試單品",get sub(){ return `${under()} 以內為主` },b:"single"},
    {l:"直接用組合方案",sub:"一次搭配好",b:"kit"},
-   {l:"看推薦再決定",b:"any"}]}
+   {l:"看推薦再決定",b:"any"}]},
+ /* 最後一題：跟專題會主題調查同一份主題，答案會同時存進「專題會調查」；不影響產品推薦 */
+ {id:"topics",topics:1,multi:FORUM_TOPICS.length,optional:1,title:"最後，哪些健康主題您想多聽一點？",hint:"可以選好幾個。看完推薦後，會附上這些主題的專題會重點整理給您。",
+   opts:FORUM_TOPICS.map(([l,sub])=>({l,sub}))}
 ];
 
 const GOAL_WHY = {energy:"您想有精神地過好每一天，我們把日常營養補給放在優先考量。",
@@ -759,7 +791,7 @@ function art(form, mark){
 }
 const markOf = v => v.normalize("NFD").replace(/[^A-Za-z0-9 ]/g,"").trim().split(/\s+/)[0].toUpperCase().slice(0,9) || "EDIT";
 
-let ans = {}, i = -1, t0 = 0, custName = "";
+let ans = {}, i = -1, t0 = 0, custName = "", topicNote = "";   /* topicNote：最後一題「還想多聽什麼」 */
 /* ---------- store (店主) settings: carried in the customer link as ?s=&u=&m= ---------- */
 const enc = v=>btoa(unescape(encodeURIComponent(v))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec = v=>{try{return decodeURIComponent(escape(atob(v.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){return ""}};
@@ -832,7 +864,7 @@ function setTimer(s){document.getElementById("timer").textContent=s}
 
 const rgOptions = sel => Object.keys(REGIONS).map(k=>`<option value="${k}"${k===sel?" selected":""}>${esc(rgName(k))}</option>`).join("");
 function intro(){
-  i=-1; ans={};
+  i=-1; ans={}; topicNote="";
   app.innerHTML = `<section class="intro2">
     <div class="poster">
       <img class="art" src="img/hero-art.webp?v=2" alt="新藝術風格插畫：手持草本精華瓶的女子" width="900" height="977" fetchpriority="high">
@@ -845,7 +877,7 @@ function intro(){
         <p class="note">請填寫您的姓名。完成問卷後，您的姓名與結果會傳給這位顧問，方便對方依照您的回答，為您說明每一樣選品。</p></div>`:""}
         <div class="ctas"><button class="btn" id="go">開始我的保養問卷 ${ARROW}</button>${STORE?"":`<button class="btn ghost owner-main" id="ownermain" type="button">${KEY_SVG}<span>店主登入</span></button>`}</div>
         <p class="rgline">${STORE?`推薦的是 <b class="rgname">${esc(rgName(RG))}</b> 官網買得到的產品`:`<label for="rgsel">您在哪個國家／地區？</label> <select id="rgsel">${rgOptions(RG)}</select>`}</p>
-        <p class="meta"><span>約 <b>60</b>秒</span><i></i><span><b>9</b>道日常提問</span><i></i><span><b>3</b>樣為您挑選的產品</span></p>
+        <p class="meta"><span>約 <b>60</b>秒</span><i></i><span><b>10</b>道日常提問</span><i></i><span><b>3</b>樣為您挑選的產品</span></p>
       </div>
     </div>
   </section>`;
@@ -979,7 +1011,7 @@ async function drawCard(kind,r){
   if(kind===0){
     if(pl.f.length){ label("保養重點"); chips(pl.f); }
     const qa=Object.entries(pl.an).filter(([,v])=>v!=null&&(!Array.isArray(v)||v.length));
-    if(qa.length){ label("作答內容"); qa.forEach(([k,v],ix)=>{ if(ix) rule(30); text(k,27,{col:"#55513F",lh:1.55}); text(Array.isArray(v)?v.join("、"):v,34,{w:700,lh:1.55}); }); }
+    if(qa.length){ label("作答內容"); qa.forEach(([k,v],ix)=>{ if(ix) rule(30); text(k,27,{col:"#55513F",lh:1.55}); text(Array.isArray(v)?v.map(i18t).join(window.LANG==="en"?", ":"、"):v,34,{w:700,lh:1.55}); }); }
     else text("這筆紀錄沒有留下作答內容。",30,{col:"#55513F"});
     if(pl.rc.length){ rule(48); label("系統推薦"); pl.rc.forEach((x,ix)=>text(`${ix+1}. ${(q=>q?pName(q):x.name)(P.find(q=>q.n===x.name||q.en===x.name))}`,30,{w:500,lh:1.6})); }
   }
@@ -1345,27 +1377,12 @@ async function dashboard(sess, owner){
 }
 
 /* ---------- 專題會主題調查：朋友用 ?s=店舖&v=forum 填寫 ---------- */
-/* 順序＝編號，後端只存編號；可以改字，但不要調換順序（src/worker.js 的 FORUM_TOPICS 也要一起改） */
-const FORUM_TOPICS = [
-  ["年紀漸長，怎麼保有體力？","聊聊吃飯、走路和作息的小習慣"],
-  ["常忘東忘西、容易分心？","認識記憶力，聊聊怎麼照顧大腦"],
-  ["保健食品怎麼挑？","學看成分、用量和包裝上的提醒"],
-  ["上下樓梯，膝蓋卡卡？","聊聊怎麼照顧骨頭和關節"],
-  ["排便總是不順？","從每天怎麼吃，談腸道和肝臟保養"],
-  ["常聽到的「抗氧化」是什麼？","從一盤彩色蔬果認識抗氧化"],
-  ["瘦下來，怎麼維持？","聊聊怎麼吃、怎麼動，留住肌肉"],
-  ["平常怎麼照顧心臟？","從飲食和活動習慣談血管保養"],
-  ["吃飽了，營養就夠嗎？","看看便當裡少了哪一類食物"],
-  ["看手機看到眼睛累？","聊聊看螢幕時怎麼讓眼睛休息"],
-  ["什麼是慢性發炎？","一起弄懂身體的發炎反應"],
-  ["更年期會有什麼變化？","聊聊男女到了中年常有的感受"],
-  ["壓力大，晚上睡不好？","從睡前習慣談怎麼放鬆、好好休息"],
-  ["年紀變了，皮膚怎麼顧？","依自己的膚況調整清潔和保濕"],
-  ["我需要補充營養品嗎？","先看看平常吃什麼，再談要補什麼"]
-];
 const FORUM = !!STORE && new URLSearchParams(location.search).get("v")==="forum";
 const forumLink = o => location.origin+location.pathname+"?"+new URLSearchParams({...linkQ(o),v:"forum"}).toString();
 let fzPick=[], fzName="", fzContact="", fzNote="";
+const topicImg = n=>`img/topic-${String(n).padStart(2,"0")}.webp`;
+/* 15 個主題的勾選按鈕；base＝第一個按鈕的 data-k（主題調查用編號 1 起算，問卷用選項 0 起算） */
+const topicOpts = base=>FORUM_TOPICS.map(([t,sub],k)=>`<button class="opt" data-k="${k+base}" aria-pressed="false"><img class="ic" src="${topicImg(k+1)}" alt="" width="240" height="240" loading="lazy"><span class="tx"><span class="no">${String(k+1).padStart(2,"0")}</span>${esc(t)}<small>${esc(sub)}</small></span><span class="mk" data-n=""></span></button>`).join("");
 function forum(){
   i=-1; setTimer("主題調查"); document.title="醫學專題論壇｜主題調查";
   const ft=document.querySelector("footer.note"); if(ft) ft.textContent="您填寫的姓名與勾選的主題只會交給邀請您的顧問，用來安排專題會內容。專題會內容為一般健康與營養知識分享，不是醫療診斷或治療建議。";
@@ -1383,7 +1400,7 @@ function forum(){
     </div>
     <div class="fz-sec"><h2 id="ft">15 大健康主題</h2><span>可複選</span></div>
     <div class="fz-topics" role="group" aria-labelledby="ft">
-      ${FORUM_TOPICS.map(([t,sub],k)=>`<button class="opt" data-k="${k+1}" aria-pressed="false"><img class="ic" src="img/topic-${String(k+1).padStart(2,"0")}.webp" alt="" width="240" height="240" loading="lazy"><span class="tx"><span class="no">${String(k+1).padStart(2,"0")}</span>${esc(t)}<small>${esc(sub)}</small></span><span class="mk" data-n=""></span></button>`).join("")}
+      ${topicOpts(1)}
     </div>
     <div class="field"><label for="fnote">還想多聽什麼？（選填）</label><textarea id="fnote" maxlength="300" placeholder="例如：想知道全家人可以怎麼一起保養">${esc(fzNote)}</textarea></div>
     <div class="dock"><span class="cnt" id="fcnt"></span><button class="btn" id="fsend">送出 ${ARROW}</button></div>
@@ -1470,7 +1487,8 @@ async function forumPanel(owner, sess){
   const link=forumLink(owner);
   let svg=""; try{ if(window.qrcode){ const q=qrcode(0,"M"); q.addData(link); q.make(); svg=q.createSvgTag({cellSize:8,margin:2,scalable:true}); } }catch(e){}
   box.innerHTML=`<div class="ohd"><h3><span class="ostep">1</span>分享調查連結</h3>
-      <p class="note">把連結傳給朋友，請他們勾選專題會想聽的主題（15 大健康主題，可複選）。回覆會存在這裡，也會寄一份到您的信箱。</p></div>
+      <p class="note">把連結傳給朋友，請他們勾選專題會想聽的主題（15 大健康主題，可複選）。回覆會存在這裡，也會寄一份到您的信箱。</p>
+      <p class="note">顧客在 60 秒問卷最後一題勾選的主題，也會自動算進下面的統計，並產生他的專屬頁。</p></div>
     ${linkPicker(owner)}
     <div class="out"><code id="fk"></code>
       <div class="actions"><button class="btn" id="fc">複製調查連結</button><a class="link" id="fo" target="_blank" rel="noopener">開啟調查 ${ARROW}</a></div>
@@ -1672,14 +1690,16 @@ function render(){
   const last = i===total-1;
   const two = q.opts.length>6 && q.opts.every(o=>!o.sub && o.l.length<=6);
   const p0 = render._pct||0, p1 = (i+1)/total*100; render._pct=p1;
-  app.innerHTML = `<section class="q in ${render._dir==="b"?"b":""}">
+  app.innerHTML = `<section class="q in ${q.topics?"qt ":""}${render._dir==="b"?"b":""}">
     <div class="prog"><button class="circ" id="back" aria-label="${i===0?"回首頁":"上一題"}"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5L5.5 9l5.5 5.5"/></svg></button>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${i+1}"><i style="width:${p0.toFixed(1)}%"></i></div>
       <span class="n">${i+1}<small> / ${total}</small></span></div>
     <div class="qhead"><h2 id="qt">${esc(q.title)}</h2>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:""}</div>
-    <div class="opts ${two?"two":""}" role="group" aria-labelledby="qt">
+    ${q.topics?`<div class="fz qtopics"><div class="fz-topics" role="group" aria-labelledby="qt">${topicOpts(0)}</div>
+      <div class="field"><label for="tnote">還想多聽什麼？（選填）</label><textarea id="tnote" maxlength="300" placeholder="例如：想知道全家人可以怎麼一起保養">${esc(topicNote)}</textarea></div></div>`
+    :`<div class="opts ${two?"two":""}" role="group" aria-labelledby="qt">
       ${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-pressed="false" style="--d:${k}"><span class="mk"></span><span class="tx">${esc(o.l)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</span></button>`).join("")}
-    </div>
+    </div>`}
     ${q.multi?`<div class="dock"><span class="cnt" id="cnt"></span><button class="btn" id="next">${last?"查看我的結果":"下一題"} ${ARROW}</button></div>`
       :(cur!==undefined?`<div class="dock solo"><button class="btn" id="next">${last?"查看我的結果":"下一題"} ${ARROW}</button></div>`:"")}
   </section>`;
@@ -1688,6 +1708,7 @@ function render(){
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(q,+b.dataset.k));
   document.getElementById("back").onclick=()=>{ if(busy) return; i===0?intro():go(i-1); };
   const nx=document.getElementById("next"); if(nx) nx.onclick=()=>go(i+1);
+  const tn=document.getElementById("tnote"); if(tn) tn.oninput=()=>{ topicNote=tn.value; };
 }
 /* 只更新選取狀態，不重畫整頁，所以點選時畫面不會跳動 */
 function paint(q){
@@ -1700,7 +1721,7 @@ function paint(q){
   });
   if(q.multi){ const n=(cur||[]).length, nx=document.getElementById("next"), c=document.getElementById("cnt");
     nx.disabled = !q.optional && !n;
-    c.textContent = n ? `已選 ${n} 項${q.multi<=3?`（最多 ${q.multi} 項）`:""}` : (q.optional?"都沒有也可以直接下一題":"請至少選 1 項"); }
+    c.textContent = n ? `已選 ${n} 項${q.multi<=3?`（最多 ${q.multi} 項）`:""}` : (q.topics?"可以不選":q.optional?"都沒有也可以直接下一題":"請至少選 1 項"); }
 }
 
 function pick(q,k){
@@ -1725,11 +1746,11 @@ function score(){
   const bump=(tag,v,reason)=>{need[tag]=(need[tag]||0)+v; if(reason){(why[tag]=why[tag]||[]).push(reason)}};
   (ans.goal||[]).forEach((k,ix)=>{const tag=Q[1].opts[k].tag; bump(tag, [5,4,3][ix]||3, GOAL_WHY[tag]);});
   for(const q of visible()){
-    if(q.id==="goal"||q.id==="budget"||ans[q.id]===undefined) continue;
+    if(q.id==="goal"||q.id==="budget"||q.topics||ans[q.id]===undefined) continue;
     const ks = q.multi ? ans[q.id] : [ans[q.id]];
     for(const k of ks){ const o=q.opts[k]; for(const [tag,v] of Object.entries(o.add||{})) bump(tag,v,o.why); }
   }
-  const budget = Q[Q.length-1].opts[ans.budget]?.b || "any";
+  const budget = Q.find(q=>q.id==="budget").opts[ans.budget]?.b || "any";
   const ranked = P.map(p=>{
     let s=0; const contrib=[];
     for(const [tag,w] of Object.entries(p.t)){ const c=(need[tag]||0)*w; if(c>0){s+=c;contrib.push([tag,c]);} }
@@ -1781,6 +1802,8 @@ function result(){
     focus:R.needs.map(([t])=>NEED[t]),
     recommendations:R.picks.map(r=>({name:r.p.n,handle:r.p.h,url:purl(r.p.h),match:pct(r,R)}))
   };
+  const topics=(ans.topics||[]).map(k=>k+1).sort((x,y)=>x-y), note=topicNote.trim();   /* 主題編號 1–15 */
+  record.answers.topics=topics.map(n=>FORUM_TOPICS[n-1][0]); if(note) record.topicNote=note;
   window.quizResult = record; // for future syncing to other sites
   try{ localStorage.setItem("hq:last", JSON.stringify(record)); }catch(e){}
   const nmax = R.needs[0]?.[1]||1;
@@ -1807,6 +1830,10 @@ function result(){
     ${a?`<article class="feature">${tile(a)}${body(a,0,true)}</article>`:""}
     ${others.length?`<div class="pair">${others.map((r,ix)=>`<article class="card">${tile(r)}${body(r,ix+1,false)}</article>`).join("")}</div>`:""}
     ${R.rest.length?`<div class="more"><h3>也為您選了這${R.rest.length===2?"兩":"幾"}款</h3>${R.rest.map(r=>`<a href="${purl(r.p.h)}" target="_blank" rel="noopener"><span class="mini" style="${tintStyle(r)}">${art(pForm(r.p),"")}</span><span class="mn">${esc(pName(r.p))}<span>${esc(NEED[r.main])}</span></span><span class="price">${money(r.p.p)}</span></a>`).join("")}</div>`:""}
+    ${topics.length?`<div class="rtopics"><div class="more"><h3>您想多聽的健康主題</h3>
+      <p class="note">點一下主題，就能看專題會講師的分享重點。</p>
+      ${topics.map(n=>`<a href="/topic/${n}" target="_blank" rel="noopener"><img src="${topicImg(n)}" alt="" width="240" height="240" loading="lazy"><span class="mn">${esc(FORUM_TOPICS[n-1][0])}<span>${esc(FORUM_TOPICS[n-1][1])}</span></span>${ARROW}</a>`).join("")}</div>
+      <div class="actions" id="mepage" hidden><a class="btn" target="_blank" rel="noopener">打開我的專屬重點頁 ${ARROW}</a></div></div>`:""}
     ${deal(R)}
     <div class="closing">
       <div class="sync" style="justify-content:space-between">
@@ -1827,15 +1854,18 @@ function result(){
     const okMsg=()=>{ms.className="status ok";ms.textContent=`您的健康顧問 ${hostName()} 已收到結果。想多了解哪一款，直接問顧問就可以了。`};
     const failMsg=()=>{ms.textContent="這次未能送出。請點「複製我的結果」，就能把這份選品結果貼給您的顧問。"};
     const qa={}; visible().forEach(q=>{ const v=record.answers[q.id]; if(v&&(!Array.isArray(v)||v.length)) qa[q.title]=v; });
+    if(note) qa["還想多聽什麼？"]=note;
     record._sent=true;
     const legacy=()=>{
     const data={_subject:`【健康選品｜${STORE.s}】${custName} 的測驗結果`,_template:"table",_captcha:"false",
       "店舖":STORE.s,"顧客姓名":custName,"測驗時間":new Date().toLocaleString("zh-TW",{hour12:false}),"保養重點":record.focus.join("、")};
     record.recommendations.forEach((r,ix)=>data[`推薦 ${ix+1}`]=`${r.name}（符合 ${r.match}%） ${r.url}`);
     visible().forEach(q=>{ const v=record.answers[q.id]; if(v) data["作答｜"+q.title]=Array.isArray(v)?v.join("、"):v; });
+    if(note) data["作答｜還想多聽什麼？"]=note;
     return sendMail(STORE.m,data).then(okMsg,failMsg); };
-    (API_ON?api("/api/results",{method:"POST",body:JSON.stringify({store:STORE.s,region:RG,customer:custName,focus:record.focus,recommendations:record.recommendations,answers:qa})}):Promise.reject({code:"noapi"}))
+    (API_ON?api("/api/results",{method:"POST",body:JSON.stringify({store:STORE.s,region:RG,customer:custName,focus:record.focus,recommendations:record.recommendations,answers:qa,topics,note})}):Promise.reject({code:"noapi"}))
       .then(j=>{ if(j.mail){ sendMail(j.mail.to,j.mail.data).then(()=>api(`/api/results/${j.id}/emailed`,{method:"POST"})).catch(()=>{}); }   /* 伺服器寄不出去時，改從顧客的瀏覽器代寄；紀錄已經存好 */
+        const me=document.getElementById("mepage"); if(j.me&&me){ me.querySelector("a").href="/me/"+j.me; me.hidden=false; }   /* 主題已存進店主的「專題會調查」，順便給顧客自己的專屬頁 */
         if(j.store||!STORE.m) okMsg(); else legacy(); })
       .catch(()=>{ if(STORE.m) legacy(); else failMsg(); });
   }
@@ -1867,7 +1897,8 @@ function askText(){
 }
 function copy(rec){
   const txt = `【健康選品 測驗結果】\n保養重點：${rec.focus.join("、")}\n` +
-    rec.recommendations.map((r,ix)=>`${ix+1}. ${r.name}（符合 ${r.match}%）\n   ${r.url}`).join("\n");
+    rec.recommendations.map((r,ix)=>`${ix+1}. ${r.name}（符合 ${r.match}%）\n   ${r.url}`).join("\n") +
+    (rec.answers.topics.length?`\n想多聽的主題：${rec.answers.topics.map(i18t).join("；")}`:"") + (rec.topicNote?`\n還想多聽：${rec.topicNote}`:"");
   const done=()=>toast("已複製！可以貼到 LINE，分享給您的顧問或朋友。");
   if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(txt).then(done,()=>fallback(txt)); } else fallback(txt);
 }
@@ -1906,6 +1937,7 @@ if(FORUM) forum(); else if(!STORE && location.hash==="#admin") admin(); else if(
     for(let i=ns.length-1;i>=0&&need>0;i--){ const nd=ns[i], s=nd.textContent.replace(/\s+$/,""); if(!s) continue;
       let k=Math.min(need,s.length), at=s.length-k;
       while(at>0&&/[A-Za-z0-9.%]/.test(s[at])&&/[A-Za-z0-9.%]/.test(s[at-1])&&s.length-at<12) at--;
+      while(at>0&&/[，。、；：！？）」』]/.test(s[at])) at--;   /* 標點不放在行首 */
       const tail=nd.splitText(at), sp=document.createElement("nobr"); sp.className="nw"; tail.parentNode.insertBefore(sp,tail); sp.appendChild(tail);
       need-=k; }
   }
