@@ -832,7 +832,7 @@ const pName = p => window.LANG==="en"&&p.en ? p.en : p.n;
 const pDesc = p => window.LANG==="en"&&p.den ? p.den : p.d;
 const pBen = p => (window.LANG==="en"&&p.ben ? p.ben : p.b)||[];
 const pForm = p => p.form||FORM[p.h];
-const pImg = (p,w) => p.img&&CN ? (/^https:/.test(p.img)?p.img:CDN+p.img).replace("https://cdn.shopify.com/","/pimg/").replace(/\?.*$/,"") :   /* 簡體版的產品圖經由本站轉送 */
+const pImg = (p,w) => p.img&&CN ? "/img/p/"+p.img.replace(/\?.*$/,"").split("/").pop().replace(/\.\w+$/,".webp") :   /* 簡體版用站內的產品圖（tools/fetch-product-images.py 下載） */
   p.img ? (/^https:/.test(p.img)?p.img:CDN+p.img)+(p.img.includes("?")?"&":"?")+"width="+w : "";
 const storeReady = STORE && API_ON ? api("/api/store/"+encodeURIComponent(STORE.s)).then(j=>{ const o=j.store;
     STORE.u=o.credit_user||STORE.u; STORE.l=o.line||STORE.l; STORE.w=o.wa||""; STORE.stores=o.stores;

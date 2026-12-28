@@ -674,25 +674,9 @@ async function api(request, env, url, ctx) {
   return err(404, "找不到這個 API");
 }
 
-// 簡體版的產品圖：由本站代抓美安官網（Shopify）的圖，大陸顧客不用連到 cdn.shopify.com。只收這幾家官網的商店編號，寬度固定
-const PIMG_RE = /^\/pimg\/(s\/files\/1\/(?:0658\/9546\/5054|0745\/3566\/5819|0813\/4239\/8678|0945\/2850\/4109|1000\/9804\/8283)\/files\/[\w.-]+\.(?:jpe?g|png|webp))$/i;
-async function productImage(request, url, ctx) {
-  const m = url.pathname.match(PIMG_RE);
-  if (!m || request.method !== "GET") return new Response("Not found", { status: 404 });
-  const key = new Request(url.origin + url.pathname), hit = await caches.default.match(key);
-  if (hit) return hit;
-  const r = await fetch(`https://cdn.shopify.com/${m[1]}?width=480`, { headers: { accept: "image/webp,image/*" }, signal: AbortSignal.timeout(10000) }).catch(() => null);
-  const type = r?.headers.get("content-type") || "";
-  if (!r?.ok || !type.startsWith("image/")) return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
-  const res = new Response(r.body, { headers: { "content-type": type, "cache-control": "public, max-age=2592000" } });
-  ctx.waitUntil(caches.default.put(key, res.clone()));
-  return res;
-}
-
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/pimg/")) return productImage(request, url, ctx);
     if (url.pathname.startsWith("/api/play/")) {
       try { return await playApi(request, env, url); }
       catch (e) { console.error("play", e); return new Response('{"error":"server"}', { status: 500, headers: { "content-type": "application/json" } }); }
