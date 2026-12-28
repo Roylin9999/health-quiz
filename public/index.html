@@ -30,11 +30,15 @@
 })();
 </script>
 <script src="/regions.js"></script>
+<script>
+/* 簡體版（lang=cn）才載入簡體對照表；Google 字體在大陸連不穩、會卡住畫面，簡體版不載入 */
+(function(){
+  var l=null; try{ l=new URLSearchParams(location.search).get("lang"); if(!/^(zh|en|cn)$/.test(l)) l=localStorage.getItem("hq:lang"); }catch(e){}
+  document.write(l==="cn"?'<script src="/i18n/cn.js"><\/script>':'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">');
+})();
+</script>
 <script src="/i18n/dict.js"></script>
 <script src="/i18n.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
 <style>
 /* Layout: an apothecary-style consultation. Quiet stone ground, serif questions, hairline rules;
    the result reads like a personal prescription card with illustrated product tiles. */
@@ -578,9 +582,10 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/play/qrcode.js"></script>
 <script>
 (function(){
+const CN = window.LANG==="cn";   /* 簡體版（給大陸顧客）：不放 LINE、WhatsApp、台灣官網連結與台幣價格，改成回微信問顧問 */
 const CDN = "https://cdn.shopify.com/s/files/1/0945/2850/4109/files/";
 
 /* Products: real items from markettaiwan.com.tw (products.json, 2026-11-26).
@@ -734,7 +739,7 @@ const Q = [
    {l:"4–8 小時",add:{eye:1.5},why:"您每天看螢幕 4 到 8 小時，所以我們也把眼睛的日常保養列入考量。"},
    {l:"8 小時以上",add:{eye:3},why:"您每天看螢幕的時間達 8 小時以上，因此在這次挑選裡，我們特別留意了眼睛保養。"}]},
  {id:"budget",title:"如果要把保養放進生活裡，您想從哪種方式開始？",opts:[
-   {l:"先試單品",get sub(){ return `${under()} 以內為主` },b:"single"},
+   {l:"先試單品",get sub(){ return CN?"人民币 500 元以内为主":`${under()} 以內為主` },b:"single"},
    {l:"直接用組合方案",sub:"一次搭配好",b:"kit"},
    {l:"看推薦再決定",b:"any"}]},
  /* 最後一題：跟專題會主題調查同一份主題，答案會同時存進「專題會調查」；不影響產品推薦 */
@@ -827,7 +832,8 @@ const pName = p => window.LANG==="en"&&p.en ? p.en : p.n;
 const pDesc = p => window.LANG==="en"&&p.den ? p.den : p.d;
 const pBen = p => (window.LANG==="en"&&p.ben ? p.ben : p.b)||[];
 const pForm = p => p.form||FORM[p.h];
-const pImg = (p,w) => p.img ? (/^https:/.test(p.img)?p.img:CDN+p.img)+(p.img.includes("?")?"&":"?")+"width="+w : "";
+const pImg = (p,w) => p.img&&CN ? (/^https:/.test(p.img)?p.img:CDN+p.img).replace("https://cdn.shopify.com/","/pimg/").replace(/\?.*$/,"") :   /* 簡體版的產品圖經由本站轉送 */
+  p.img ? (/^https:/.test(p.img)?p.img:CDN+p.img)+(p.img.includes("?")?"&":"?")+"width="+w : "";
 const storeReady = STORE && API_ON ? api("/api/store/"+encodeURIComponent(STORE.s)).then(j=>{ const o=j.store;
     STORE.u=o.credit_user||STORE.u; STORE.l=o.line||STORE.l; STORE.w=o.wa||""; STORE.stores=o.stores;
     if(o.stores && !o.stores[RG]) RG=o.home;   /* 店主沒有這一國的店：退回他註冊的那一國，連結才不會打不開 */
@@ -838,7 +844,7 @@ loadP().catch(()=>{});
 /* 頁尾說明跟著國家換官網名稱與價格日期 */
 const PRICE_DATE = {tw:"2026/12/22",hk:"2026/12/22",sg:"2026/12/22",my:"2026/12/22",id:"2026/12/22"};
 function paintRegion(){
-  const f=document.getElementById("srcnote"); if(f) f.textContent=`產品介紹整理自美安${REGIONS[RG].zh}官網，價格為 ${PRICE_DATE[RG]} 查詢的顧客原價（未計優惠折扣），實際以官網為準。`;
+  const f=document.getElementById("srcnote"); if(f) f.textContent=CN?`產品介紹整理自美安${REGIONS[RG].zh}官網，成分與說明以實際包裝為準。`:`產品介紹整理自美安${REGIONS[RG].zh}官網，價格為 ${PRICE_DATE[RG]} 查詢的顧客原價（未計優惠折扣），實際以官網為準。`;
   document.querySelectorAll(".rgname").forEach(e=>e.textContent=rgName(RG));
 }
 paintRegion();
@@ -848,6 +854,7 @@ const MEDAL = {digest:1,sleep:1,heart:1,exercise:1,weight:1,energy:1,detox:1,imm
 const MEDAL_ALIAS = {muscle:"exercise",diet:"digest",aging:"skin",s_dull:"skin",s_lines:"skin",s_dry:"skin",s_sun:"skin"};
 const medalSrc = t => { const k = MEDAL[t] ? t : MEDAL_ALIAS[t]; return k ? `img/need-${k}.webp?v=2` : ""; };
 const storeIn = k => !STORE ? "" : (STORE.stores ? STORE.stores[k] : regionOf(STORE.s)===k ? bareSlug(STORE.s) : "")||"";   /* 店主在這一國的店名 */
+const shopA = h => CN ? "" : ` href="${purl(h)}" target="_blank" rel="noopener"`;   /* 簡體版不連到台灣官網 */
 const purl = h => shopUrl(RG, storeIn(RG), h, STORE&&STORE.u);
 function loadOwner(){ try{return JSON.parse(localStorage.getItem("hq:owner")||"{}")}catch(e){return {}} }
 function saveOwner(o){ try{localStorage.setItem("hq:owner",JSON.stringify(o))}catch(e){} }
@@ -874,9 +881,9 @@ function intro(){
         <p class="lead">從您的作息、飲食，聊到您最在意的小事。答完後，您會看到為您挑選的三樣保養選品，以及每一樣入選的理由。</p>
         ${STORE?`<p class="host">這次陪您挑選的健康顧問是 <b class="hostname">${esc(hostName())}</b></p>
         <div class="field"><label for="cname">您的姓名</label><input id="cname" autocomplete="name" maxlength="30" value="${esc(custName)}" placeholder="例如：王小明"><span class="err" id="cerr"></span>
-        <p class="note">請填寫您的姓名。完成問卷後，您的姓名與結果會傳給這位顧問，方便對方依照您的回答，為您說明每一樣選品。</p></div>`:""}
+        <p class="note">請填寫您的姓名。完成問卷後，您的姓名與結果會傳給這位顧問，方便對方依照您的回答，為您說明每一樣選品。${CN?"您的回答會存放在中國大陸以外的伺服器，供這位顧問參考與跟進；點「開始」就表示您同意。":""}</p></div>`:""}
         <div class="ctas"><button class="btn" id="go">開始我的保養問卷 ${ARROW}</button>${STORE?"":`<button class="btn ghost owner-main" id="ownermain" type="button">${KEY_SVG}<span>店主登入</span></button>`}</div>
-        <p class="rgline">${STORE?`推薦的是 <b class="rgname">${esc(rgName(RG))}</b> 官網買得到的產品`:`<label for="rgsel">您在哪個國家／地區？</label> <select id="rgsel">${rgOptions(RG)}</select>`}</p>
+        <p class="rgline">${STORE&&CN?`<span>產品來自美安${esc(rgName(RG))}官網。想了解價格或購買方式，直接問 <b class="hostname" style="margin:0">${esc(hostName())}</b> 就好</span>`:STORE?`推薦的是 <b class="rgname">${esc(rgName(RG))}</b> 官網買得到的產品`:`<label for="rgsel">您在哪個國家／地區？</label> <select id="rgsel">${rgOptions(RG)}</select>`}</p>
         <p class="meta"><span>約 <b>60</b>秒</span><i></i><span><b>10</b>道日常提問</span><i></i><span><b>3</b>樣為您挑選的產品</span></p>
       </div>
     </div>
@@ -1152,14 +1159,16 @@ const authH = t=>({authorization:"Bearer "+t});
 /* 店主要給顧客的連結：選了哪一國、哪種語言就帶在網址裡（c=國家、lang=en） */
 const LINK = (()=>{ try{ return JSON.parse(localStorage.getItem("hq:link")||"{}")||{} }catch(e){ return {} } })();
 const linkRg = o => o.stores&&o.stores[LINK.c] ? LINK.c : (o.home||regionOf(o.slug));
-const linkQ = o => ({s:o.slug,...(linkRg(o)!==(o.home||regionOf(o.slug))?{c:linkRg(o)}:{}),...(LINK.en?{lang:"en"}:{})});
-const storeLink = o => location.origin+location.pathname+"?"+new URLSearchParams(linkQ(o)).toString();
+const linkQ = o => ({s:o.slug,...(linkRg(o)!==(o.home||regionOf(o.slug))?{c:linkRg(o)}:{}),...(LINK.en==="cn"?{lang:"cn"}:LINK.en?{lang:"en"}:{})});
+/* 簡體版連結一定用自訂網域：workers.dev 在大陸打不開 */
+const linkBase = () => (LINK.en==="cn"&&/\.workers\.dev$/.test(location.hostname)?"https://health-quiz.wellstoryhall.com":location.origin)+location.pathname;
+const storeLink = o => linkBase()+"?"+new URLSearchParams(linkQ(o)).toString();
 const shopLabel = (k,st) => `${REGIONS[k].site}/${st}`;
 function linkPicker(o){
   const ks=Object.keys(REGIONS).filter(k=>o.stores&&o.stores[k]), cur=linkRg(o);
   return `<div class="lpick"><div class="lrow"><span class="hl">顧客在哪一國</span><div class="chips2" role="group">${ks.map(k=>`<button type="button" class="chip2" data-lrg="${k}" aria-pressed="${k===cur}">${esc(rgName(k))}</button>`).join("")}<button type="button" class="chip2 add" data-go="settings">＋ 其他國家的店</button></div></div>
-    <div class="lrow"><span class="hl">顧客看到的語言</span><div class="chips2" role="group"><button type="button" class="chip2" data-len="" aria-pressed="${!LINK.en}" data-noi18n>中文</button><button type="button" class="chip2" data-len="1" aria-pressed="${!!LINK.en}" data-noi18n>English</button></div></div>
-    <p class="note">產品會連到您的店：<b>${esc(shopLabel(cur,o.stores?o.stores[cur]:bareSlug(o.slug)))}</b></p></div>`;
+    <div class="lrow"><span class="hl">顧客看到的語言</span><div class="chips2" role="group"><button type="button" class="chip2" data-len="" aria-pressed="${!LINK.en}" data-noi18n>中文</button><button type="button" class="chip2" data-len="1" aria-pressed="${!!LINK.en&&LINK.en!=="cn"}" data-noi18n>English</button><button type="button" class="chip2" data-len="cn" aria-pressed="${LINK.en==="cn"}" data-noi18n>简体（大陆）</button></div></div>
+    <p class="note">${LINK.en==="cn"?"簡體版給大陸顧客用：不顯示台幣價格、LINE 和官網連結，顧客會複製訊息回微信問您。":`產品會連到您的店：<b>${esc(shopLabel(cur,o.stores?o.stores[cur]:bareSlug(o.slug)))}</b>`}</p></div>`;
 }
 const fmtTime = ms => new Date(ms).toLocaleString("zh-TW",{hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 
@@ -1341,7 +1350,7 @@ async function dashboard(sess, owner){
   app.querySelectorAll(".otile").forEach(b=>b.onclick=()=>otab(b.dataset.p));
   app.querySelector(".odash").addEventListener("click",e=>{
     const lp=e.target.closest("[data-lrg],[data-len]");
-    if(lp){ if(lp.dataset.lrg!==undefined) LINK.c=lp.dataset.lrg; else LINK.en=lp.dataset.len?1:0; try{ localStorage.setItem("hq:link",JSON.stringify(LINK)); }catch(x){} const yy=scrollY; dashboard(sess,owner).then(()=>scrollTo(0,yy)); return; }
+    if(lp){ if(lp.dataset.lrg!==undefined) LINK.c=lp.dataset.lrg; else LINK.en=lp.dataset.len==="cn"?"cn":lp.dataset.len?1:0; try{ localStorage.setItem("hq:link",JSON.stringify(LINK)); }catch(x){} const yy=scrollY; dashboard(sess,owner).then(()=>scrollTo(0,yy)); return; }
     const g=e.target.closest("[data-go]"); if(g) otab(g.dataset.go,true); });
   otab(tab);
   document.getElementById("lk").textContent=link; document.getElementById("ol").href=link;
@@ -1378,7 +1387,7 @@ async function dashboard(sess, owner){
 
 /* ---------- 專題會主題調查：朋友用 ?s=店舖&v=forum 填寫 ---------- */
 const FORUM = !!STORE && new URLSearchParams(location.search).get("v")==="forum";
-const forumLink = o => location.origin+location.pathname+"?"+new URLSearchParams({...linkQ(o),v:"forum"}).toString();
+const forumLink = o => linkBase()+"?"+new URLSearchParams({...linkQ(o),v:"forum"}).toString();
 let fzPick=[], fzName="", fzContact="", fzNote="";
 const topicImg = n=>`img/topic-${String(n).padStart(2,"0")}.webp`;
 /* 15 個主題的勾選按鈕；base＝第一個按鈕的 data-k（主題調查用編號 1 起算，問卷用選項 0 起算） */
@@ -1783,7 +1792,7 @@ function reasons(r,why){
 const tintStyle = r=>`--tint:${TINT[r.home]||"#34503F"}`;
 function tile(r){
   const p=r.p;
-  return `<a class="tile" href="${purl(p.h)}" target="_blank" rel="noopener" aria-label="到官網查看 ${esc(pName(p))}" style="${tintStyle(r)}"><span class="tag">${esc(CAT[r.home]||"")}</span>${medalSrc(r.home)?`<img class="medal-s" src="${medalSrc(r.home)}" alt="" loading="lazy">`:""}${art(pForm(p),markOf(p.v))}${p.img?`<img src="${esc(pImg(p,480))}" alt="${esc(pName(p))}" loading="lazy" onerror="this.remove()">`:""}</a>`;
+  return `<a class="tile"${shopA(p.h)} aria-label="${CN?"":"到官網查看 "}${esc(pName(p))}" style="${tintStyle(r)}"><span class="tag">${esc(CAT[r.home]||"")}</span>${medalSrc(r.home)?`<img class="medal-s" src="${medalSrc(r.home)}" alt="" loading="lazy">`:""}${art(pForm(p),markOf(p.v))}${p.img?`<img src="${esc(pImg(p,480))}" alt="${esc(pName(p))}" loading="lazy" onerror="this.remove()">`:""}</a>`;
 }
 /* 符合度：依分數換算，並照推薦順序遞減（首選最高） */
 const pct = (r,R)=>{ if(!R._pct){ let prev=99; R._pct=new Map(R.picks.map(x=>{ const v=Math.min(prev, Math.round(60+38*x.s/R.max)); prev=v-2; return [x,v]; })); }
@@ -1814,8 +1823,8 @@ function result(){
       ${pBen(r.p).length?`<div class="help"><span class="hl">這款選品的保養特色</span><ul>${pBen(r.p).slice(0,big?4:3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
       <div class="whyw"><span class="hl">為什麼為您挑這一款</span><ul class="why">${reasons(r,R.why).map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
       ${big&&r.p.d?`<p class="quote">${r.p.den?esc(pDesc(r.p)):`「${esc(pDesc(r.p))}」<br><span class="vendor" style="font-family:var(--f-sans)">官網介紹</span>`}</p>`:""}
-      <div class="pfoot"><span class="price">${money(r.p.p)}<small>起</small></span>
-        <a class="btn${big?"":" ghost"}" href="${purl(r.p.h)}" target="_blank" rel="noopener">到官網看產品詳情 ${ARROW}</a></div>
+      <div class="pfoot">${CN?`<button class="btn${big?"":" ghost"}" type="button" data-askp="${esc(r.p.n)}">${STORE?`問 ${esc(hostName())} 這一款`:"問顧問這一款"} ${ARROW}</button></div>`:`<span class="price">${money(r.p.p)}<small>起</small></span>
+        <a class="btn${big?"":" ghost"}" href="${purl(r.p.h)}" target="_blank" rel="noopener">到官網看產品詳情 ${ARROW}</a></div>`}
     </div>`;
 
   const medals = R.needs.filter(([t])=>medalSrc(t)).slice(0,3);
@@ -1829,7 +1838,7 @@ function result(){
     </div>
     ${a?`<article class="feature">${tile(a)}${body(a,0,true)}</article>`:""}
     ${others.length?`<div class="pair">${others.map((r,ix)=>`<article class="card">${tile(r)}${body(r,ix+1,false)}</article>`).join("")}</div>`:""}
-    ${R.rest.length?`<div class="more"><h3>也為您選了這${R.rest.length===2?"兩":"幾"}款</h3>${R.rest.map(r=>`<a href="${purl(r.p.h)}" target="_blank" rel="noopener"><span class="mini" style="${tintStyle(r)}">${art(pForm(r.p),"")}</span><span class="mn">${esc(pName(r.p))}<span>${esc(NEED[r.main])}</span></span><span class="price">${money(r.p.p)}</span></a>`).join("")}</div>`:""}
+    ${R.rest.length?`<div class="more"><h3>也為您選了這${R.rest.length===2?"兩":"幾"}款</h3>${R.rest.map(r=>`<a${shopA(r.p.h)}><span class="mini" style="${tintStyle(r)}">${art(pForm(r.p),"")}</span><span class="mn">${esc(pName(r.p))}<span>${esc(NEED[r.main])}</span></span>${CN?"":`<span class="price">${money(r.p.p)}</span>`}</a>`).join("")}</div>`:""}
     ${topics.length?`<div class="rtopics"><div class="more"><h3>您想多聽的健康主題</h3>
       <p class="note">點一下主題，就能看專題會講師的分享重點。</p>
       ${topics.map(n=>`<a href="/topic/${n}" target="_blank" rel="noopener"><img src="${topicImg(n)}" alt="" width="240" height="240" loading="lazy"><span class="mn">${esc(FORUM_TOPICS[n-1][0])}<span>${esc(FORUM_TOPICS[n-1][1])}</span></span>${ARROW}</a>`).join("")}</div>
@@ -1848,6 +1857,7 @@ function result(){
   buzz([10,40,14]);
   document.getElementById("again").onclick=intro;
   document.getElementById("copy").onclick=()=>copy(record);
+  app.querySelectorAll("[data-askp]").forEach(b=>b.onclick=()=>copyText(askText(b.dataset.askp),"已複製，貼給您的顧問就可以了"));
   document.getElementById("ask").onclick=()=>copyText(askText(),"已複製，貼給您的顧問就可以了");
   if(STORE && !record._sent){
     const ms=document.getElementById("ms");
@@ -1855,6 +1865,7 @@ function result(){
     const failMsg=()=>{ms.textContent="這次未能送出。請點「複製我的結果」，就能把這份選品結果貼給您的顧問。"};
     const qa={}; visible().forEach(q=>{ const v=record.answers[q.id]; if(v&&(!Array.isArray(v)||v.length)) qa[q.title]=v; });
     if(note) qa["還想多聽什麼？"]=note;
+    if(CN) qa["問卷版本"]="大陸簡體版";
     record._sent=true;
     const legacy=()=>{
     const data={_subject:`【健康選品｜${STORE.s}】${custName} 的測驗結果`,_template:"table",_captcha:"false",
@@ -1885,19 +1896,19 @@ function deal(R){
     <p class="dealh">${line}</p>
     <p class="note">今天先看看也很好。您可以把結果留著，等有興趣或有疑問時，再找${n}聊聊。</p>
     <div class="actions">
-      ${STORE&&STORE.w?`<a class="btn" href="https://wa.me/${STORE.w}?text=${encodeURIComponent(i18t(askText()))}" target="_blank" rel="noopener">用 WhatsApp 詢問優惠 ${ARROW}</a>`:""}
-      ${STORE&&STORE.l?`<a class="btn${STORE.w?" ghost":""}" href="${STORE.l.startsWith("@")?"https://line.me/R/ti/p/"+encodeURIComponent(STORE.l):"https://line.me/ti/p/~"+encodeURIComponent(STORE.l)}" target="_blank" rel="noopener">用 LINE 詢問優惠 ${ARROW}</a>`:""}
-      <button class="${STORE&&(STORE.l||STORE.w)?"btn ghost":"btn"}" id="ask">複製優惠詢問訊息</button>
+      ${!CN&&STORE&&STORE.w?`<a class="btn" href="https://wa.me/${STORE.w}?text=${encodeURIComponent(i18t(askText()))}" target="_blank" rel="noopener">用 WhatsApp 詢問優惠 ${ARROW}</a>`:""}
+      ${!CN&&STORE&&STORE.l?`<a class="btn${STORE.w?" ghost":""}" href="${STORE.l.startsWith("@")?"https://line.me/R/ti/p/"+encodeURIComponent(STORE.l):"https://line.me/ti/p/~"+encodeURIComponent(STORE.l)}" target="_blank" rel="noopener">用 LINE 詢問優惠 ${ARROW}</a>`:""}
+      <button class="${!CN&&STORE&&(STORE.l||STORE.w)?"btn ghost":"btn"}" id="ask">複製優惠詢問訊息</button>
     </div>
   </div></div>`;
 }
-function askText(){
-  const r=window.quizResult, top=r?.recommendations?.[0]?.name||"推薦的產品";
+function askText(name){
+  const r=window.quizResult, top=name||r?.recommendations?.[0]?.name||"推薦的產品";
   return `嗨${STORE?" "+hostName():""}～我是${custName||"剛做完保養問卷的朋友"}，我做完問卷了，想了解這次推薦的選品「${top}」，也想請您幫我看看目前有沒有優惠，謝謝您。`;
 }
 function copy(rec){
   const txt = `【健康選品 測驗結果】\n保養重點：${rec.focus.join("、")}\n` +
-    rec.recommendations.map((r,ix)=>`${ix+1}. ${r.name}（符合 ${r.match}%）\n   ${r.url}`).join("\n") +
+    rec.recommendations.map((r,ix)=>`${ix+1}. ${r.name}（符合 ${r.match}%）${CN?"":`\n   ${r.url}`}`).join("\n") +
     (rec.answers.topics.length?`\n想多聽的主題：${rec.answers.topics.map(i18t).join("；")}`:"") + (rec.topicNote?`\n還想多聽：${rec.topicNote}`:"");
   const done=()=>toast("已複製！可以貼到 LINE，分享給您的顧問或朋友。");
   if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(txt).then(done,()=>fallback(txt)); } else fallback(txt);

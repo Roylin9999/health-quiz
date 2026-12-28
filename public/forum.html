@@ -15,11 +15,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/forum-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/forum-180.png">
 <script src="/regions.js"></script>
+<script>
+/* 簡體版（lang=cn）才載入簡體對照表；Google 字體在大陸連不穩、會卡住畫面，簡體版不載入 */
+(function(){
+  var l=null; try{ l=new URLSearchParams(location.search).get("lang"); if(!/^(zh|en|cn)$/.test(l)) l=localStorage.getItem("hq:lang"); }catch(e){}
+  document.write(l==="cn"?'<script src="/i18n/cn.js"><\/script>':'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">');
+})();
+</script>
 <script src="/i18n/dict.js"></script>
 <script src="/i18n.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* 專題會主題頁與個人專屬頁：沿用健康問卷的慕夏（新藝術）風格 */
 :root{
@@ -650,7 +654,7 @@ async function mePage(tok){
       <div class="prog" aria-hidden="true"><i style="width:${picks.length?Math.round(read.length/picks.length*100):0}%"></i></div>
     </div>
     <div class="mine" id="mine">${picks.map(n=>mcard(T(n),tok,read.includes(n),null)).join("")}</div>
-    ${host.slug?(REGIONS[RG].catalog?`<div class="card catalog">
+    ${host.slug&&window.LANG!=="cn"?(REGIONS[RG].catalog?`<div class="card catalog">
       <div class="sec"><h2>獨家代理產品目錄</h2><span>線上翻閱</span></div>
       <p class="muted" style="line-height:1.8;margin:0 0 14px">美安台灣獨家代理的產品都在這本目錄裡，有興趣的可以慢慢翻；看到想了解的，直接問 ${esc(host.name)} 就好。</p>
       <div class="center"><a class="btn" href="${REGIONS[RG].catalog}${encodeURIComponent(host.shop||host.slug)}" target="_blank" rel="noopener">翻閱產品目錄 ${ARROW}</a></div>
@@ -668,8 +672,9 @@ async function mePage(tok){
         <button class="btn" id="qs" type="submit">送出</button></form>
       <p class="muted" style="font-size:12.5px;margin-top:10px;line-height:1.7">小幫手由 AI 依專題會重點回答，只提供一般保養觀念；您問的問題 ${esc(host.name)} 也看得到，方便之後跟您聊。</p>
     </div>
-    ${host.wa?`<div class="center"><a class="btn ghost" href="https://wa.me/${esc(host.wa)}" target="_blank" rel="noopener">想直接聊聊？用 WhatsApp 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
-    ${lineUrl?`<div class="center"><a class="btn ghost" href="${lineUrl}" target="_blank" rel="noopener">想直接聊聊？用 LINE 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
+    ${window.LANG==="cn"?`<p class="muted center">想直接聊聊？回到微信找 ${esc(host.name)} 就可以了。</p>`:""}
+    ${host.wa&&window.LANG!=="cn"?`<div class="center"><a class="btn ghost" href="https://wa.me/${esc(host.wa)}" target="_blank" rel="noopener">想直接聊聊？用 WhatsApp 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
+    ${lineUrl&&window.LANG!=="cn"?`<div class="center"><a class="btn ghost" href="${lineUrl}" target="_blank" rel="noopener">想直接聊聊？用 LINE 找 ${esc(host.name)} ${ARROW}</a></div>`:""}
     ${others.length?`<details class="more card"><summary>其他 ${others.length} 個主題也可以看看</summary><div class="grid" style="margin-top:12px">${others.map(t=>tcard(t,tok)).join("")}</div></details>`:""}
   </section>`;
   // AI 個人信
